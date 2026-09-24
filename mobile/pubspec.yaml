@@ -1,0 +1,58 @@
+name: octane
+description: "Octane - Crowdsourced Fuel Station Mapping & Availability Mobile Application"
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.7.0 <4.0.0"
+  flutter: ">=3.29.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # State Management & Architecture
+  flutter_riverpod: ^2.5.1
+  riverpod_annotation: ^2.3.5
+
+  # Routing & Navigation
+  go_router: ^13.2.0
+
+  # Networking & API
+  dio: ^5.4.1
+  http_parser: ^4.0.2
+
+  # Maps & Geolocation (MapLibre + OSM)
+  maplibre_gl: ^0.27.1
+  geolocator: ^11.0.0
+
+  # Local Persistence & Offline Sync (Drift / SQLite)
+  drift: ^2.16.0
+  drift_flutter: ^0.2.7
+  sqlite3_flutter_libs: ^0.5.21
+  path_provider: ^2.1.2
+  flutter_secure_storage: ^9.0.0
+
+  # Camera & Photographic Evidence
+  image_picker: ^1.0.7
+  camera: ^0.10.5+9
+
+  # UI, Icons, Helpers
+  intl: ^0.19.0
+  uuid: ^4.3.3
+  cached_network_image: ^3.3.1
+  flutter_svg: ^2.0.10+1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  build_runner: ^2.4.8
+  drift_dev: ^2.16.0
+  riverpod_generator: ^2.4.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/map_style/
+    - assets/icons/

@@ -1,0 +1,44 @@
+"""Image metadata model representing geotagged evidence photos."""
+
+import uuid
+from datetime import datetime, timezone
+from geoalchemy2 import Geography
+from sqlalchemy import BigInteger, DateTime, Float, ForeignKey, String, Text
+from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from app.db.base import Base
+
+
+class Image(Base):
+    __tablename__ = "images"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    station_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("fuel_stations.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    report_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("availability_reports.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+
+    storage_bucket: Mapped[str] = mapped_column(String(64), nullable=False)
+    storage_path: Mapped[str] = mapped_column(Text, nullable=False)
+    file_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    mime_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    file_size_bytes: Mapped[int] = mapped_column(BigInteger, nullable=False)
+
+    # PostGIS capture location
+    capture_location = mapped_column(Geography(geometry_type="POINT", srid=4326), nullable=False)
+    gps_accuracy_meters: Mapped[float] = mapped_column(Float, nullable=False)
+
+    captured_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    uploaded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
+    )
+
+    # Relationships
+    user = relationship("User", back_populates="images")
+    station = relationship("FuelStation", back_populates="images")
+    report = relationship("AvailabilityReport", back_populates="images")
