@@ -1,5 +1,8 @@
+import 'package:dio/dio.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:octane/core/network/api_client.dart';
 import 'package:octane/core/network/api_endpoints.dart';
+import 'package:octane/features/stations/report_image.dart';
 import 'package:octane/features/stations/station.dart';
 
 class StationRepository {
@@ -43,5 +46,37 @@ class StationRepository {
       },
     );
     return response.data!;
+  }
+
+  Future<ImageUploadReceipt> uploadEvidence({
+    required String reportId,
+    required XFile image,
+  }) async {
+    final form = FormData.fromMap({
+      'image_file': await MultipartFile.fromFile(
+        image.path,
+        filename: image.name,
+      ),
+    });
+    final response = await _client.post<Map<String, dynamic>>(
+      ApiEndpoints.reportImages(reportId),
+      data: form,
+      options: Options(contentType: Headers.multipartFormDataContentType),
+    );
+    return ImageUploadReceipt.fromJson(response.data!);
+  }
+
+  Future<List<StationImageEvidence>> getStationEvidence(
+    String stationId,
+  ) async {
+    final response = await _client.get<List<dynamic>>(
+      ApiEndpoints.stationImages(stationId),
+    );
+    return (response.data ?? const <dynamic>[])
+        .map(
+          (image) =>
+              StationImageEvidence.fromJson(image as Map<String, dynamic>),
+        )
+        .toList(growable: false);
   }
 }

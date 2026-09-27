@@ -123,6 +123,8 @@ CREATE TABLE IF NOT EXISTS images (
 
 CREATE INDEX IF NOT EXISTS idx_images_station ON images(station_id);
 CREATE INDEX IF NOT EXISTS idx_images_report ON images(report_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_images_report_id_not_null
+    ON images(report_id) WHERE report_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_images_location ON images USING GIST (capture_location);
 
 -- 10. Materialized or Computed View: Station Current Availability with Decay

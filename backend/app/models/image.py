@@ -3,7 +3,7 @@
 import uuid
 from datetime import datetime, timezone
 from geoalchemy2 import Geography
-from sqlalchemy import BigInteger, DateTime, Float, ForeignKey, String, Text
+from sqlalchemy import BigInteger, DateTime, Float, ForeignKey, Index, String, Text, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
@@ -11,6 +11,14 @@ from app.db.base import Base
 
 class Image(Base):
     __tablename__ = "images"
+    __table_args__ = (
+        Index(
+            "uq_images_report_id_not_null",
+            "report_id",
+            unique=True,
+            postgresql_where=text("report_id IS NOT NULL"),
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID] = mapped_column(

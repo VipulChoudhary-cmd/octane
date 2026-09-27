@@ -31,6 +31,9 @@ services:
         condition: service_healthy
     volumes:
       - ./backend:/app
+      - type: volume
+        source: octane_uploads
+        target: ${IMAGE_STORAGE_DIR:-/data/octane/uploads}
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     environment:
@@ -41,8 +44,14 @@ services:
       - VERIFIED_DISTANCE_M=${VERIFIED_DISTANCE_M:-50.0}
       - POSSIBLE_DISTANCE_M=${POSSIBLE_DISTANCE_M:-150.0}
       - DUPLICATE_WARNING_DISTANCE_M=${DUPLICATE_WARNING_DISTANCE_M:-50.0}
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+      - IMAGE_STORAGE_DIR=${IMAGE_STORAGE_DIR:-/data/octane/uploads}
+      - IMAGE_MAX_FILE_SIZE_BYTES=${IMAGE_MAX_FILE_SIZE_BYTES:-8388608}
+      - IMAGE_MAX_PIXELS=${IMAGE_MAX_PIXELS:-40000000}
+      - IMAGE_ALLOWED_MIME_TYPES=${IMAGE_ALLOWED_MIME_TYPES:-["image/jpeg","image/png","image/webp"]}
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app/app
 
 volumes:
   octane_pgdata:
     name: octane_pgdata
+  octane_uploads:
+    name: octane_uploads

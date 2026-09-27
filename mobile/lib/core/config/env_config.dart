@@ -7,7 +7,7 @@ class EnvConfig {
 
   static const String mapStyleUrl = String.fromEnvironment(
     'MAP_STYLE_URL',
-    defaultValue: 'https://demotiles.maplibre.org/style.json',
+    defaultValue: 'https://tiles.openfreemap.org/styles/liberty',
   );
 
   // Focus Coordinates: Nerul, Navi Mumbai, India

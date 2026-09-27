@@ -19,8 +19,10 @@ class ApiEndpoints {
   static String reportDetails(String id) => "/reports/$id";
 
   // Images & Evidence
-  static const String uploadTicket = "/images/upload-ticket";
-  static const String confirmImage = "/images/confirm";
+  static String reportImages(String reportId) => "/reports/$reportId/images";
+  static String stationImages(String stationId) =>
+      "/stations/$stationId/images";
+  static String image(String imageId) => "/images/$imageId";
 
   // Auth & Profile
   static const String syncProfile = "/auth/sync-profile";

@@ -1,0 +1,58 @@
+"""Validation and metadata stripping for user-submitted evidence images."""
+
+from io import BytesIO
+import warnings
+
+from PIL import Image, ImageOps, UnidentifiedImageError
+
+
+class InvalidEvidenceImage(ValueError):
+    """The uploaded bytes are not a supported, safely decodable still image."""
+
+
+_FORMATS = {
+    "JPEG": ("image/jpeg", "jpg"),
+    "PNG": ("image/png", "png"),
+    "WEBP": ("image/webp", "webp"),
+}
+
+
+def sanitize_image(content: bytes, allowed_mime_types: list[str], max_pixels: int) -> tuple[bytes, str, str]:
+    """Decode, validate, and re-encode an image without copying EXIF metadata."""
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            with Image.open(BytesIO(content)) as source:
+                source_format = source.format
+                source.verify()
+            if source_format not in _FORMATS:
+                raise InvalidEvidenceImage("Only JPEG, PNG, and WebP images are supported")
+
+            mime_type, extension = _FORMATS[source_format]
+            if mime_type not in allowed_mime_types:
+                raise InvalidEvidenceImage("This image format is not allowed")
+
+            with Image.open(BytesIO(content)) as source:
+                if getattr(source, "n_frames", 1) != 1:
+                    raise InvalidEvidenceImage("Animated images are not supported")
+                if source.width * source.height > max_pixels:
+                    raise InvalidEvidenceImage("Image dimensions are too large")
+                decoded = ImageOps.exif_transpose(source)
+                decoded.load()
+
+                output = BytesIO()
+                if source_format == "JPEG":
+                    if decoded.mode not in {"RGB", "L"}:
+                        decoded = decoded.convert("RGB")
+                    decoded.save(output, format="JPEG", quality=90, optimize=True)
+                elif source_format == "PNG":
+                    decoded.save(output, format="PNG", optimize=True)
+                else:
+                    if decoded.mode not in {"RGB", "RGBA", "L"}:
+                        decoded = decoded.convert("RGBA" if "A" in decoded.getbands() else "RGB")
+                    decoded.save(output, format="WEBP", quality=90, method=4)
+                return output.getvalue(), mime_type, extension
+    except InvalidEvidenceImage:
+        raise
+    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError, Image.DecompressionBombWarning) as error:
+        raise InvalidEvidenceImage("The uploaded file is not a valid supported image") from error

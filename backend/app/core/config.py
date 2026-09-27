@@ -1,6 +1,8 @@
 """Application configuration management with Pydantic Settings."""
 
-from typing import List, Union
+from pathlib import Path
+import tempfile
+from typing import List
 from pydantic import AnyHttpUrl, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from app.core.constants import (
@@ -57,6 +59,13 @@ class Settings(BaseSettings):
     DEFAULT_SEARCH_RADIUS_M: float = DEFAULT_SEARCH_RADIUS_M
     MAX_SEARCH_RADIUS_M: float = 50000.0
     MAX_ACCEPTABLE_GPS_ACCURACY_M: float = DEFAULT_MAX_ACCEPTABLE_GPS_ACCURACY_M
+
+    # Local evidence storage is intended for development deployments. Docker Compose
+    # mounts this path to a named volume so uploads survive backend container changes.
+    IMAGE_STORAGE_DIR: str = str(Path(tempfile.gettempdir()) / "octane" / "uploads")
+    IMAGE_MAX_FILE_SIZE_BYTES: int = 8 * 1024 * 1024
+    IMAGE_MAX_PIXELS: int = 40_000_000
+    IMAGE_ALLOWED_MIME_TYPES: List[str] = ["image/jpeg", "image/png", "image/webp"]
 
     # Initial Map Anchors (Nerul, Navi Mumbai)
     INITIAL_LATITUDE: float = NERUL_LATITUDE
