@@ -20,9 +20,9 @@ SET name = EXCLUDED.name,
     description = EXCLUDED.description,
     metadata = EXCLUDED.metadata;
 
--- 2. Insert Initial Verified Fuel Stations in Nerul, Navi Mumbai
+-- 2. Insert unverified development examples. Existing records keep their flags.
 -- Note: ST_SetSRID(ST_MakePoint(Longitude, Latitude), 4326)::geography
-INSERT INTO fuel_stations (id, name, operator, address, city, state, country, postal_code, location, is_verified, verification_status) VALUES
+INSERT INTO fuel_stations (id, name, operator, address, city, state, country, postal_code, location, is_verified, verification_status, source) VALUES
     (
         '10000000-0000-0000-0000-000000000001',
         'Indian Oil Auto Care Centre',
@@ -33,8 +33,9 @@ INSERT INTO fuel_stations (id, name, operator, address, city, state, country, po
         'India',
         '400706',
         ST_SetSRID(ST_MakePoint(73.01625, 19.03305), 4326)::geography,
-        TRUE,
-        'VERIFIED'
+        FALSE,
+        'COMMUNITY_ADDED',
+        'SEED'
     ),
     (
         '10000000-0000-0000-0000-000000000002',
@@ -46,8 +47,9 @@ INSERT INTO fuel_stations (id, name, operator, address, city, state, country, po
         'India',
         '400706',
         ST_SetSRID(ST_MakePoint(73.01802, 19.02851), 4326)::geography,
-        TRUE,
-        'VERIFIED'
+        FALSE,
+        'COMMUNITY_ADDED',
+        'SEED'
     ),
     (
         '10000000-0000-0000-0000-000000000003',
@@ -59,8 +61,9 @@ INSERT INTO fuel_stations (id, name, operator, address, city, state, country, po
         'India',
         '400706',
         ST_SetSRID(ST_MakePoint(73.02105, 19.04102), 4326)::geography,
-        TRUE,
-        'VERIFIED'
+        FALSE,
+        'COMMUNITY_ADDED',
+        'SEED'
     ),
     (
         '10000000-0000-0000-0000-000000000004',
@@ -72,8 +75,9 @@ INSERT INTO fuel_stations (id, name, operator, address, city, state, country, po
         'India',
         '400706',
         ST_SetSRID(ST_MakePoint(73.01201, 19.03603), 4326)::geography,
-        TRUE,
-        'VERIFIED'
+        FALSE,
+        'COMMUNITY_ADDED',
+        'SEED'
     )
 ON CONFLICT (id) DO NOTHING;
 

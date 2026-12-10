@@ -5,6 +5,14 @@ import 'package:octane/features/auth/auth_controller.dart';
 import 'package:octane/features/auth/auth_screen.dart';
 import 'package:octane/features/map/map_screen.dart';
 import 'package:octane/features/profile/profile_screen.dart';
+import 'package:octane/features/stations/add_station_screen.dart';
+import 'package:octane/features/stations/nearby_screen.dart';
+import 'package:octane/features/stations/station_details_screen.dart';
+import 'package:octane/features/stations/station.dart';
+import 'package:octane/features/stations/osm_attribution.dart';
+import 'package:octane/features/profile/contribution_history_screen.dart';
+import 'package:octane/features/profile/pending_uploads_screen.dart';
+import 'package:octane/features/admin/admin_screen.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
   debugLabel: 'root',
@@ -26,16 +34,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   );
   final router = GoRouter(
     refreshListenable: refresh,
-    redirect: (context, state) {
-      if (state.uri.path == '/add' &&
-          ref.read(authControllerProvider).userId == null) {
-        return '/login?from=/add';
-      }
-      return null;
-    },
     navigatorKey: _rootNavigatorKey,
     initialLocation: '/map',
     routes: [
+      GoRoute(
+        path: '/admin',
+        builder: (_, __) => const AdminScreen(),
+        routes: [
+          GoRoute(
+            path: 'stations/:id',
+            builder:
+                (_, state) =>
+                    AdminStationScreen(id: state.pathParameters['id']!),
+          ),
+        ],
+      ),
       GoRoute(
         path: '/login',
         builder:
@@ -60,23 +73,46 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/map', builder: (context, state) => const MapScreen()),
           GoRoute(
             path: '/nearby',
-            builder:
-                (context, state) => const PlaceholderScreen(
-                  title: 'Nearby Stations',
-                  icon: Icons.near_me,
-                ),
+            builder: (context, state) => const NearbyScreen(),
           ),
           GoRoute(
             path: '/add',
-            builder:
-                (context, state) => const PlaceholderScreen(
-                  title: 'Add Station / Report',
-                  icon: Icons.add_circle,
-                ),
+            builder: (context, state) => const AddStationScreen(),
           ),
           GoRoute(
             path: '/profile',
             builder: (context, state) => const ProfileScreen(),
+            routes: [
+              GoRoute(
+                path: 'pending-uploads',
+                builder: (_, __) => const PendingUploadsScreen(),
+              ),
+              for (final kind in ['reports', 'stations', 'evidence'])
+                GoRoute(
+                  path: kind,
+                  builder: (_, __) => ContributionHistoryScreen(kind: kind),
+                ),
+            ],
+          ),
+          GoRoute(
+            path: '/stations/:stationId',
+            builder:
+                (_, state) => StationDetailsScreen(
+                  stationId: state.pathParameters['stationId']!,
+                  preview:
+                      state.extra is FuelStation
+                          ? state.extra as FuelStation
+                          : null,
+                ),
+            routes: [
+              GoRoute(
+                path: 'gallery',
+                builder:
+                    (_, state) => StationGalleryScreen(
+                      stationId: state.pathParameters['stationId']!,
+                    ),
+              ),
+            ],
           ),
         ],
       ),
@@ -99,29 +135,35 @@ class ScaffoldWithBottomNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: child,
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _calculateSelectedIndex(context),
-        onTap: (index) => _onItemTapped(index, context),
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.map_outlined),
-            activeIcon: Icon(Icons.map),
-            label: 'Map',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.near_me_outlined),
-            activeIcon: Icon(Icons.near_me),
-            label: 'Nearby',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.add_circle_outline),
-            activeIcon: Icon(Icons.add_circle),
-            label: 'Add',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline),
-            activeIcon: Icon(Icons.person),
-            label: 'Profile',
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const OsmAttribution(),
+          BottomNavigationBar(
+            currentIndex: _calculateSelectedIndex(context),
+            onTap: (index) => _onItemTapped(index, context),
+            items: const [
+              BottomNavigationBarItem(
+                icon: Icon(Icons.map_outlined),
+                activeIcon: Icon(Icons.map),
+                label: 'Map',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.near_me_outlined),
+                activeIcon: Icon(Icons.near_me),
+                label: 'Nearby',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.add_circle_outline),
+                activeIcon: Icon(Icons.add_circle),
+                label: 'Add',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.person_outline),
+                activeIcon: Icon(Icons.person),
+                label: 'Profile',
+              ),
+            ],
           ),
         ],
       ),

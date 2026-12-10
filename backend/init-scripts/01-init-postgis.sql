@@ -48,6 +48,7 @@ CREATE TABLE IF NOT EXISTS fuel_stations (
     postal_code VARCHAR(20),
     location GEOGRAPHY(POINT, 4326) NOT NULL,
     is_verified BOOLEAN NOT NULL DEFAULT FALSE,
+    source VARCHAR(32) NOT NULL DEFAULT 'LEGACY', -- Alembic adds the source constraint
     verification_status VARCHAR(32) NOT NULL DEFAULT 'COMMUNITY_ADDED'
         CHECK (verification_status IN ('OFFICIAL', 'VERIFIED', 'COMMUNITY_ADDED', 'SUSPICIOUS')),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,

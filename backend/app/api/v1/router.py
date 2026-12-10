@@ -1,13 +1,17 @@
 """Master router aggregating all v1 sub-routers."""
 
 from fastapi import APIRouter
-from app.api.v1.endpoints import health, images, profile, reports, stations
+from app.api.v1.endpoints import fuel_types, health, history, images, profile, reports, stations
+from app.api.v1.endpoints import moderation
 
 api_v1_router = APIRouter()
 
 # Health router included under /health
 api_v1_router.include_router(health.router, prefix="/health", tags=["Health & Diagnostics"])
 api_v1_router.include_router(stations.router, prefix="/stations", tags=["Stations"])
+api_v1_router.include_router(fuel_types.router, prefix="/fuel-types", tags=["Fuel catalog"])
 api_v1_router.include_router(reports.router, prefix="/reports", tags=["Reports"])
 api_v1_router.include_router(images.router, tags=["Images & Evidence"])
 api_v1_router.include_router(profile.router, prefix="/users", tags=["Profile"])
+api_v1_router.include_router(history.router, tags=["Station details & contribution history"])
+api_v1_router.include_router(moderation.router, tags=["Moderation & suggestions"])

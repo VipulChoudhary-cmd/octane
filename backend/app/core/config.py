@@ -3,7 +3,7 @@
 from pathlib import Path
 import tempfile
 from typing import List, Literal
-from pydantic import AnyHttpUrl, field_validator
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from app.core.constants import (
     DEFAULT_DUPLICATE_WARNING_DISTANCE_M,
@@ -57,9 +57,32 @@ class Settings(BaseSettings):
     DUPLICATE_WARNING_DISTANCE_M: float = DEFAULT_DUPLICATE_WARNING_DISTANCE_M
     # Per-user accidental-repeat guard.
     DUPLICATE_REPORT_WINDOW_MINUTES: int = 5
-    DEFAULT_SEARCH_RADIUS_M: float = DEFAULT_SEARCH_RADIUS_M
-    MAX_SEARCH_RADIUS_M: float = 50000.0
+    DEFAULT_SEARCH_RADIUS_M: float = Field(default=DEFAULT_SEARCH_RADIUS_M, gt=0, allow_inf_nan=False)
+    MAX_SEARCH_RADIUS_M: float = Field(default=50000.0, gt=0, allow_inf_nan=False)
     MAX_ACCEPTABLE_GPS_ACCURACY_M: float = DEFAULT_MAX_ACCEPTABLE_GPS_ACCURACY_M
+
+    # Station contribution policy is independent of availability-report rules.
+    STATION_MAX_GPS_ACCURACY_M: float = Field(default=35.0, gt=0, allow_inf_nan=False)
+    STATION_MAX_EFFECTIVE_DISTANCE_M: float = Field(default=150.0, gt=0, allow_inf_nan=False)
+    STATION_DUPLICATE_STRONG_M: float = Field(default=30.0, gt=0, allow_inf_nan=False)
+    STATION_DUPLICATE_REVIEW_M: float = Field(default=100.0, gt=0, allow_inf_nan=False)
+    # Approximate development rectangle, NOT an administrative Nerul boundary.
+    # The bounded OSM pilot reuses it; review geography before expanding the pilot.
+    STATION_SCOPE_SOUTH: float = Field(default=19.015, ge=-90, le=90, allow_inf_nan=False)
+    STATION_SCOPE_NORTH: float = Field(default=19.055, ge=-90, le=90, allow_inf_nan=False)
+    STATION_SCOPE_WEST: float = Field(default=72.995, ge=-180, le=180, allow_inf_nan=False)
+    STATION_SCOPE_EAST: float = Field(default=73.035, ge=-180, le=180, allow_inf_nan=False)
+
+    OSM_OVERPASS_ENDPOINT: str = "https://overpass-api.de/api/interpreter"
+    OSM_USER_AGENT: str = "Octane-Nerul-Student-Pilot/0.1 (local administrative OSM import)"
+
+    @model_validator(mode="after")
+    def validate_station_policy(self):
+        if self.STATION_SCOPE_SOUTH >= self.STATION_SCOPE_NORTH or self.STATION_SCOPE_WEST >= self.STATION_SCOPE_EAST:
+            raise ValueError("Station development boundary must have ordered bounds")
+        if self.STATION_DUPLICATE_STRONG_M > self.STATION_DUPLICATE_REVIEW_M:
+            raise ValueError("Strong duplicate radius must not exceed review radius")
+        return self
 
     # Local evidence storage is intended for development deployments. Docker Compose
     # mounts this path to a named volume so uploads survive backend container changes.
@@ -74,9 +97,17 @@ class Settings(BaseSettings):
     INITIAL_ZOOM: float = 14.0
 
     # Freshness Decay Time Windows
-    FRESHNESS_FRESH_MINUTES: int = 30
-    FRESHNESS_RECENT_HOURS: int = 2
-    FRESHNESS_STALE_HOURS: int = 6
+    FRESHNESS_FRESH_MINUTES: int = Field(default=30, gt=0)
+    FRESHNESS_RECENT_HOURS: int = Field(default=2, gt=0)
+    FRESHNESS_STALE_HOURS: int = Field(default=6, gt=0)
+
+    @model_validator(mode="after")
+    def validate_discovery_policy(self):
+        if not 0 < self.DEFAULT_SEARCH_RADIUS_M <= self.MAX_SEARCH_RADIUS_M:
+            raise ValueError("Default radius must be positive and within the maximum")
+        if not self.FRESHNESS_FRESH_MINUTES <= self.FRESHNESS_RECENT_HOURS * 60 <= self.FRESHNESS_STALE_HOURS * 60:
+            raise ValueError("Freshness windows must be ordered")
+        return self
 
     # CORS
     CORS_ORIGINS: List[str] = [

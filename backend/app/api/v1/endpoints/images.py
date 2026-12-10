@@ -2,7 +2,7 @@
 
 import uuid
 from datetime import datetime, timezone
-from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
 from geoalchemy2 import Geometry
 from geoalchemy2.elements import WKTElement
 from geoalchemy2.functions import ST_X, ST_Y
@@ -21,6 +21,8 @@ from app.models.user import User
 from app.schemas.image import ImageUploadResponse, StationImageResponse
 from app.services.image_processing import InvalidEvidenceImage, sanitize_image
 from app.services.image_storage import FilesystemImageStorage, ImageStorage
+from app.services.contribution_history import public_images, public_reports, scope
+from app.models.fuel_station import FuelStation
 
 router = APIRouter()
 # Evidence is deliberately public community information (metadata and sanitized
@@ -51,6 +53,8 @@ async def _read_limited_upload(upload: UploadFile, max_bytes: int) -> bytes:
 def _freshness(reported_at: datetime) -> str:
     now = datetime.now(timezone.utc)
     age = now - reported_at
+    if age.total_seconds() < 0:
+        return "UNKNOWN"
     if age.total_seconds() <= settings.FRESHNESS_FRESH_MINUTES * 60:
         return "FRESH"
     if age.total_seconds() <= settings.FRESHNESS_RECENT_HOURS * 3600:
@@ -78,7 +82,7 @@ def _as_station_evidence(row, api_v1_prefix: str) -> StationImageResponse:
     )
 
 
-async def _evidence_rows(db: AsyncSession, filter_clause):
+async def _evidence_rows(db: AsyncSession, filter_clause, limit=20, offset=0):
     statement = (
         select(
             Image,
@@ -90,8 +94,16 @@ async def _evidence_rows(db: AsyncSession, filter_clause):
         .join(AvailabilityReport, AvailabilityReport.id == Image.report_id)
         .join(AvailabilityReportItem, AvailabilityReportItem.report_id == AvailabilityReport.id)
         .join(FuelType, FuelType.id == AvailabilityReportItem.fuel_type_id)
-        .where(filter_clause)
-        .order_by(AvailabilityReport.reported_at.desc())
+        .join(FuelStation, FuelStation.id == AvailabilityReport.station_id)
+        .where(filter_clause, public_images(), *scope(), Image.station_id == AvailabilityReport.station_id)
+        # Legacy list keeps its single-fuel fields. The paged gallery includes all
+        # items; choose one deterministic representative here without duplicates.
+        .where(AvailabilityReportItem.id == select(AvailabilityReportItem.id)
+            .where(AvailabilityReportItem.report_id == AvailabilityReport.id)
+            .order_by(AvailabilityReportItem.fuel_type_id).limit(1)
+            .correlate(AvailabilityReport).scalar_subquery())
+        .order_by(AvailabilityReport.reported_at.desc(), Image.id.desc())
+        .limit(limit).offset(offset)
     )
     result = await db.execute(statement)
     return result.all()
@@ -116,7 +128,7 @@ async def upload_report_image(
             AvailabilityReport,
             ST_X(cast(AvailabilityReport.report_location, Geometry(srid=4326))).label("longitude"),
             ST_Y(cast(AvailabilityReport.report_location, Geometry(srid=4326))).label("latitude"),
-        ).where(AvailabilityReport.id == report_id)
+        ).where(AvailabilityReport.id == report_id).with_for_update()
     )
     report_row = report_result.one_or_none()
     if report_row is None:
@@ -124,6 +136,8 @@ async def upload_report_image(
     report, longitude, latitude = report_row
     if report.user_id != user.id:
         raise HTTPException(status_code=403, detail="Only the report owner can upload evidence")
+    if getattr(report, "moderation_state", "VISIBLE") != "VISIBLE":
+        raise HTTPException(status_code=409, detail="This report is hidden and no longer accepts evidence")
 
     raw_content = await _read_limited_upload(image_file, settings.IMAGE_MAX_FILE_SIZE_BYTES)
     try:
@@ -199,7 +213,15 @@ async def upload_report_image(
         raise HTTPException(status_code=409, detail="This report already has an evidence image") from error
     except Exception as error:
         await db.rollback()
-        await run_in_threadpool(storage.delete, storage_key)
+        # Commit acknowledgement can fail AFTER the server committed. Only
+        # compensate when a follow-up read proves this file is unreferenced.
+        try:
+            referenced = await db.scalar(select(Image.id).where(Image.storage_path == storage_key))
+            if referenced is None:
+                await run_in_threadpool(storage.delete, storage_key)
+        except Exception:
+            # Retain rather than risk deleting committed evidence during outage.
+            pass
         raise HTTPException(status_code=500, detail="Could not save image evidence") from error
 
     await db.refresh(evidence)
@@ -234,9 +256,11 @@ async def get_report_images(
 )
 async def get_station_images(
     station_id: uuid.UUID,
+    limit: int = Query(20, ge=1, le=100),
+    offset: int = Query(0, ge=0, le=100000),
     db: AsyncSession = Depends(get_db),
 ) -> list[StationImageResponse]:
-    rows = await _evidence_rows(db, Image.station_id == station_id)
+    rows = await _evidence_rows(db, Image.station_id == station_id, limit, offset)
     return [_as_station_evidence(row, settings.API_V1_STR) for row in rows]
 
 
@@ -247,7 +271,13 @@ async def get_image(
     storage: ImageStorage = Depends(get_image_storage),
 ) -> Response:
     image = await db.get(Image, image_id)
-    if image is None:
+    if image is None or getattr(image, "moderation_state", "VISIBLE") != "VISIBLE":
+        raise HTTPException(status_code=404, detail="Image not found")
+    eligible = await db.scalar(select(AvailabilityReport.id)
+        .join(FuelStation, FuelStation.id == AvailabilityReport.station_id)
+        .where(AvailabilityReport.id == image.report_id, FuelStation.id == image.station_id,
+            public_reports(), *scope()))
+    if not eligible:
         raise HTTPException(status_code=404, detail="Image not found")
     try:
         content = await run_in_threadpool(storage.read, image.storage_path)
@@ -256,5 +286,5 @@ async def get_image(
     return Response(
         content=content,
         media_type=image.mime_type,
-        headers={"Cache-Control": "public, max-age=86400"},
+        headers={"Cache-Control": "no-store"},
     )

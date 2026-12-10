@@ -7,6 +7,7 @@ from app.db.session import get_db
 from app.core.auth import validate_access_token
 from app.models.user import User
 from app.services.profiles import resolve_profile
+from sqlalchemy import select
 
 bearer = HTTPBearer(auto_error=False)
 
@@ -24,4 +25,14 @@ async def get_current_user(
     return await resolve_profile(db, claims)
 
 # Re-export get_db for convenient dependency injection
-__all__ = ["get_db", "get_current_user"]
+async def get_administrator(user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)) -> User:
+    # Fresh trusted role check; share lock serializes an in-flight action with
+    # explicit role revocation. JWT metadata never supplies this role.
+    administrator = await db.scalar(select(User).where(User.id == user.id)
+        .with_for_update(read=True).execution_options(populate_existing=True))
+    if administrator is None or administrator.role != "ADMIN":
+        raise HTTPException(403, "Administrator access required")
+    return administrator
+
+
+__all__ = ["get_db", "get_current_user", "get_administrator"]

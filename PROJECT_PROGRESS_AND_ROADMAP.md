@@ -1,18 +1,126 @@
-# Octane — Current student-project progress and roadmap
+# Octane — Current student-project progress and roadmap after Phase 10
 
-Updated **2026-12-10 (Asia/Calcutta)** during Phase 5.5. This section supersedes the production-release assumptions, estimates, old scope questions and proposed roadmap in the historical audit retained below.
+Updated **2026-12-10 (Asia/Calcutta)**. Phase 10 was explicitly authorized with earlier physical acceptance pending. This section supersedes historical progress/roadmaps below.
+
+Phase 10 implements report/station idempotency and transaction-safe duplicate protection, compatible OSM write locking, durable account-specific Drift photo retry, trusted ADMIN authorization/CLI, station verification, controlled fuel offering changes, reviewed missing-fuel suggestions, reversible report/evidence moderation, public eligibility enforcement, private histories and moderation audit. Existing validation/freshness/catalog/ownership rules remain. No new dependency, service, configuration, destructive data operation, real-account administrator grant or commit.
+
+**Verification:** 347 backend passed, including 192 real PostGIS cases; 9 independent-session concurrency cases passed; 134 Flutter passed; zero analysis issues; dependency resolution and debug APK passed. Existing live development smoke: 38 public/auth-rejection + 28 OSM groups. Isolated real HTTP authenticated/admin smoke: 15 groups with synthetic JWTs and explicitly granted/revoked isolated administrator. Subsets/groups are not added to backend totals. Migration `20261210_04` passed on fresh, populated clone, isolated test and backed-up development databases. All original development values/relationships/provenance remain: 1 user, 8 stations, 9 fuels, 13 offerings, 0 reports/items/images, 4 OSM identities; new operational tables empty. Saved OSM repeat performed zero writes.
+
+| Phase | Current status and remaining gate |
+|---|---|
+| 5 / 5.5 | Implemented/stabilized conditionally; recorded physical gaps remain pending |
+| 6 | Community mapping implemented; physical acceptance pending (95%) |
+| 7 | Discovery/Nearby implemented; physical acceptance pending (95%) |
+| 8 | Details/history/gallery/Profile implemented; physical acceptance pending (95%) |
+| 9 | Importer, real import/repeat/provenance implemented; field acceptance pending (95%) |
+| **10** | **Source 100%; regressions/DB/concurrency/retry/admin test verification passed; phase 95% with physical acceptance pending** |
+| **10.5** | **Mandatory extensive consolidated testing/stabilization before deployment; plan prepared, all 95 cases NOT RUN; execution not begun** |
+| **11** | **Zero-cost cloud deployment; blocked by required review of Phase 10.5 acceptance, not begun** |
+| **12** | **Final deployed application acceptance and standalone APK; not begun** |
+
+Continue ten equally weighted workstreams: Android **0.80**, mapping/discovery **0.95**, free local setup **0.95**, authentication/profile **0.90** (was 0.85: trusted administrator authorization/provisioning), availability **0.80** (was 0.65: recoverable writes/locking/moderation eligibility), community mapping **0.95**, geospatial verification **0.75**, photography **0.80** (was 0.65: durable account-isolated retry and visibility control), moderation **0.80** (was 0: operational review/actions/audits/UI). Cloud deployment remains **0**. Total **7.70/10 = 77%**, versus Phase 9's **6.55/10 = 65.5% → 66%**. Unchanged scores retain their earlier physical/data limitations. No credit for test counts, Phase 10.5 execution, cloud or final acceptance not performed.
+
+No unresolved implementation/environment blocker is known. **Phase 10.5 can begin when authorized**, using [its prepared plan](PHASE_10_5_TESTING_PLAN.md) and the preserved [Nerul checklist](NERUL_PHYSICAL_ACCEPTANCE_CHECKLIST.md). Real Android GPS/photo/restart/account/SDK refresh/callback/admin and actual station/fuel checks remain pending. Deployment requires no critical/high or privacy/security defects and reviewed consolidated acceptance. See [Phase 10 implementation](PHASE_10_IMPLEMENTATION.md) for evidence, limitations, exact commands and explicit administrator provisioning. **This task stops after Phase 10 and plan preparation.**
+
+---
+
+# Historical student-project progress after Phase 9 — superseded above
+
+Updated **2026-12-10 (Asia/Calcutta)**. This section supersedes earlier status statements below. The user authorized Phase 9 while outstanding physical acceptance of Phases 5.5–8 remains pending.
+
+Phase 9 delivers a local administrative OSM retrieval/import service and CLI with offline input, read-only default, explicit target/apply, conservative duplicate reports, unique type+ID provenance, transactions and protected existing contributions. A real bounded Overpass request returned four valid ways; dry run proposed four safe inserts, no conflicts and one CNG association. Safe apply succeeded; repeated apply changed nothing. Development has **8 stations**, including **4 unchanged seeds + 4 unverified OSM imports**, **13 offerings**, **1 user**, **0 reports/items/images**. Three imports have no known offerings and remain discoverable without fuel filters. Historical seed trust is retained without claiming physical verification.
+
+**Final checks: 298 backend passed, including 144 real PostGIS cases; 98 Flutter passed; analysis clean; dependencies resolved; Android debug APK built; 38 existing + 28 import-specific live read-only checks passed.** The PostGIS cases are included in the backend total and live groups overlap. Alembic `20261210_03` adds only source identities; backed-up development and isolated populated-clone migration fingerprints preserve existing records and view. No new packages, credentials, volume reset or commit. Optional defaulted OSM endpoint/User-Agent configuration is documented. Actual configured files were preserved.
+
+| Phase | Current status |
+|---|---|
+| 5 / 5.5 | Implemented/stabilized conditionally; remaining physical acceptance pending |
+| 6 | Community creation/catalog/duplicates implemented; physical acceptance pending (95%) |
+| 7 | Nearby/search/filters/map handoff implemented; physical acceptance pending (95%) |
+| 8 | Details/history/gallery/dashboard implemented; physical acceptance pending (95%) |
+| 9 | Importer, real retrieval, safe import, repeat idempotency and regression checks complete; field verification pending (95%) |
+| 10 | Reliability, durable photo retry and basic moderation **not started**; engineering prerequisites available |
+| 11 | Final refinement, integrated physical acceptance, delivery and later hosting remain |
+
+Ten equally weighted scores: Android **0.80**, discovery **0.95**, zero-cost local setup **0.95** (was 0.90: reproducible free ingestion/offline/target/backup workflow), authentication/profile **0.85**, availability **0.65**, community station mapping **0.95** (was 0.90: real initial dataset and protected external provenance/import workflow), geospatial verification **0.75**, photography **0.65**, moderation **0**, cloud deployment **0**. Total **6.55/10 = 65.5% → 66%**, versus Phase 8's 6.45/10 = 64.5% → 65%. No score credits test-count growth, unperformed physical acceptance, moderation or deployment.
+
+Evidence, limitations and exact commands: [Phase 9 implementation](PHASE_9_IMPLEMENTATION.md) and [real import report](OSM_NERUL_IMPORT_REPORT.md). **Next checkpoint: [consolidated Nerul physical acceptance](NERUL_PHYSICAL_ACCEPTANCE_CHECKLIST.md)** for Phases 5.5–9. All new physical tests remain NOT RUN; no device install, actual stock report, real photo or station trust promotion was fabricated. Historical phone observations remain historical. Phase 9 source **100%**, phase **95%**, overall **66%**. **Stop here; do not begin Phase 10 in this task.**
+
+---
+
+# Historical progress after Phase 8 — superseded above
+
+Updated **2026-12-10 (Asia/Calcutta)**. This section supersedes the preserved Phase 7 and earlier status statements below. Phase 8 was conditionally authorized; physical-device acceptance for Phases 5.5, 6, 7 and the new Phase 8 workflows remains pending.
+
+Phase 8 delivers public dedicated station Details, every supported fuel/current availability, filtered bounded historical reports, photographic previews/gallery/full-screen zoom, own contribution statistics and private report/station/photo histories. Existing auth/profile editing/logout, public discovery, contribution validation/report/photo retry and map selection are preserved. Read-only APIs reuse the existing models, ownership and current-availability view. No schema migration, dependency, configuration change, paid service or cloud deployment was added.
+
+**Current results: 234 backend tests passed, including 125 real PostgreSQL/PostGIS cases; 93 Flutter tests passed; Flutter analysis zero issues; dependency resolution and Android debug APK build passed; 22 read-only live HTTP checks passed.** The PostGIS subset is included in the backend total. Development revision stays `20261210_02`; final regression-window row fingerprints and counts match. Details/gallery/account state and all earlier native workflows still need the combined Android checklist in [PHASE_8_IMPLEMENTATION.md](PHASE_8_IMPLEMENTATION.md#27-remaining-physical-device-tests--combined-android-checklist).
+
+| Phase | Current status |
+|---|---|
+| 5 / 5.5 | Implemented/stabilized conditionally; remaining physical acceptance pending |
+| 6 | Community creation/catalog/duplicates implemented; physical acceptance pending (95%) |
+| 7 | Nearby/search/filters/map handoff implemented; physical acceptance pending (95%) |
+| 8 | Details/history/gallery/dashboard implemented and automatically/real DB verified; physical acceptance pending (95%) |
+| 9 | Nerul OSM import not started; engineering prerequisites available for subsequent conditional authorization |
+| 10 | Reliability/durable photo retry/basic moderation not started |
+| 11 | Final refinement, integrated field acceptance and delivery remain |
+
+**Phase 8 source: 100%; phase estimate with acceptance: 95%; overall project: 65%.** Continue the ten equally weighted workstreams: Android 0.80, discovery 0.95, local setup 0.90, authentication/profile **0.85** (was 0.70), availability reporting **0.65** (was 0.45), community mapping **0.90** (was 0.85), geospatial verification 0.75, photographic evidence **0.65** (was 0.45), moderation 0, deployment 0. Total **6.45/10 = 64.5% → 65%**, versus historical 58.5% → 59%. Changed scores credit the new dashboard/history/gallery/navigation functionality, not test counts or unperformed field work; see the report's §30 for individual reasons.
+
+No unresolved implementation/environment blocker is known. Phase 9 can follow conditional progression when separately authorized; it has not started. This task stops after Phase 8. No commit was made. Complete and record the outstanding physical checklist before declaring full functional acceptance.
+
+---
+
+# Historical progress after Phase 7 — superseded above
+
+Updated **2026-12-10 (Asia/Calcutta)**. This section supersedes status statements in the preserved Phase 6 and earlier records below. The user conditionally authorized Phase 7 while conducting physical acceptance separately. Phase 5.5 and Phase 6 remain physically unverified where previously recorded.
+
+Phase 7 delivers functional guest Nearby discovery/search, dynamic multi-fuel ANY matching, same-fuel fresh availability/UNKNOWN/STALE filters, station trust, radius, deterministic straight-line distances, relative ages, refresh and selected-station map handoff using the existing sheet/report/evidence workflows. Existing 30-minute/2-hour/6-hour freshness windows, Nerul scope, local infrastructure, Auth and contribution thresholds are preserved. No schema migration, paid dependency or cloud service was added.
+
+Current checks: **190 backend tests passed (89 real PostgreSQL/PostGIS), 61 Flutter tests passed, zero Flutter analysis issues, dependency resolution passed, Android debug APK built**. All existing tests remain. Physical GPS/map/permissions/search/filter/contribution/report/photo/session acceptance remains pending; mocks/builds do not establish it. Full evidence and manual checklist: [PHASE_7_IMPLEMENTATION.md](PHASE_7_IMPLEMENTATION.md).
+
+**Phase 7: 100% scoped implementation; 95% including pending physical acceptance. Overall: 59%**, using the same ten equally weighted workstreams as Phase 6: mapping/discovery increases 0.75→0.95, all other scores stay fixed; 5.85/10 = 58.5% rounded to 59%. This credits the delivered workflow rather than test counts. Historical Phase 6 results/57% estimate remain below and in its unchanged report.
+
+| Phase | Current status |
+|---|---|
+| 5 / 5.5 | Implemented/stabilized conditionally; remaining physical acceptance pending |
+| 6 | Community creation/catalog/duplicates implemented; physical acceptance pending (95%) |
+| 7 | Nearby/search/filters/map selection implemented and regression verified; physical acceptance pending (95%) |
+| 8 | Enhanced details/history not started; eligible for subsequent conditional development authorization |
+| 9 | Nerul OSM import not started |
+| 10 | Reliability/durable photo retry/basic moderation not started |
+| 11 | Final polish, integration/field acceptance and delivery remain |
+
+No Phase 8 work or commit was performed. Free cloud deployment remains a later workstream. Complete the combined device checklist and record observed results before declaring functional/field completion.
+
+---
+
+# Historical progress after Phase 6 — superseded above
+
+Updated **2026-12-10 (Asia/Calcutta)** after Phase 6. This section supersedes the production-release assumptions, estimates, old scope questions and proposed roadmap in the historical audit retained below.
 
 ## Revised objective and completion assessment
 
 Deliver an **Android student demonstration** of crowdsourced fuel availability/geospatial station mapping in **Nerul, Navi Mumbai, Maharashtra, India**, within **nine days**. Preserve the stack and local PostgreSQL/PostGIS; Supabase provides Auth only. Development and Phase 5.5 testing are local; the revised overall project scope includes a free cloud deployment. Guests browse public information, contributions require login, and future community additions remain unverified until review.
 
-The map, station sheet, GPS reporting, fuel status/freshness and sanitized photo/retry slice existed before Phase 5 and remain in source. Phase 5 adds accounts, sessions, profiles, verified local identities and contribution ownership. The student demonstration is still incomplete: station creation/catalog/duplicates, useful Nearby search/filters, enhanced details/history, Nerul OSM import, durable retry/basic moderation and the final tested APK remain. Historical commercial-production percentages are not the measure for this scope; no runtime-completion percentage is inferred from mocked tests.
+The map, station sheet, GPS reporting, fuel status/freshness and sanitized photo/retry slice existed before Phase 5 and remain in source. Phase 5 adds accounts, sessions, profiles, verified local identities and contribution ownership. Phase 6 now delivers community creation/catalog/duplicates and unverified map display. Useful Nearby search/filters, enhanced details/history, Nerul OSM import, durable retry/basic moderation, free cloud deployment and final field-tested delivery remain. Historical commercial-production percentages are not the measure for this scope; no runtime-completion percentage is inferred from mocked tests.
+
+## Phase 6 outcome and progression authorization
+
+The user explicitly authorized Phase 6 while conducting the remaining field checks separately. **Phase 5.5 is conditionally complete for development progression, with physical-device acceptance pending**; it is not fully verified.
+
+Public fuel catalog and PostGIS duplicate APIs, strict authenticated station creation and the Android Add workflow are implemented. New stations use the existing COMMUNITY_ADDED unverified state, current local-profile ownership, source COMMUNITY and atomic offered-fuel relationships; availability remains UNKNOWN. Nearby discovery is public and includes these rows, with distinct unverified markers/details. Separate configurable station geography preserves all existing report rules. The development boundary is an approximate rectangle, not an administrative Nerul boundary.
+
+Migration `20261210_02` was applied without resetting data. Fresh, development and historical-data clone checks passed, preserving profiles, old station flags and report/image relationships. Latest checks: **130 backend tests (46 real PostgreSQL/PostGIS), 34 Flutter tests, clean Flutter analysis, successful dependency resolution and Android debug build**. Device acceptance is still required; synthetic JWT/widget-native doubles do not establish it.
+
+**Phase 6 estimate: 95%** (source complete; physical acceptance pending). **Overall estimate: 57%**, continuing the ten equally weighted workstreams from the Phase 5.5 audit; see [PHASE_6_IMPLEMENTATION.md](PHASE_6_IMPLEMENTATION.md#20-updated-overall-project-completion-estimate) for scores, evidence and remaining work. This replaces the earlier 48% current estimate without rewriting historical results. Phase 7 development can begin conditionally, but was not started in this task.
 
 ## Phase 5 outcome and checks
 
 Implemented Supabase email/password registration/login/logout, confirmation-required handling and Android callback, SDK persistence/refresh integration, protected Dio requests, guest browsing, basic Profile/name editing, FastAPI signature/expiry/issuer/audience validation, automatic default-USER local profiles and report-owner-only image uploads. Removed the shared reporter without reassigning historical contributions.
 
-Migration `20261210_01` adds a unique Supabase mapping and removes only the mock Auth foreign key while preserving data. Phase 5.5 applied it to the backed-up development database, a fresh test database and a restored historical clone; original identities and contribution relationships were preserved. **76 backend tests pass without skips**, including **16 real PostgreSQL/PostGIS cases**. Full Flutter analysis is clean and **16 Flutter tests pass**. The user reports successful live Supabase login/profile creation and Wi-Fi health on the Android phone. Session restore, token refresh and reporting near the Nerul seed stations remain pending. See [PHASE_5_5_TESTING_REPORT.md](PHASE_5_5_TESTING_REPORT.md) for the latest build/device status.
+Migration `20261210_01` adds a unique Supabase mapping and removes only the mock Auth foreign key while preserving data. Phase 5.5 applied it to the backed-up development database, a fresh test database and a restored historical clone; original identities and contribution relationships were preserved. Its historical baseline was **76 passing backend tests**, including **16 real PostgreSQL/PostGIS cases**, clean analysis and **16 passing Flutter tests**. The user reports successful live Supabase login/profile creation, Wi-Fi health and session restoration on the Android phone. Token refresh, callback/logout and physical reporting/photo checks remain pending. See [PHASE_5_5_TESTING_REPORT.md](PHASE_5_5_TESTING_REPORT.md) for that evidence; Phase 6 results above are the current automated baseline.
 
 Stabilization fixed the stale `MyApp` test, missing Android foreground permissions, unbounded map GPS wait, misleading health readiness and a stale mock-Auth integration fixture. Compose loads root settings and no longer emits the obsolete-version warning. Photo ownership/retry rejection and concurrent profile creation have real-database coverage. Report duplicate-check races and write idempotency are documented and deferred to Phase 10.
 
@@ -21,8 +129,8 @@ Stabilization fixed the stale `MyApp` test, missing Android foreground permissio
 | Phase | Deliverable | Acceptance focus | Status |
 |---|---|---|---|
 | **5** | Authentication and user management | Accounts/sessions, profiles, guests and owned contributions | Source complete; runtime acceptance pending |
-| **5.5** | Testing and stabilization of Phases 1–5 | Full baseline, migration, real accounts, Android core flow and blocking fixes | **In progress; live/device acceptance pending** |
-| **6** | Community fuel station mapping, fuel catalog and duplicate detection | Authenticated creation, offered fuels, duplicate feedback, unverified until reviewed | Not started |
+| **5.5** | Testing and stabilization of Phases 1–5 | Full baseline, migration, real accounts, Android core flow and blocking fixes | **Conditionally complete for development progression; physical acceptance pending** |
+| **6** | Community fuel station mapping, fuel catalog and duplicate detection | Authenticated creation, offered fuels, duplicate feedback, unverified until reviewed | **Implemented and automated/real integration verified; physical acceptance pending (95%)** |
 | **7** | Nearby station discovery, search and filters | Useful Nearby list and fuel/status/distance discovery | Not started |
 | **8** | Enhanced station details and contribution history | Station context and current user's contributions | Not started |
 | **9** | OpenStreetMap fuel station data import restricted to Nerul | Bounded geography, attribution and duplicates | Not started |
@@ -33,7 +141,7 @@ Stabilization fixed the stale `MyApp` test, missing Android foreground permissio
 
 Suggested scope timeboxes: day 1 Phase 5; day 2 Phase 5.5; day 3 Phase 6; day 4 Phase 7; day 5 Phase 8; day 6 Phase 9; day 7 Phase 10; days 8–9 Phase 11. These are not a delivery guarantee. Configure Supabase before stabilization. iOS, advanced moderation, extensive offline sync and commercial/cloud operations are outside the required demonstration.
 
-At the time this roadmap snapshot was authored, no commit had been made. Phase 6 remains on hold until the user approves the testing results. The current weighted completion estimates are recorded in `PHASE_5_5_PROGRESS_AUDIT.md`; they are scope-based and are not inferred from test counts.
+No commit was made in the Phase 6 implementation task. Current weighted completion estimates and Phase 7 readiness are recorded in `PHASE_6_IMPLEMENTATION.md`; the earlier `PHASE_5_5_PROGRESS_AUDIT.md` remains a historical snapshot. Field testing continues separately. Stop after Phase 6; do not begin Phase 7 without a new instruction.
 
 ---
 

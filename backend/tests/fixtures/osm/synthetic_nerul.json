@@ -1,0 +1,11 @@
+{
+  "generator": "Octane synthetic offline test fixture; not real mapped stations",
+  "elements": [
+    {"type": "node", "id": 910000000001, "version": 1, "timestamp": "2026-12-01T10:00:00Z", "lat": 19.05, "lon": 73.03,
+     "tags": {"amenity": "fuel", "name": "Synthetic OSM Alpha", "brand": "Fixture Brand", "operator": "Fixture Operator", "fuel:diesel": "yes", "fuel:octane_91": "yes", "fuel:octane_95": "yes", "fuel:lpg": "no"}},
+    {"type": "way", "id": 910000000002, "center": {"lat": 19.02, "lon": 73.0},
+     "tags": {"amenity": "fuel", "brand": "Synthetic Beta", "addr:suburb": "Nerul", "fuel:cng": "yes"}},
+    {"type": "relation", "id": 910000000003, "center": {"lat": 19.02, "lon": 73.03}, "tags": {"amenity": "fuel"}},
+    {"type": "count", "tags": {"total": "3"}}
+  ]
+}

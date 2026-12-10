@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -16,6 +17,8 @@ import 'package:octane/features/stations/report_image.dart';
 import 'package:octane/features/stations/station.dart';
 import 'package:octane/features/stations/station_repository.dart';
 import 'helpers/auth_fakes.dart';
+import 'helpers/photo_fakes.dart';
+import 'package:octane/features/stations/photo_queue_controller.dart';
 
 void main() {
   test(
@@ -123,6 +126,48 @@ void main() {
     expect(repository.uploadCalls, 2);
     expect(find.text('Open report form'), findsOneWidget);
   });
+
+  testWidgets(
+    'lost report response reuses the same key and exact GPS payload on manual retry',
+    (tester) async {
+      final repository = _FakeStationRepository()..failFirstReport = true;
+      await tester.pumpWidget(_reportApp(repository, _FakeImagePicker([])));
+      await _openReportSheet(tester);
+      await _tapVisible(tester, find.text('Submit report'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('outcome is uncertain'), findsOneWidget);
+      await _tapVisible(tester, find.text('Submit report'));
+      await tester.pumpAndSettle();
+      expect(repository.reportKeys, hasLength(2));
+      expect(repository.reportKeys[1], repository.reportKeys[0]);
+      expect(repository.reportLocations[1], repository.reportLocations[0]);
+      expect(find.text('Open report form'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'materially changed report gets a new key and repeated presses dispatch once',
+    (tester) async {
+      final repository = _FakeStationRepository()..failFirstReport = true;
+      await tester.pumpWidget(_reportApp(repository, _FakeImagePicker([])));
+      await _openReportSheet(tester);
+      await _tapVisible(tester, find.text('Submit report'));
+      await tester.pumpAndSettle();
+      await _tapVisible(tester, find.text('Not available'));
+      repository.reportBlocker = Completer<void>();
+      await _tapVisible(tester, find.text('Submit report'));
+      await tester.pump();
+      expect(find.text('Submitting…'), findsOneWidget);
+      final button = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Submitting…'),
+      );
+      expect(button.onPressed, isNull);
+      expect(repository.reportCalls, 2);
+      expect(repository.reportKeys[1], isNot(repository.reportKeys[0]));
+      repository.reportBlocker!.complete();
+      await tester.pumpAndSettle();
+    },
+  );
 }
 
 Future<void> _openReportSheet(WidgetTester tester) async {
@@ -138,6 +183,7 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
 Widget _reportApp(_FakeStationRepository repository, _FakeImagePicker picker) {
   return ProviderScope(
     overrides: [
+      pendingPhotoStoreProvider.overrideWithValue(MemoryPhotoStore()),
       authControllerProvider.overrideWith(
         (ref) => FakeAuthController(session: testSession()),
       ),
@@ -223,6 +269,10 @@ class _FakeStationRepository extends StationRepository {
   int reportCalls = 0;
   int uploadCalls = 0;
   bool failFirstUpload = false;
+  bool failFirstReport = false;
+  Completer<void>? reportBlocker;
+  final reportKeys = <String?>[];
+  final reportLocations = <(double, double, double)>[];
 
   @override
   Future<Map<String, dynamic>> submitAvailability({
@@ -233,8 +283,18 @@ class _FakeStationRepository extends StationRepository {
     required double latitude,
     required double longitude,
     required double gpsAccuracyMeters,
+    String? idempotencyKey,
   }) async {
     reportCalls++;
+    reportKeys.add(idempotencyKey);
+    reportLocations.add((latitude, longitude, gpsAccuracyMeters));
+    if (failFirstReport && reportCalls == 1) {
+      throw DioException(
+        requestOptions: RequestOptions(path: '/reports/availability'),
+        type: DioExceptionType.receiveTimeout,
+      );
+    }
+    if (reportBlocker != null) await reportBlocker!.future;
     return {
       'id': 'report-id',
       'current_availability': {

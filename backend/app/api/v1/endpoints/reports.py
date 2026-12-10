@@ -3,7 +3,7 @@
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, Header, HTTPException, status
 from geoalchemy2 import Geography
 from geoalchemy2.elements import WKTElement
 from geoalchemy2.functions import ST_DWithin, ST_Distance, ST_MakePoint, ST_SetSRID
@@ -21,6 +21,7 @@ from app.models.station_current_availability import StationCurrentAvailabilityVi
 from app.models.station_fuel_type import StationFuelType
 from app.models.user import User
 from app.schemas.report import AvailabilityReportCreate, AvailabilityReportResponse
+from app.services.contribution_reliability import replay, record_receipt, transaction_lock
 
 router = APIRouter()
 
@@ -34,7 +35,12 @@ async def create_availability_report(
     request: AvailabilityReportCreate,
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    idempotency_key: uuid.UUID | None = Header(None, alias="Idempotency-Key"),
 ) -> AvailabilityReportResponse:
+    previous = await replay(db, user.id, "REPORT", idempotency_key, request)
+    if previous is not None:
+        return AvailabilityReportResponse.model_validate(previous)
+    await transaction_lock(db, "report", str(user.id), str(request.station_id), str(request.fuel_type_id))
     station = await db.get(FuelStation, request.station_id)
     if station is None:
         raise HTTPException(status_code=404, detail="Station not found")
@@ -48,7 +54,7 @@ async def create_availability_report(
             StationFuelType.station_id == request.station_id,
             StationFuelType.fuel_type_id == request.fuel_type_id,
             StationFuelType.is_available_product.is_(True),
-        )
+        ).with_for_update(read=True)
     )
     if offered is None:
         raise HTTPException(status_code=422, detail="Fuel type is not offered at this station")
@@ -110,7 +116,7 @@ async def create_availability_report(
         )
     )
     db.add(report)
-    await db.commit()
+    await db.flush()
     await db.refresh(report)
 
     current = await db.get(
@@ -121,7 +127,7 @@ async def create_availability_report(
         # The view is derived from the item just committed; this indicates a schema error.
         raise HTTPException(status_code=500, detail="Current availability could not be refreshed")
 
-    return AvailabilityReportResponse(
+    response = AvailabilityReportResponse(
         id=report.id,
         station_id=request.station_id,
         fuel_type_id=request.fuel_type_id,
@@ -136,3 +142,6 @@ async def create_availability_report(
             "reported_at": current.reported_at,
         },
     )
+    record_receipt(db, user.id, "REPORT", idempotency_key, request, response)
+    await db.commit()
+    return response

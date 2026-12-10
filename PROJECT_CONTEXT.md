@@ -1,14 +1,102 @@
-# Octane — Current context during Phase 5.5
+# Octane — Current context after Phase 10
+
+Updated **2026-12-10 (Asia/Calcutta)**. This section supersedes historical handoffs below. The user authorized Phase 10 despite pending physical acceptance from Phases 5.5–9. Phase 10 implementation, regressions, database upgrades and documentation are complete. **Stop before executing Phase 10.5 or deploying.**
+
+Report and community station writes now support optional user/operation-scoped UUID `Idempotency-Key` receipts, exact validated-payload fingerprints and atomic contribution/receipt commits. Flutter retains the dispatched GPS/payload/key on ambiguous failure. PostgreSQL transaction locks protect report duplicates and serialize community creation with OSM planning/catalog changes. Existing GPS ≤35 m, effective-distance verification, five-minute matching duplicates, station scope/strong/possible matching and freshness policy are preserved.
+
+Failed evidence uses an account-specific Drift queue (local schema **1**) and durable app-controlled image copies; Profile → Pending uploads supports manual retry/discard and safe permanent/missing-file states. Logout hides private state while preserving original-account recovery. The backend retains one image per report and serializes upload/parent moderation. General offline report submission and background uploading remain outside scope. App termination before a saved report ID/key is recovered, and filesystem/SQL crash windows, remain documented limitations.
+
+Trusted database `ADMIN` authorization reuses verified Supabase identity. A local CLI explicitly grants/revokes a selected existing linked account with audit; **no real account was promoted**. Flutter Profile exposes review only from the backend role. Reversible station verification, catalog offering add/disable/reactivate, authenticated pending fuel suggestions, report/photo hide/restore, private review images and audit history are implemented. Public history/counts/direct image bytes enforce moderation. The authoritative availability view filters eligible visible reports before ranking, falling back to an older eligible report or UNKNOWN. Private histories retain safe status/reason and submitted totals.
+
+**Final verification: 347 backend passed, including 192 real PostgreSQL/PostGIS cases; 9 dedicated independent-session concurrency cases passed; 134 Flutter passed; zero Flutter analysis issues; dependency resolution and Android debug APK build passed.** PostGIS/concurrency are subsets, not extra backend totals. Existing live development checks passed **38** public/auth-rejection groups and **28** OSM groups. **15** additional authenticated/admin real HTTP groups passed on a temporary isolated server/database with synthetic JWTs and explicit test-only CLI grant/revoke. This is not live Supabase or physical administrator acceptance.
+
+Alembic **`20261210_04`** is applied to development, the isolated test DB, a fresh DB and a populated historical clone. Backup: ignored `.local/backups/phase10-before.sql`. Original-column fingerprints/ownership/provenance are unchanged: **1 user / 8 stations / 9 fuels / 13 offerings / 0 reports / 0 items / 0 images / 4 OSM identities**. New receipt/suggestion/audit tables are empty in development. The view change is intentional. The saved real OSM dry run/repeated apply found four unchanged and zero inserts/updates/associations. No fabricated stock/fuel/photo, automatic trust change, data reset, dependency/configuration change or commit.
+
+Source **100%**, Phase 10 including pending physical acceptance **95%**, overall **77%** (7.70/10). Changed workstreams: authentication/profile 0.85→0.90, availability 0.65→0.80, photographs 0.65→0.80, moderation 0→0.80; other Phase 9 scores unchanged. These credit delivered capabilities, not test-count growth or unperformed device/cloud acceptance. See [Phase 10 report](PHASE_10_IMPLEMENTATION.md) for contracts, exact commands, provisioning, retention, security and limitations.
+
+The [Phase 10.5 consolidated plan](PHASE_10_5_TESTING_PLAN.md) is prepared with **95 NOT RUN cases**. It must cover all Phases 1–10 and be reviewed before **Phase 11 zero-cost cloud deployment**, followed by **Phase 12 final deployed acceptance and standalone APK**. Phase 10.5 can begin when authorized; it has not begun. Physical GPS/camera/gallery/restart/queue/account/session/admin and Nerul station/fuel acceptance remain pending, alongside the preserved [physical checklist](NERUL_PHYSICAL_ACCEPTANCE_CHECKLIST.md).
+
+---
+
+# Historical context after Phase 9 — superseded above
+
+Updated **2026-12-10 (Asia/Calcutta)**. This section is authoritative. Phase 9 was explicitly authorized with Phases 5.5–8 physical acceptance pending. Phase 9 source, real retrieval/import, migration verification, regressions and documentation are complete. **Stop before Phase 10.**
+
+The local administrative OSM importer supports bounded nodes/ways/relations, offline snapshots, read-only dry runs, explicit local-target apply, conservative PostGIS duplicate planning, stable external identity/provenance and JSON/Markdown reports. No mobile/public import endpoint or schedule exists. Existing UUIDs, ownership, station trust, report/evidence relationships, fuel decisions and current-availability semantics are protected. Later OSM changes update selected provenance and eligible additive fuel associations only; they never delete records, overwrite station fields or infer stock/verification.
+
+The configured approximate Nerul rectangle remains latitude **19.015–19.055**, longitude **72.995–73.035**; it is not an administrative boundary. One real Overpass request succeeded on **2026-12-10 20:46:54 IST**, returning **4 ways / 4 valid candidates**. The reviewed dry run found **0 duplicate candidates/conflicts**. Authorized safe apply inserted **4 stations and 1 CNG association**. **3 imports have unknown offerings.** Repeat apply returned **4 unchanged / 0 inserts / 0 updates / 0 new associations**; source-row hashes also remained stable.
+
+Development now contains **1 user / 8 stations / 9 catalog fuels / 13 offerings / 0 reports / 0 items / 0 images / 4 OSM identities**. All original rows and the availability-view definition were preserved by fingerprints. Existing seed examples/UUIDs/historical verified flags remain unchanged; all four physical seed identities remain unresolved. New OSM rows have `source=OSM`, `is_verified=false`, existing unverified status `COMMUNITY_ADDED`, null creator and no fabricated report/evidence. Station presence is not proof of operation or stock.
+
+Additive Alembic **`20261210_03`** adds only `osm_station_sources` keyed by element type+ID, with station UUID FK, version/modification/import time and selected tags. Backup: ignored `.local/backups/phase9-before.sql`. Migration passed on the isolated test DB, historical-data clone (including report/item/image relationships) and development. No volume/database reset, dependency/credential change or commit. Two optional defaulted settings, `OSM_OVERPASS_ENDPOINT` and `OSM_USER_AGENT`, are documented in `.env.example`; existing configured files remain unchanged.
+
+Flutter retains its existing repository/catalog/map/history/report architecture. Details/map preview display OpenStreetMap source and unverified trust; empty offerings are explained and reporting disabled, with unchanged backend unoffered-fuel rejection. Empty optional metadata is safe. Visible database attribution/ODbL information supplements native map/provider attribution without changing the tile provider. OSM data licensing/public adapted-database obligations and the shared Overpass usage policy are documented; no definitive legal-compliance claim is made.
+
+**Final checks: 298 backend passed, including 144 real PostgreSQL/PostGIS cases; 98 Flutter passed; zero Flutter analysis issues; dependency resolution and Android debug build passed; 38 existing and 28 Phase 9 read-only live API checks passed.** PostGIS is included in the backend total; live groups overlap. APK: `mobile/build/app/outputs/flutter-apk/app-debug.apk` (227,633,781 bytes), built but not installed/tested physically in Phase 9. Synthetic fixture/JWT/widget evidence is separate from Android/field acceptance.
+
+See [PHASE_9_IMPLEMENTATION.md](PHASE_9_IMPLEMENTATION.md), [real import report](OSM_NERUL_IMPORT_REPORT.md) and [consolidated physical acceptance checklist](NERUL_PHYSICAL_ACCEPTANCE_CHECKLIST.md). Raw response/JSON reports are local ignored artifacts under `backend/data/osm`; synthetic fixtures and human implementation/import reports are intended for later source review. Source **100%**, Phase 9 including pending field acceptance **95%**; overall **66%** (6.55/10 = 65.5%, rounded; justified changes in report §34). Phase 10 engineering prerequisites are available; no Phase 10 work was begun. **Next checkpoint: the user's actual Nerul device/field exercise**, with all pending checks still pending.
+
+---
+
+# Historical context after Phase 8 — superseded above
+
+Updated **2026-12-10 (Asia/Calcutta)**. This section is authoritative. The user conditionally authorized Phase 8 while outstanding Phase 5.5/6/7 physical-device acceptance remains pending. Phase 8 implementation, regression verification and documentation are complete; stop before Phase 9.
+
+Public dedicated Details (`/stations/:stationId`) now shows station identity/address/source/trust, every offered fuel with last reported state and the server freshness policy, report/evidence counts, fuel-filtered paginated history and photographic previews. A complete bounded gallery has upload/report timestamps, all fuel items, image loading/error/retry and full-screen pinch zoom. Map previews and Nearby retain their existing workflows and open dedicated Details. Details and contributed stations reuse the existing selected-station map handoff. Details requires neither login nor location permission to read.
+
+New public APIs: `GET /api/v1/stations/{id}`, `/{id}/reports`, `/{id}/evidence`. New protected APIs: `GET /api/v1/users/me/stats`, `/me/reports`, `/me/stations`, `/me/evidence`. Existing profile/name/session/logout functions are retained. Profile adds contribution cards and three personal history actions. Ownership comes exclusively from the verified JWT/local profile. Public fields exclude contributor identity/GPS/storage data; MISMATCH/ineligible reports and images are hidden. Private endpoints use no-store headers; account-keyed Riverpod subscriptions and generation guards clear/hide private state on logout/switch and reject obsolete results, including in an owned photo viewer.
+
+History uses bounded offset pages (default 20, max 100; offset max 100000) with timestamp/UUID descending order and `has_more`. New contributions can shift offset pages; client duplicate suppression and refresh handle this limited-dataset tradeoff. Details initially loads five reports and three photo metadata records. Offered-fuel/current-state reads share the extracted Phase 7 query and existing SQL view/eligibility join. FRESH ≤30 min, RECENT ≤2 h, AGING ≤6 h, then STALE remain authoritative backend settings. All GPS, effective-distance, duplicate, image normalization, ownership and in-memory photo retry rules remain intact. Existing contribution revisions now refresh Details, histories, galleries and own counts as well as discovery.
+
+**Current verification: 234 backend tests passed, including 125 real PostgreSQL/PostGIS cases; 93 Flutter tests passed; zero Flutter analysis errors/warnings/info; dependency resolution, Android debug build and 22 read-only live API checks passed.** The database subset is included in the backend total. No Phase 8 physical tests or APK install were performed. Synthetic JWTs, decoded image fixtures and native-service doubles are not device acceptance.
+
+**No Phase 8 migration, dependency, credential or environment configuration change.** Revision remains `20261210_02`. Final regression-window full-row fingerprints matched for all seven business tables: 1 user / 4 stations / 9 fuels / 12 offerings / 0 reports / 0 items / 0 images. Existing uncommitted Phase 6/7 work and historical reports are preserved. No data reset or commit occurred.
+
+See [PHASE_8_IMPLEMENTATION.md](PHASE_8_IMPLEMENTATION.md) for contracts, privacy, exact commands, results, limitations and the combined physical checklist. Phase 8 source implementation **100%**; phase estimate including pending device acceptance **95%**. Overall **65%** (6.45/10 = 64.5%, rounded), with justified increases only for profile/dashboard, report history, contributed-station history and photo gallery/history. Moderation and deployment remain zero. Phase 9 engineering prerequisites are available for subsequent conditional development; Phase 9 has not begun.
+
+---
+
+# Historical context after Phase 7 — superseded above
+
+Updated **2026-12-10 (Asia/Calcutta)**. This Phase 7 section is authoritative; previous handoffs below remain historical. The latest user instruction conditionally authorized Phase 7 while Phase 5.5/6 physical acceptance remains pending. Stop before Phase 8.
+
+The public Nearby tab now provides 350 ms debounced name/operator/address/city search, dynamic ANY fuel selection, fuel-correlated availability filters, verified/unverified filters, configurable radius, stable nearest-first distance sorting, relative report ages, manual refresh and retained results/error recovery. Guests need no login. Existing station details, reporting and photo evidence are reused. View on map preserves station identity/data, centers the camera and highlights/selects the marker without a station lookup. Nearby filters persist; map manual refresh retains its separate default-query behavior.
+
+`GET /api/v1/stations/nearby` retains legacy coordinates/radius/fuel_type_id and adds `q`, repeated `fuel_type_ids`, availability STALE, `verification`, `sort=distance`, and bounded `limit` (default 100, max 200). It returns address/locality, UTC evaluation time, freshness/radius policy and has_more. All filters precede SQL limits; geography/GiST and batch availability reads are reused. `GET /fuel-types` additionally returns discovery policy. Default radius remains 5 km, maximum 50 km; discovery stays inside the existing approximate Nerul rectangle, independent of caller radius.
+
+Existing freshness windows are preserved: FRESH ≤30 minutes, RECENT ≤2 hours, AGING ≤6 hours, STALE afterward. Fresh state filters require FRESH for the same selected fuel; offered products never establish availability. Missing/ineligible reports remain UNKNOWN; future report times cannot establish freshness. Station trust, report geographic verification and freshness remain separate. All GPS/report/photo/auth/contribution thresholds are unchanged.
+
+Current verification: **190 backend tests pass, including 89 real PostgreSQL/PostGIS cases; 61 Flutter tests pass; Flutter analysis has zero issues; dependency resolution and Android debug APK compilation pass**. APK: `mobile/build/app/outputs/flutter-apk/app-debug.apk` (227,601,393 bytes). No Phase 7 device acceptance was performed. There is **no Phase 7 migration**; development revision remains `20261210_02` and counts remain 1 user/4 stations/9 fuels/12 offerings/0 reports/items/images. No configured secrets or dependencies changed, no development data was reset and no commit was made.
+
+See [PHASE_7_IMPLEMENTATION.md](PHASE_7_IMPLEMENTATION.md) for contracts, exact commands, current/previous results, limitations and combined Android checklist. Phase 7 source implementation **100%**, phase estimate including pending physical acceptance **95%**; overall workstream estimate **59%** (58.5% before rounding). Phase 8 is eligible for subsequent conditional development authorization; it has not been started. Pending Phase 5.5/6 physical checks remain pending.
+
+---
+
+# Historical context after Phase 6 — superseded above
 
 Updated **2026-12-10 (Asia/Calcutta)**. This section is authoritative. The earlier handoff is preserved below as historical context; its implementation status, shared-reporter descriptions and unresolved scope/provider questions are superseded here.
+
+## Phase 6 outcome
+
+The user's Phase 6 instruction explicitly authorized development despite outstanding field acceptance. **Phase 5.5 is conditionally complete for development progression, with physical-device acceptance pending.** Its historical 76-backend/16-Flutter results and pending GPS/report/photo/permissions/logout/callback/refresh checks remain recorded in the unchanged Phase 5.5 reports.
+
+Phase 6 now implements public `GET /api/v1/fuel-types`, public `GET /api/v1/stations/duplicates`, authenticated `POST /api/v1/stations`, and a functional Android Add tab. Community stations are atomically stored with offered fuels, backend-derived local ownership, `source=COMMUNITY`, `is_verified=false`, and existing unverified status `COMMUNITY_ADDED`. They immediately appear in guest nearby discovery, with UNKNOWN fuel availability until reported. The map distinguishes unverified markers and labels station trust explicitly.
+
+Separate configurable station defaults: GPS accuracy ≤35 m; PostGIS effective reporter distance ≤150 m; development rectangle latitude 19.015–19.055 / longitude 72.995–73.035. This approximate rectangle is **not an administrative Nerul boundary**. Candidates within 30 m are strong and through 100 m require review. Matching normalized name and operator within 30 m blocks obvious duplication; other nearby candidates require explicit distinct-station confirmation. Existing report thresholds/duplicate/photo rules are unchanged. Concurrent-create races and comprehensive idempotency remain deferred.
+
+Revision `20261210_02` adds only station source/provenance. It was applied to the backed-up development DB, a fresh isolated test DB and a historical-data clone; existing row hashes and relationships were preserved. Four historical seed verification flags were retained, not newly established by fieldwork; fresh seed SQL inserts unverified SEED examples. Existing geography/GiST infrastructure is reused.
+
+Latest automatic verification: **130 backend tests pass, including 46 real PostgreSQL/PostGIS cases; 34 Flutter tests pass; Flutter analysis has zero issues; dependencies resolve; Android debug APK builds** (227,568,339 bytes). Public local HTTP health/catalog/nearby smoke checks pass. Native Add map/GPS behavior and all new station field acceptance remain unverified. Tests use synthetic JWTs and native-service doubles; they do not prove physical operation.
+
+See [PHASE_6_IMPLEMENTATION.md](PHASE_6_IMPLEMENTATION.md) for contracts, migration evidence, exact commands, configuration, limitations and manual checks. Phase 6 completion estimate **95%** (scoped source 100%, physical acceptance pending); overall project **57%** under the existing workstream method. Phase 7 development is eligible but has not been started. No commit was made.
 
 ## Confirmed scope
 
 - **Android student project**, nine-day development window, focused on **Nerul, Navi Mumbai, Maharashtra, India**. Development and Phase 5.5 testing are local; the revised overall project scope includes a free cloud deployment. No iOS work.
 - Keep Flutter, Riverpod, GoRouter, Dio, MapLibre/OpenStreetMap, FastAPI, SQLAlchemy, PostgreSQL/PostGIS and Docker Compose.
 - **Supabase Auth only**; application data and local photo storage stay outside Supabase.
-- Guests browse stations, availability and public evidence. Contributions/account functions require login. Future community stations remain unverified until reviewed.
-- Phase 5.5 testing/stabilization is authorized and in progress. Do not begin Phase 6 until the user approves the testing results; station/catalog/filter/history/OSM/moderation features remain later work.
+- Guests browse stations, availability and public evidence. Contributions/account functions require login. Community stations remain unverified until reviewed.
+- Phase 6 implementation/regression work is complete under explicit user authorization. Phase 5.5 and Phase 6 field acceptance remain pending; filters/history/OSM/moderation remain later work. Stop before Phase 7 implementation.
 
 ## Phase 5 changes
 
@@ -18,7 +106,7 @@ Independent `users.id` UUIDs map through unique nullable `supabase_user_id`. Fir
 
 New APIs: `GET /api/v1/users/me` and `PATCH /api/v1/users/me` (only `display_name`). Reports reference the authenticated local user. Photo uploads and idempotent retries require report ownership. Discovery, availability and sanitized community evidence reads remain public; evidence responses omit profile email/name. Existing GPS/distance/duplicate/freshness/image rules remain, with a per-user report guard.
 
-Flutter now uses official `supabase_flutter ^2.18.4`, SDK persistence/refresh, Riverpod auth state, login/registration forms, confirmation messaging/Android callback and a basic Profile/name editor/logout. Dio obtains the latest token for protected requests without replaying writes. Guest reporting opens login and resumes the station action. `/add` is guarded but remains a placeholder.
+Flutter uses official `supabase_flutter ^2.18.4`, SDK persistence/refresh, Riverpod auth state, login/registration forms, confirmation messaging/Android callback and a basic Profile/name editor/logout. Dio obtains the latest token for protected requests without replaying writes. Guest reporting opens login and resumes the station action. The Phase 5 `/add` placeholder has been replaced by Phase 6's guest prompt and authenticated contribution form.
 
 Pending photos remain one in-memory item scoped to the original account. Logout/account change clears retries/account state and closes report forms. Checks after asynchronous work prevent dispatching old contributions under a later account. Already-dispatched requests can finish under the original identity. Durable retry remains Phase 10.
 
@@ -43,8 +131,8 @@ See [PHASE_5_5_PROGRESS_AUDIT.md](PHASE_5_5_PROGRESS_AUDIT.md) and [PHASE_5_5_TE
 | Phase | Scope | Status |
 |---|---|---|
 | 5 | Authentication and user management | Source implemented; external/runtime acceptance pending |
-| 5.5 | Testing and stabilization of Phases 1–5 | In progress; live account/device acceptance pending |
-| 6 | Community fuel station mapping, fuel catalog and duplicate detection | Not started |
+| 5.5 | Testing and stabilization of Phases 1–5 | Conditionally complete for development progression; physical acceptance pending |
+| 6 | Community fuel station mapping, fuel catalog and duplicate detection | Implemented and automatically/real integration verified; physical acceptance pending (95%) |
 | 7 | Nearby station discovery, search and filters | Not started |
 | 8 | Enhanced station details and contribution history | Not started |
 | 9 | OpenStreetMap fuel station data import restricted to Nerul | Not started |

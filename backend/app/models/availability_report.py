@@ -29,6 +29,10 @@ class AvailabilityReport(Base):
     gps_accuracy_meters: Mapped[float] = mapped_column(Float, nullable=False)
 
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    moderation_state: Mapped[str] = mapped_column(String(16), default="VISIBLE", server_default="VISIBLE", nullable=False)
+    moderation_reason: Mapped[str | None] = mapped_column(Text)
+    moderated_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"))
+    moderated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     verification_status: Mapped[str] = mapped_column(
         String(32), default=VerificationStatus.POSSIBLE.value, nullable=False
     )
@@ -40,6 +44,6 @@ class AvailabilityReport(Base):
 
     # Relationships
     station = relationship("FuelStation", back_populates="reports")
-    user = relationship("User", back_populates="reports")
+    user = relationship("User", back_populates="reports", foreign_keys=[user_id])
     items = relationship("AvailabilityReportItem", back_populates="report", cascade="all, delete-orphan")
     images = relationship("Image", back_populates="report")

@@ -35,5 +35,5 @@ class User(Base):
 
     # Relationships
     stations_created = relationship("FuelStation", back_populates="creator")
-    reports = relationship("AvailabilityReport", back_populates="user")
-    images = relationship("Image", back_populates="user")
+    reports = relationship("AvailabilityReport", back_populates="user", foreign_keys="AvailabilityReport.user_id")
+    images = relationship("Image", back_populates="user", foreign_keys="Image.user_id")

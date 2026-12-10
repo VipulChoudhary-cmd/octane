@@ -7,6 +7,7 @@ from app.models.station_fuel_type import StationFuelType
 from app.models.availability_report import AvailabilityReport
 from app.models.availability_report_item import AvailabilityReportItem
 from app.models.image import Image
+from app.models.osm_station_source import OsmStationSource
 
 __all__ = [
     "User",
@@ -16,4 +17,6 @@ __all__ = [
     "AvailabilityReport",
     "AvailabilityReportItem",
     "Image",
+    "OsmStationSource",
 ]
+from app.models.reliability import ContributionReceipt, FuelSuggestion, ModerationAudit

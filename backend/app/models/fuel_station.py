@@ -29,6 +29,7 @@ class FuelStation(Base):
     verification_status: Mapped[str] = mapped_column(
         String(32), default=StationVerificationStatus.COMMUNITY_ADDED.value, nullable=False
     )
+    source: Mapped[str] = mapped_column(String(32), default="LEGACY", server_default="LEGACY", nullable=False)
     created_by: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )

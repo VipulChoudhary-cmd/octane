@@ -9,6 +9,8 @@ from app.api.v1.router import api_v1_router
 from app.schemas.health import HealthResponse
 from app.db.session import get_db
 from app.api.v1.endpoints.health import get_health
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 
 @asynccontextmanager
@@ -36,6 +38,13 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.exception_handler(SQLAlchemyError)
+async def database_error(request, error):
+    # Session dependency rolls back. Never return SQL, parameters or driver text.
+    code = 500 if isinstance(error, IntegrityError) else 503
+    return JSONResponse(status_code=code, content={"detail": "Could not save the contribution. Retry this submission with the same key."})
 
 
 @app.get("/health", response_model=HealthResponse, tags=["Health"], summary="Root health probe")

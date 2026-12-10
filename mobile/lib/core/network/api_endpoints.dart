@@ -9,7 +9,7 @@ class ApiEndpoints {
   // Fuel Stations
   static const String stations = "/stations";
   static const String nearbyStations = "/stations/nearby";
-  static const String checkDuplicate = "/stations/check-duplicate";
+  static const String checkDuplicate = "/stations/duplicates";
   static String stationDetails(String id) => "/stations/$id";
   static String stationAvailability(String id) => "/stations/$id/availability";
   static String stationHistory(String id) => "/stations/$id/history";

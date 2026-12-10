@@ -8,9 +8,32 @@ import 'package:octane/core/config/env_config.dart';
 import 'package:octane/core/theme/app_colors.dart';
 import 'package:octane/features/map/map_controller.dart';
 import 'package:octane/features/stations/station.dart';
+import 'package:octane/features/stations/station_verification_label.dart';
 import 'package:octane/features/stations/report_availability_sheet.dart';
 import 'package:octane/features/stations/report_image.dart';
 import 'package:octane/features/stations/pending_evidence_upload.dart';
+import 'package:octane/features/stations/photo_queue_controller.dart';
+import 'package:octane/features/stations/nearby_controller.dart';
+import 'package:octane/features/stations/discovery_format.dart';
+
+Future<void> showStationDetails(
+  BuildContext context,
+  FuelStation station, {
+  ValueChanged<FuelStation>? onViewOnMap,
+  NearbyStations? policy,
+}) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  isDismissible: false,
+  enableDrag: false,
+  backgroundColor: AppColors.darkSurface,
+  builder:
+      (context) => _StationDetails(
+        station: station,
+        onViewOnMap: onViewOnMap,
+        policy: policy,
+      ),
+);
 
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key});
@@ -23,11 +46,30 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   MapLibreMapController? _mapController;
   String? _drawnFor;
   bool _styleReady = false;
+  FuelStation? _focusedStation;
+  bool _focusOpened = false;
 
   @override
   void initState() {
     super.initState();
-    Future.microtask(() => ref.read(mapControllerProvider.notifier).load());
+    Future.microtask(() {
+      if (!mounted) return;
+      final selected = ref.read(selectedMapStationProvider);
+      if (selected != null) {
+        _focusedStation = selected;
+        ref
+            .read(mapControllerProvider.notifier)
+            .adoptSelection(
+              selected,
+              ref.read(nearbyControllerProvider.notifier).location,
+              discovery: ref.read(nearbyControllerProvider).result,
+            );
+        ref.read(selectedMapStationProvider.notifier).state = null;
+        _syncMap();
+      } else if (ref.read(mapControllerProvider).valueOrNull == null) {
+        ref.read(mapControllerProvider.notifier).load();
+      }
+    });
   }
 
   void _onMapCreated(MapLibreMapController controller) {
@@ -39,7 +81,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         final matches = data.nearby.stations.where(
           (item) => item.id == stationId,
         );
-        final station = matches.isEmpty ? null : matches.first;
+        final station =
+            matches.isEmpty
+                ? (_focusedStation?.id == stationId ? _focusedStation : null)
+                : matches.first;
         if (station != null) _showStation(station);
       }
     });
@@ -59,41 +104,52 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final data = ref.read(mapControllerProvider).valueOrNull;
     if (controller == null || !_styleReady || data == null) return;
     final mapKey =
-        '${data.location.latitude},${data.location.longitude}:'
-        '${data.nearby.stations.map((station) => station.id).join(',')}';
+        '${data.location.latitude},${data.location.longitude}:${_focusedStation?.id}:'
+        '${data.nearby.stations.map((station) => '${station.id}:${station.verified}').join(',')}';
     if (_drawnFor == mapKey) return;
     _drawnFor = mapKey;
     await controller.animateCamera(
       CameraUpdate.newLatLngZoom(
-        LatLng(data.location.latitude, data.location.longitude),
+        LatLng(
+          _focusedStation?.latitude ?? data.location.latitude,
+          _focusedStation?.longitude ?? data.location.longitude,
+        ),
         EnvConfig.initialZoom,
       ),
     );
     await controller.clearCircles();
     final markerColor =
         '#${AppColors.primary.toARGB32().toRadixString(16).padLeft(8, '0').substring(2)}';
-    for (final station in data.nearby.stations) {
+    final stations = [...data.nearby.stations];
+    if (_focusedStation != null &&
+        !stations.any((s) => s.id == _focusedStation!.id)) {
+      stations.add(_focusedStation!);
+    }
+    for (final station in stations) {
+      if (!mounted) return;
       await controller.addCircle(
         CircleOptions(
           geometry: LatLng(station.latitude, station.longitude),
-          circleRadius: 9,
-          circleColor: markerColor,
-          circleStrokeColor: '#FFFFFF',
-          circleStrokeWidth: 2,
+          circleRadius: station.id == _focusedStation?.id ? 14 : 9,
+          circleColor: station.verified ? markerColor : '#FFB74D',
+          circleOpacity: station.verified ? 1 : 0.25,
+          circleStrokeColor: station.verified ? '#FFFFFF' : '#FFB74D',
+          circleStrokeWidth: station.verified ? 2 : 3,
         ),
         {'station_id': station.id},
       );
     }
+    if (mounted && _focusedStation != null && !_focusOpened) {
+      _focusOpened = true;
+      _showStation(_focusedStation!);
+    }
   }
 
   void _showStation(FuelStation station) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      isDismissible: false,
-      enableDrag: false,
-      backgroundColor: AppColors.darkSurface,
-      builder: (context) => _StationDetails(station: station),
+    showStationDetails(
+      context,
+      station,
+      policy: ref.read(mapControllerProvider).valueOrNull?.nearby,
     );
   }
 
@@ -110,7 +166,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               EnvConfig.initialLatitude,
               EnvConfig.initialLongitude,
             )
-            : LatLng(data.location.latitude, data.location.longitude);
+            : LatLng(
+              _focusedStation?.latitude ?? data.location.latitude,
+              _focusedStation?.longitude ?? data.location.longitude,
+            );
 
     return Stack(
       children: [
@@ -145,6 +204,28 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             action: 'Refresh',
             onPressed: () => ref.read(mapControllerProvider.notifier).load(),
           ),
+        const Positioned(
+          bottom: 28,
+          left: 12,
+          child: Card(
+            child: Padding(
+              padding: EdgeInsets.all(8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.circle, size: 12, color: AppColors.primary),
+                  Text(' Verified  '),
+                  Icon(
+                    Icons.circle_outlined,
+                    size: 14,
+                    color: Color(0xFFFFB74D),
+                  ),
+                  Text(' Unverified'),
+                ],
+              ),
+            ),
+          ),
+        ),
         Positioned(
           top: 12,
           right: 12,
@@ -210,8 +291,10 @@ class _StatusCard extends StatelessWidget {
 }
 
 class _StationDetails extends ConsumerStatefulWidget {
-  const _StationDetails({required this.station});
+  const _StationDetails({required this.station, this.onViewOnMap, this.policy});
   final FuelStation station;
+  final ValueChanged<FuelStation>? onViewOnMap;
+  final NearbyStations? policy;
 
   @override
   ConsumerState<_StationDetails> createState() => _StationDetailsState();
@@ -234,70 +317,119 @@ class _StationDetailsState extends ConsumerState<_StationDetails> {
 
   @override
   Widget build(BuildContext context) => SafeArea(
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(_station.name, style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 4),
-          Text(
-            '${_station.brand}  ·  ${_distance(_station.distanceMeters)} away',
-          ),
-          const SizedBox(height: 14),
-          Text(
-            'Fuel availability',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 8),
-          if (_station.fuels.isEmpty)
-            const Text('Fuel information is not available.'),
-          ..._station.fuels.map(
-            (fuel) => ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(
-                Icons.local_gas_station,
-                color: _statusColor(fuel.availability),
-              ),
-              title: Text(fuel.name),
-              subtitle: Text(_freshnessText(fuel)),
-              trailing: Text(_statusText(fuel.availability)),
+    child: SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _station.name,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  tooltip: 'Close station',
+                  icon: const Icon(Icons.close),
+                ),
+              ],
             ),
-          ),
-          _buildEvidenceSection(),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: () async {
-                if (ref.read(authControllerProvider).userId == null) {
-                  final loggedIn = await context.push<bool>('/login');
-                  if (loggedIn != true ||
-                      !context.mounted ||
-                      ref.read(authControllerProvider).userId == null) {
-                    return;
-                  }
-                }
-                final updated = await showModalBottomSheet<FuelStation>(
-                  context: context,
-                  isScrollControlled: true,
-                  backgroundColor: AppColors.darkSurface,
-                  builder:
-                      (context) => ReportAvailabilitySheet(station: _station),
-                );
-                if (updated != null && mounted) {
-                  setState(() {
-                    _station = updated;
-                    _evidenceFuture = _loadEvidence();
-                  });
-                }
+            const SizedBox(height: 4),
+            Text(
+              _station.hasDistance
+                  ? '${_station.brand}  ·  ${_distance(_station.distanceMeters)} away'
+                  : _station.brand,
+            ),
+            StationVerificationLabel(station: _station),
+            if (_station.source == 'OSM') const Text('Source: OpenStreetMap'),
+            TextButton.icon(
+              icon: const Icon(Icons.info_outline),
+              label: const Text('Open station details'),
+              onPressed: () {
+                final router = GoRouter.of(context);
+                Navigator.of(context).pop();
+                router.push('/stations/${_station.id}', extra: _station);
               },
-              icon: const Icon(Icons.edit_location_alt),
-              label: const Text('Report availability'),
             ),
-          ),
-        ],
+            if (widget.onViewOnMap != null)
+              TextButton.icon(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  widget.onViewOnMap!(_station);
+                },
+                icon: const Icon(Icons.map_outlined),
+                label: const Text('View on map'),
+              ),
+            const SizedBox(height: 14),
+            Text(
+              'Fuel availability',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            if (_station.fuels.isEmpty)
+              const Text(
+                'Fuel offerings have not yet been established. Availability reporting requires a known supported fuel.',
+              ),
+            ..._station.fuels.map(
+              (fuel) => ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  Icons.local_gas_station,
+                  color: _statusColor(fuel.availability),
+                ),
+                title: Text(fuel.name),
+                subtitle: Text(formatFreshness(fuel, policy: widget.policy)),
+                trailing: Text(
+                  'Last reported\n${_statusText(fuel.availability)}',
+                ),
+              ),
+            ),
+            _buildEvidenceSection(),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed:
+                    _station.fuels.isEmpty
+                        ? null
+                        : () async {
+                          if (ref.read(authControllerProvider).userId == null) {
+                            final loggedIn = await context.push<bool>('/login');
+                            if (loggedIn != true ||
+                                !context.mounted ||
+                                ref.read(authControllerProvider).userId ==
+                                    null) {
+                              return;
+                            }
+                          }
+                          final updated =
+                              await showModalBottomSheet<FuelStation>(
+                                context: context,
+                                isScrollControlled: true,
+                                backgroundColor: AppColors.darkSurface,
+                                builder:
+                                    (context) => ReportAvailabilitySheet(
+                                      station: _station,
+                                    ),
+                              );
+                          if (updated != null && mounted) {
+                            setState(() {
+                              _station = updated;
+                              _evidenceFuture = _loadEvidence();
+                            });
+                          }
+                        },
+                icon: const Icon(Icons.edit_location_alt),
+                label: const Text('Report availability'),
+              ),
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -357,19 +489,25 @@ class _StationDetailsState extends ConsumerState<_StationDetails> {
   );
 
   Future<void> _retryPendingEvidence(PendingEvidenceUpload pending) async {
-    if (ref.read(authControllerProvider).userId != pending.userId) return;
+    if (_retryingEvidence ||
+        ref.read(authControllerProvider).userId != pending.userId) {
+      return;
+    }
+    final epoch = ref.read(authControllerProvider.notifier).generation;
     setState(() {
       _retryingEvidence = true;
       _pendingUploadError = null;
     });
     try {
-      await ref
-          .read(stationRepositoryProvider)
-          .uploadEvidence(
-            userId: pending.userId,
-            reportId: pending.reportId,
-            image: pending.image,
-          );
+      final queue = ref.read(photoQueueProvider.notifier);
+      final saved = pending.id == null ? await queue.enqueue(pending) : pending;
+      if (!await queue.retry(saved)) throw StateError('Photo remains pending');
+      if (!mounted ||
+          ref.read(authControllerProvider).userId != pending.userId ||
+          ref.read(authControllerProvider.notifier).generation != epoch) {
+        return;
+      }
+      ref.read(discoveryRevisionProvider.notifier).state++;
       if (ref.read(pendingEvidenceUploadProvider)?.reportId ==
           pending.reportId) {
         ref.read(pendingEvidenceUploadProvider.notifier).state = null;
@@ -379,7 +517,9 @@ class _StationDetailsState extends ConsumerState<_StationDetails> {
       } catch (_) {
         // Photo upload already succeeded; a location refresh can be retried later.
       }
-      if (mounted) {
+      if (mounted &&
+          ref.read(authControllerProvider).userId == pending.userId &&
+          ref.read(authControllerProvider.notifier).generation == epoch) {
         final stations =
             ref.read(mapControllerProvider).valueOrNull?.nearby.stations ??
             const <FuelStation>[];
@@ -392,11 +532,13 @@ class _StationDetailsState extends ConsumerState<_StationDetails> {
         });
       }
     } catch (_) {
-      if (mounted) {
+      if (mounted &&
+          ref.read(authControllerProvider).userId == pending.userId &&
+          ref.read(authControllerProvider.notifier).generation == epoch) {
         setState(
           () =>
               _pendingUploadError =
-                  'Photo upload failed. Check the connection and retry; the report will not be resubmitted.',
+                  'Photo remains pending. Open Profile → Pending uploads for its status, retry or discard. The report is saved.',
         );
       }
     } finally {
@@ -583,11 +725,4 @@ class _StationDetailsState extends ConsumerState<_StationDetails> {
     FuelAvailability.limited => AppColors.statusLimited,
     FuelAvailability.unknown => AppColors.statusUnknown,
   };
-
-  static String _freshnessText(StationFuel fuel) {
-    if (fuel.freshness == null || fuel.reportedAt == null) {
-      return 'No recent reports';
-    }
-    return '${fuel.freshness!.toLowerCase()} · ${fuel.reportedAt!.toLocal().toString().substring(0, 16)}';
-  }
 }

@@ -36,6 +36,10 @@ class Image(Base):
     file_name: Mapped[str] = mapped_column(String(255), nullable=False)
     mime_type: Mapped[str] = mapped_column(String(64), nullable=False)
     file_size_bytes: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    moderation_state: Mapped[str] = mapped_column(String(16), default="VISIBLE", server_default="VISIBLE", nullable=False)
+    moderation_reason: Mapped[str | None] = mapped_column(Text)
+    moderated_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"))
+    moderated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     # PostGIS capture location
     capture_location = mapped_column(Geography(geometry_type="POINT", srid=4326), nullable=False)
@@ -47,6 +51,6 @@ class Image(Base):
     )
 
     # Relationships
-    user = relationship("User", back_populates="images")
+    user = relationship("User", back_populates="images", foreign_keys=[user_id])
     station = relationship("FuelStation", back_populates="images")
     report = relationship("AvailabilityReport", back_populates="images")

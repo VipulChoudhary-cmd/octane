@@ -1,0 +1,240 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:octane/core/location/location_service.dart';
+import 'package:octane/features/map/map_controller.dart';
+import 'package:octane/features/stations/discovery_filters.dart';
+import 'package:octane/features/stations/station.dart';
+import 'package:octane/features/stations/station_contribution.dart';
+import 'package:octane/features/stations/station_repository.dart';
+
+final discoveryCatalogProvider = FutureProvider<FuelCatalog>(
+  (ref) => ref.watch(stationRepositoryProvider).getFuelCatalog(),
+);
+
+// Event counter avoids creating a discovery controller for contribution-only use.
+final discoveryRevisionProvider = StateProvider<int>((ref) => 0);
+final selectedMapStationProvider = StateProvider<FuelStation?>((ref) => null);
+
+final nearbyControllerProvider =
+    StateNotifierProvider<NearbyController, NearbyState>((ref) {
+      final controller = NearbyController(
+        ref.watch(locationServiceProvider),
+        ref.watch(stationRepositoryProvider),
+        initialPolicy: ref.read(discoveryCatalogProvider.future),
+      );
+      ref.listen(
+        discoveryRevisionProvider,
+        (_, __) => controller.refreshAfterContribution(),
+      );
+      ref.listen(discoveryCatalogProvider, (_, next) {
+        final catalog = next.valueOrNull;
+        if (catalog != null) controller.applyRadiusPolicy(catalog);
+      });
+      final map = ref.read(mapControllerProvider).valueOrNull;
+      if (map != null) {
+        controller.location = GpsReading(
+          latitude: map.location.latitude,
+          longitude: map.location.longitude,
+          accuracyMeters: map.location.accuracy,
+          timestamp: map.location.timestamp,
+        );
+      }
+      return controller;
+    });
+
+class NearbyState {
+  const NearbyState({
+    this.filters = const DiscoveryFilters(),
+    this.result,
+    this.loading = false,
+    this.error,
+    this.hasLocation = false,
+  });
+  final DiscoveryFilters filters;
+  final NearbyStations? result;
+  final bool loading, hasLocation;
+  final Object? error;
+}
+
+class NearbyController extends StateNotifier<NearbyState> {
+  NearbyController(
+    this._location,
+    this._repository, {
+    Future<FuelCatalog>? initialPolicy,
+  }) : _initialPolicy = initialPolicy?.then<FuelCatalog?>(
+         (value) => value,
+         onError: (Object _, StackTrace __) => null,
+       ),
+       super(const NearbyState());
+  final LocationService _location;
+  final StationRepository _repository;
+  final Future<FuelCatalog?>? _initialPolicy;
+  bool _policyApplied = false;
+  double? _defaultRadiusMeters;
+  GpsReading? location;
+  Timer? _debounce;
+  int _generation = 0;
+  Future<void>? _inFlight;
+
+  void setQuery(String query) {
+    _debounce?.cancel();
+    _generation++;
+    state = NearbyState(
+      filters: state.filters.copyWith(query: query),
+      result: state.result,
+      loading: true,
+      hasLocation: location != null,
+    );
+    _debounce = Timer(const Duration(milliseconds: 350), () {
+      _debounce = null;
+      _load();
+    });
+  }
+
+  Future<void> setFilters(DiscoveryFilters filters) {
+    _debounce?.cancel();
+    _debounce = null;
+    state = NearbyState(
+      filters: filters,
+      result: state.result,
+      hasLocation: location != null,
+    );
+    return _load();
+  }
+
+  Future<void> clear() => setFilters(
+    DiscoveryFilters(
+      radiusMeters:
+          _defaultRadiusMeters ?? state.result?.defaultRadiusMeters ?? 5000,
+    ),
+  );
+
+  void applyRadiusPolicy(FuelCatalog catalog) {
+    _defaultRadiusMeters = catalog.defaultRadiusMeters;
+    final radius = state.filters.radiusMeters;
+    if (radius > catalog.maxRadiusMeters ||
+        (state.result == null &&
+            radius == 5000 &&
+            radius != catalog.defaultRadiusMeters)) {
+      setFilters(
+        state.filters.copyWith(radiusMeters: catalog.defaultRadiusMeters),
+      );
+    }
+  }
+
+  Future<void> refresh({bool recenter = false}) {
+    if (_inFlight != null) return _inFlight!;
+    _debounce?.cancel();
+    _debounce = null;
+    return _load(recenter: recenter);
+  }
+
+  Future<void> refreshAfterContribution() async {
+    while (_inFlight != null) {
+      await _inFlight;
+      if (!mounted) return;
+    }
+    if (mounted) await refresh();
+  }
+
+  Future<void> _load({bool recenter = false}) {
+    final generation = ++_generation;
+    final filters = state.filters;
+    state = NearbyState(
+      filters: filters,
+      result: state.result,
+      loading: true,
+      hasLocation: location != null,
+    );
+    final task = _fetch(generation, filters, recenter);
+    _inFlight = task;
+    task.whenComplete(() {
+      if (identical(_inFlight, task)) _inFlight = null;
+    });
+    return task;
+  }
+
+  Future<void> _fetch(
+    int generation,
+    DiscoveryFilters filters,
+    bool recenter,
+  ) async {
+    try {
+      if (!_policyApplied && _initialPolicy != null) {
+        final catalog = await _initialPolicy;
+        if (!mounted || generation != _generation) return;
+        _policyApplied = true;
+        _defaultRadiusMeters = catalog?.defaultRadiusMeters;
+        if (catalog != null && filters.radiusMeters == 5000) {
+          filters = filters.copyWith(radiusMeters: catalog.defaultRadiusMeters);
+        }
+      }
+      // Search/filter/refresh reuse the browsing fix. Only explicit recenter asks GPS again.
+      final fix =
+          !recenter && location != null
+              ? location!
+              : await _location.getCurrentLocation();
+      if (!mounted || generation != _generation) return;
+      location = fix;
+      state = NearbyState(
+        filters: filters,
+        result: state.result,
+        loading: true,
+        hasLocation: true,
+      );
+      final result = await _repository.discover(
+        latitude: fix.latitude,
+        longitude: fix.longitude,
+        filters: filters,
+      );
+      if (!mounted || generation != _generation) return;
+      state = NearbyState(filters: filters, result: result, hasLocation: true);
+    } catch (error) {
+      if (!mounted || generation != _generation) return;
+      state = NearbyState(
+        filters: filters,
+        result: state.result,
+        error: error,
+        hasLocation: location != null,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _generation++;
+    _debounce?.cancel();
+    super.dispose();
+  }
+}
+
+String discoveryError(Object error) {
+  final message = error.toString();
+  if (message.contains('permanently denied')) {
+    return 'Location access is permanently denied. Enable it in app settings, then retry location.';
+  }
+  if (message.contains('permissions are denied')) {
+    return 'Location permission was denied. Retry location when you are ready.';
+  }
+  if (message.contains('disabled on device')) {
+    return 'Location services are disabled. Turn on device location, then retry location.';
+  }
+  if (error is TimeoutException || message.contains('Timeout')) {
+    return 'GPS timed out. Move to an open area and retry location.';
+  }
+  if (error is DioException) {
+    if (error.response?.statusCode == 422) {
+      return 'The search settings are no longer supported. Clear filters and retry.';
+    }
+    if ((error.response?.statusCode ?? 0) >= 500) {
+      return 'The station service is unavailable. Please retry.';
+    }
+    if (error.response != null) {
+      return 'The station request failed. Please retry.';
+    }
+    return 'Could not connect. Check your network and that the local backend is running, then retry.';
+  }
+  return 'Could not load nearby stations. Check your connection and retry.';
+}

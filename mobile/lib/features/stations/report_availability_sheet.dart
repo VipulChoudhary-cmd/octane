@@ -12,10 +12,13 @@ import 'package:octane/features/auth/auth_controller.dart';
 import 'package:octane/core/location/location_service.dart';
 import 'package:octane/core/theme/app_colors.dart';
 import 'package:octane/features/map/map_controller.dart';
+import 'package:octane/features/stations/nearby_controller.dart';
 import 'package:octane/features/stations/evidence_image_picker.dart';
 import 'package:octane/features/stations/evidence_image_validator.dart';
 import 'package:octane/features/stations/pending_evidence_upload.dart';
 import 'package:octane/features/stations/station.dart';
+import 'package:octane/core/network/submission_intent.dart';
+import 'package:octane/features/stations/photo_queue_controller.dart';
 
 /// Mirrors MAX_ACCEPTABLE_GPS_ACCURACY_M from the backend configuration.
 const double _maxGpsAccuracyMeters = 35;
@@ -43,6 +46,9 @@ class _ReportAvailabilitySheetState
   XFile? _selectedImage;
   String? _submittedReportId;
   String? _evidenceError;
+  final _intent = SubmissionIntent();
+  GpsReading? _attemptLocation;
+  String? _attemptFuel, _attemptAvailability;
   bool _offerAppSettings = false;
   late final String? _ownerId;
   late final int _authGeneration;
@@ -58,7 +64,9 @@ class _ReportAvailabilitySheetState
     _ownerId = ref.read(authControllerProvider).userId;
     _authGeneration = ref.read(authControllerProvider.notifier).generation;
     _fuelTypeId = _station.fuels.isEmpty ? null : _station.fuels.first.id;
-    if (_ownerId != null) unawaited(_acquireLocation());
+    if (_ownerId != null && _station.fuels.isNotEmpty) {
+      unawaited(_acquireLocation());
+    }
   }
 
   Future<GpsReading?> _acquireLocation() async {
@@ -103,13 +111,20 @@ class _ReportAvailabilitySheetState
   Future<void> _submit() async {
     final ownerId = _ownerId;
     if (ownerId == null || !_sameAccount) return;
-    if (_fuelTypeId == null || _submittedReportId != null) return;
+    if (_submitting || _fuelTypeId == null || _submittedReportId != null) {
+      return;
+    }
     setState(() {
       _submitting = true;
       _error = null;
     });
     try {
-      final location = await _acquireLocation();
+      final unchanged =
+          _attemptFuel == _fuelTypeId && _attemptAvailability == _availability;
+      final location =
+          unchanged && _attemptLocation != null
+              ? _attemptLocation
+              : await _acquireLocation();
       if (!_sameAccount) return;
       if (location == null) return;
       if (location.accuracyMeters > _maxGpsAccuracyMeters) {
@@ -118,6 +133,17 @@ class _ReportAvailabilitySheetState
         );
         return;
       }
+      _attemptLocation = location;
+      _attemptFuel = _fuelTypeId;
+      _attemptAvailability = _availability;
+      final key = _intent.keyFor({
+        'station_id': _station.id,
+        'fuel_type_id': _fuelTypeId,
+        'availability_status': _availability,
+        'latitude': location.latitude,
+        'longitude': location.longitude,
+        'gps_accuracy_meters': location.accuracyMeters,
+      });
 
       final result = await ref
           .read(stationRepositoryProvider)
@@ -129,19 +155,11 @@ class _ReportAvailabilitySheetState
             latitude: location.latitude,
             longitude: location.longitude,
             gpsAccuracyMeters: location.accuracyMeters,
+            idempotencyKey: key,
           );
       if (!_sameAccount) return;
       final reportId = result['id'] as String;
-      if (_selectedImage != null) {
-        ref
-            .read(pendingEvidenceUploadProvider.notifier)
-            .state = PendingEvidenceUpload(
-          reportId: reportId,
-          stationId: _station.id,
-          image: _selectedImage!,
-          userId: ownerId,
-        );
-      }
+      ref.read(discoveryRevisionProvider.notifier).state++;
       final current = result['current_availability'] as Map<String, dynamic>;
       final reportedAt = DateTime.parse(current['reported_at'] as String);
       final currentFuel = _station.fuels.firstWhere(
@@ -167,15 +185,13 @@ class _ReportAvailabilitySheetState
         );
       });
       if (_selectedImage != null) {
-        try {
-          await ref.read(mapControllerProvider.notifier).load();
-        } catch (_) {
-          // The report response contains the accepted availability if refresh fails.
-        }
         if (!await _uploadEvidence(reportId)) return;
       }
       await _finishSubmission(currentFuel.name);
     } on DioException catch (error) {
+      if (error.response != null && error.response!.statusCode! < 500) {
+        _attemptLocation = null;
+      }
       if (mounted) setState(() => _error = _friendlyApiError(error));
     } on SessionRequired {
       if (mounted) {
@@ -197,14 +213,29 @@ class _ReportAvailabilitySheetState
     final selected = _selectedImage;
     if (selected == null) return true;
     try {
-      await ref
-          .read(stationRepositoryProvider)
-          .uploadEvidence(
-            userId: _ownerId!,
-            reportId: reportId,
-            image: selected,
-          );
+      final queue = ref.read(photoQueueProvider.notifier);
+      final saved = await queue.enqueue(
+        PendingEvidenceUpload(
+          reportId: reportId,
+          stationId: _station.id,
+          image: selected,
+          userId: _ownerId!,
+        ),
+      );
       if (!_sameAccount) return false;
+      ref.read(pendingEvidenceUploadProvider.notifier).state = saved;
+      if (!await queue.retry(saved)) {
+        if (_sameAccount) {
+          setState(
+            () =>
+                _evidenceError =
+                    'The report was submitted; its photo is saved in Profile → Pending uploads. Retry there or here.',
+          );
+        }
+        return false;
+      }
+      if (!_sameAccount) return false;
+      ref.read(discoveryRevisionProvider.notifier).state++;
       final pending = ref.read(pendingEvidenceUploadProvider);
       if (pending?.reportId == reportId) {
         ref.read(pendingEvidenceUploadProvider.notifier).state = null;
@@ -218,7 +249,7 @@ class _ReportAvailabilitySheetState
         setState(
           () =>
               _evidenceError =
-                  'The report was submitted, but the photo could not upload. Retry when connected.',
+                  'The report was submitted, but this device could not preserve or upload the photo. Keep this form open and retry, or choose a new photo later.',
         );
       }
     }
@@ -242,7 +273,7 @@ class _ReportAvailabilitySheetState
   }
 
   Future<void> _finishSubmission(String fuelName) async {
-    if (!mounted) return;
+    if (!_sameAccount) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
@@ -257,7 +288,7 @@ class _ReportAvailabilitySheetState
     } catch (_) {
       // The submitted response already contains the updated availability state.
     }
-    if (mounted) Navigator.of(context).pop(_station);
+    if (mounted && _sameAccount) Navigator.of(context).pop(_station);
   }
 
   Future<void> _chooseImage({required bool useCamera}) async {
@@ -564,7 +595,14 @@ class _ReportAvailabilitySheetState
                     else
                       IconButton(
                         tooltip: 'Refresh location',
-                        onPressed: _submitting ? null : _acquireLocation,
+                        onPressed:
+                            _submitting
+                                ? null
+                                : () {
+                                  _attemptLocation = null;
+                                  _intent.reset();
+                                  _acquireLocation();
+                                },
                         icon: const Icon(Icons.refresh),
                       ),
                   ],
@@ -662,6 +700,12 @@ class _ReportAvailabilitySheetState
           : 'This fuel type could not be found.';
     }
     if (status == 409) {
+      final body = error.response?.data;
+      if (body is Map &&
+          body['detail'] is Map &&
+          body['detail']['code'] == 'IDEMPOTENCY_CONFLICT') {
+        return 'This submission changed after it was sent. Close and reopen the form for a new report.';
+      }
       return 'You recently submitted the same report for this station.';
     }
     if (status == 422 && detail?.contains('not offered') == true) {
@@ -674,7 +718,10 @@ class _ReportAvailabilitySheetState
       return 'You appear to be too far from this station to report availability.';
     }
     if (error.response == null) {
-      return 'Network unavailable. Check your connection and try again.';
+      return 'The submission outcome is uncertain. Retry unchanged to recover your report safely.';
+    }
+    if ((status ?? 0) >= 500) {
+      return 'The service could not confirm this submission. Retry unchanged to recover it safely.';
     }
     return 'The report could not be accepted. Please try again.';
   }

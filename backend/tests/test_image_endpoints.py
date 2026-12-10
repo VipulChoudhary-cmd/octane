@@ -70,11 +70,13 @@ class _FakeDatabase:
 
     async def execute(self, statement):
         query = str(statement)
-        if "ST_X" in query:
+        if "ST_X" in query and "FROM images" not in query:
             return _Result((self.report, 73.01625, 19.03305) if self.report else None)
         return _Result(rows=self.evidence_rows)
 
     async def scalar(self, statement):
+        if "availability_reports" in str(statement):
+            return REPORT_ID
         return self.existing_image
 
     async def get(self, model, key):
@@ -233,7 +235,7 @@ async def test_image_download_serves_stored_bytes(isolated_api):
     sanitized = _png()
     key = storage.save(sanitized, "png")
     image = SimpleNamespace(
-        id=uuid.uuid4(), storage_path=key, mime_type="image/png", report_id=REPORT_ID,
+        id=uuid.uuid4(), storage_path=key, mime_type="image/png", report_id=REPORT_ID, station_id=STATION_ID,
     )
     database.image_for_get = image
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
