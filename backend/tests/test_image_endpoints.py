@@ -3,27 +3,30 @@
 from datetime import datetime, timezone
 from io import BytesIO
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 import os
 import uuid
 
 from httpx import ASGITransport, AsyncClient
+from fastapi import Depends
 from PIL import Image
 import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from app.api.deps import get_db
+from app.api.deps import get_current_user, get_db
 from app.api.v1.endpoints.images import get_image_storage
-from app.api.v1.endpoints.reports import DEV_REPORTER_ID
 from app.core.config import settings
 from app.main import app
 from app.models.image import Image as ImageModel
 from app.services.image_storage import FilesystemImageStorage
+from app.services.profiles import resolve_profile
 
 
 STATION_ID = uuid.UUID("10000000-0000-0000-0000-000000000001")
 REPORT_ID = uuid.UUID("20000000-0000-0000-0000-000000000001")
 FUEL_TYPE_ID = uuid.UUID("00000000-0000-0000-0000-000000000001")
+TEST_USER_ID = uuid.UUID("30000000-0000-4000-8000-000000000001")
 
 
 def _png() -> bytes:
@@ -50,7 +53,7 @@ class _FakeDatabase:
             SimpleNamespace(
                 id=REPORT_ID,
                 station_id=STATION_ID,
-                user_id=DEV_REPORTER_ID,
+                user_id=TEST_USER_ID,
                 report_location=object(),
                 gps_accuracy_meters=6.5,
                 reported_at=datetime.now(timezone.utc),
@@ -103,6 +106,7 @@ def isolated_api(tmp_path):
         yield database
 
     app.dependency_overrides[get_db] = override_db
+    app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(id=TEST_USER_ID)
     app.dependency_overrides[get_image_storage] = lambda: storage
     try:
         yield database, storage
@@ -128,7 +132,7 @@ async def test_upload_persists_report_association_and_returns_retrieval_url(isol
     assert body["image_url"] == f"/api/v1/images/{body['id']}"
     assert database.added.report_id == REPORT_ID
     assert database.added.station_id == STATION_ID
-    assert database.added.user_id == DEV_REPORTER_ID
+    assert database.added.user_id == TEST_USER_ID
     assert database.added.capture_location.desc == "POINT(73.01625 19.03305)"
     assert database.added.gps_accuracy_meters == 6.5
     assert list(storage.directory.iterdir())
@@ -148,7 +152,7 @@ async def test_unknown_report_is_rejected_without_storing_file(isolated_api):
 
 
 @pytest.mark.asyncio
-async def test_second_image_is_rejected(isolated_api):
+async def test_owner_retry_returns_existing_image(isolated_api):
     database, storage = isolated_api
     existing_id = uuid.uuid4()
     database.existing_image = existing_id
@@ -167,6 +171,25 @@ async def test_second_image_is_rejected(isolated_api):
         )
     assert response.status_code == 200
     assert response.json()["id"] == str(existing_id)
+    assert database.added is None
+    assert not storage.directory.exists()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('already_uploaded', [False, True])
+async def test_other_user_cannot_upload_or_use_existing_image_retry(isolated_api, already_uploaded):
+    database, storage = isolated_api
+    database.report.user_id = uuid.uuid4()
+    if already_uploaded:
+        database.existing_image = uuid.uuid4()
+    database.scalar = AsyncMock(return_value=database.existing_image)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url='http://test') as client:
+        response = await client.post(
+            f'/api/v1/reports/{REPORT_ID}/images',
+            files={'image_file': ('evidence.png', _png(), 'image/png')},
+        )
+    assert response.status_code == 403
+    database.scalar.assert_not_awaited()
     assert database.added is None
     assert not storage.directory.exists()
 
@@ -258,12 +281,17 @@ async def test_postgis_image_report_round_trip_when_test_database_is_configured(
     storage = FilesystemImageStorage(tmp_path / "uploads")
     old_overrides = dict(app.dependency_overrides)
     station_id = uuid.uuid4()
+    subject = uuid.uuid4()
 
     async def override_db():
         async with sessions() as session:
             yield session
 
+    async def authenticated_test_user(db=Depends(get_db)):
+        return await resolve_profile(db, {"sub": str(subject), "email": f"{subject}@tests.invalid"})
+
     app.dependency_overrides[get_db] = override_db
+    app.dependency_overrides[get_current_user] = authenticated_test_user
     app.dependency_overrides[get_image_storage] = lambda: storage
     try:
         async with engine.begin() as connection:
@@ -294,11 +322,37 @@ async def test_postgis_image_report_round_trip_when_test_database_is_configured(
             )
             assert report_response.status_code == 201, report_response.text
             report_id = report_response.json()["id"]
+            owner_subject = subject
+            subject = uuid.uuid4()
+            denied = await client.post(
+                f"/api/v1/reports/{report_id}/images",
+                files={"image_file": ("evidence.png", _png(), "image/png")},
+            )
+            assert denied.status_code == 403, denied.text
+            subject = owner_subject
             upload_response = await client.post(
                 f"/api/v1/reports/{report_id}/images",
                 files={"image_file": ("evidence.png", _png(), "image/png")},
             )
             assert upload_response.status_code == 201, upload_response.text
+            retry = await client.post(
+                f"/api/v1/reports/{report_id}/images",
+                files={"image_file": ("evidence.png", _png(), "image/png")},
+            )
+            assert retry.status_code == 200
+            assert retry.json()['id'] == upload_response.json()['id']
+            subject = uuid.uuid4()
+            denied_retry = await client.post(
+                f"/api/v1/reports/{report_id}/images",
+                files={"image_file": ("evidence.png", _png(), "image/png")},
+            )
+            assert denied_retry.status_code == 403
+            app.dependency_overrides.pop(get_current_user)
+            unauthenticated = await client.post(
+                f"/api/v1/reports/{report_id}/images",
+                files={"image_file": ("evidence.png", _png(), "image/png")},
+            )
+            assert unauthenticated.status_code == 401
             images_response = await client.get(f"/api/v1/stations/{station_id}/images")
             assert images_response.status_code == 200, images_response.text
             evidence = images_response.json()

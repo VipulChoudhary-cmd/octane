@@ -1,12 +1,14 @@
 """FastAPI application entry point."""
 
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, Response
+from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.api.v1.router import api_v1_router
 from app.schemas.health import HealthResponse
+from app.db.session import get_db
+from app.api.v1.endpoints.health import get_health
 
 
 @asynccontextmanager
@@ -37,28 +39,9 @@ app.add_middleware(
 
 
 @app.get("/health", response_model=HealthResponse, tags=["Health"], summary="Root health probe")
-async def root_health() -> HealthResponse:
-    """Root health probe for container orchestrators and load balancers."""
-    return HealthResponse(
-        status="healthy",
-        service="octane-backend",
-        version="0.1.0",
-        environment=settings.ENVIRONMENT,
-        timestamp=datetime.now(timezone.utc),
-        database_connected=None,
-        postgis_available=None,
-        spatial_thresholds={
-            "verified_distance_m": settings.VERIFIED_DISTANCE_M,
-            "possible_distance_m": settings.POSSIBLE_DISTANCE_M,
-            "duplicate_warning_distance_m": settings.DUPLICATE_WARNING_DISTANCE_M,
-            "default_search_radius_m": settings.DEFAULT_SEARCH_RADIUS_M,
-            "max_acceptable_gps_accuracy_m": settings.MAX_ACCEPTABLE_GPS_ACCURACY_M,
-            "anchor_nerul": {
-                "latitude": settings.INITIAL_LATITUDE,
-                "longitude": settings.INITIAL_LONGITUDE,
-            },
-        },
-    )
+async def root_health(response: Response, db: AsyncSession = Depends(get_db)) -> HealthResponse:
+    """Readiness probe, including the essential database and spatial extension."""
+    return await get_health(response=response, check_db=True, db=db)
 
 
 # Mount v1 router

@@ -21,6 +21,7 @@ dependencies:
   # Networking & API
   dio: ^5.4.1
   http_parser: ^4.0.2
+  supabase_flutter: ^2.18.4
 
   # Maps & Geolocation (MapLibre + OSM)
   maplibre_gl: ^0.27.1

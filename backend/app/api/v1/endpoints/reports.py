@@ -7,11 +7,10 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from geoalchemy2 import Geography
 from geoalchemy2.elements import WKTElement
 from geoalchemy2.functions import ST_DWithin, ST_Distance, ST_MakePoint, ST_SetSRID
-from sqlalchemy import cast, select, text
-from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy import cast, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_db
+from app.api.deps import get_current_user, get_db
 from app.core.config import settings
 from app.core.constants import VerificationStatus
 from app.models.availability_report import AvailabilityReport
@@ -25,39 +24,6 @@ from app.schemas.report import AvailabilityReportCreate, AvailabilityReportRespo
 
 router = APIRouter()
 
-# Until authentication exists, all submissions use one clearly identified reporter row.
-# This development-only identity satisfies the existing non-null users foreign key.
-DEV_REPORTER_ID = uuid.UUID("00000000-0000-0000-0000-000000000099")
-DEV_REPORTER_EMAIL = "development-reporter@octane.invalid"
-
-
-async def _development_reporter(db: AsyncSession) -> User:
-    """Get or create the stable anonymous/development reporter required by the schema."""
-    user = await db.get(User, DEV_REPORTER_ID)
-    if user is not None:
-        return user
-
-    # The schema's users table references auth.users. The standalone project schema
-    # provides this small auth table; this row is not an authenticated user/session.
-    await db.execute(
-        text("""INSERT INTO auth.users (id, email) VALUES (:id, :email)
-            ON CONFLICT (id) DO NOTHING"""),
-        {"id": DEV_REPORTER_ID, "email": DEV_REPORTER_EMAIL},
-    )
-    await db.execute(
-        pg_insert(User)
-        .values(
-            id=DEV_REPORTER_ID,
-            email=DEV_REPORTER_EMAIL,
-            name="Development Reporter",
-        )
-        .on_conflict_do_nothing(),
-    )
-    user = await db.get(User, DEV_REPORTER_ID)
-    assert user is not None
-    return user
-
-
 @router.post(
     "/availability",
     response_model=AvailabilityReportResponse,
@@ -66,6 +32,7 @@ async def _development_reporter(db: AsyncSession) -> User:
 )
 async def create_availability_report(
     request: AvailabilityReportCreate,
+    user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> AvailabilityReportResponse:
     station = await db.get(FuelStation, request.station_id)
@@ -103,7 +70,6 @@ async def create_availability_report(
     if verification == VerificationStatus.MISMATCH:
         raise HTTPException(status_code=422, detail="Your location is too far from this station to submit a report")
 
-    user = await _development_reporter(db)
     now = datetime.now(timezone.utc)
     duplicate_cutoff = now - timedelta(minutes=settings.DUPLICATE_REPORT_WINDOW_MINUTES)
     nearby_duplicate = await db.scalar(

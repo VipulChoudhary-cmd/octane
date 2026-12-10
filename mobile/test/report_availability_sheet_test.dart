@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:octane/core/location/location_service.dart';
 import 'package:octane/core/network/api_client.dart';
+import 'package:octane/features/auth/auth_controller.dart';
 import 'package:octane/features/map/map_controller.dart';
 import 'package:octane/features/stations/evidence_image_picker.dart';
 import 'package:octane/features/stations/evidence_image_validator.dart';
@@ -14,6 +15,7 @@ import 'package:octane/features/stations/report_availability_sheet.dart';
 import 'package:octane/features/stations/report_image.dart';
 import 'package:octane/features/stations/station.dart';
 import 'package:octane/features/stations/station_repository.dart';
+import 'helpers/auth_fakes.dart';
 
 void main() {
   test(
@@ -136,6 +138,9 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
 Widget _reportApp(_FakeStationRepository repository, _FakeImagePicker picker) {
   return ProviderScope(
     overrides: [
+      authControllerProvider.overrideWith(
+        (ref) => FakeAuthController(session: testSession()),
+      ),
       stationRepositoryProvider.overrideWithValue(repository),
       locationServiceProvider.overrideWithValue(_FakeLocationService()),
       evidenceImagePickerProvider.overrideWithValue(picker),
@@ -221,6 +226,7 @@ class _FakeStationRepository extends StationRepository {
 
   @override
   Future<Map<String, dynamic>> submitAvailability({
+    required String userId,
     required String stationId,
     required String fuelTypeId,
     required String availabilityStatus,
@@ -241,6 +247,7 @@ class _FakeStationRepository extends StationRepository {
 
   @override
   Future<ImageUploadReceipt> uploadEvidence({
+    required String userId,
     required String reportId,
     required XFile image,
   }) async {

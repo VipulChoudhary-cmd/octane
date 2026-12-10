@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:go_router/go_router.dart';
+import 'package:octane/features/auth/auth_controller.dart';
 import 'package:octane/core/location/location_service.dart';
 import 'package:octane/core/theme/app_colors.dart';
 import 'package:octane/features/map/map_controller.dart';
@@ -42,12 +44,21 @@ class _ReportAvailabilitySheetState
   String? _submittedReportId;
   String? _evidenceError;
   bool _offerAppSettings = false;
+  late final String? _ownerId;
+  late final int _authGeneration;
+  bool get _sameAccount =>
+      mounted &&
+      _ownerId != null &&
+      ref.read(authControllerProvider).userId == _ownerId &&
+      ref.read(authControllerProvider.notifier).generation == _authGeneration;
 
   @override
   void initState() {
     super.initState();
+    _ownerId = ref.read(authControllerProvider).userId;
+    _authGeneration = ref.read(authControllerProvider.notifier).generation;
     _fuelTypeId = _station.fuels.isEmpty ? null : _station.fuels.first.id;
-    unawaited(_acquireLocation());
+    if (_ownerId != null) unawaited(_acquireLocation());
   }
 
   Future<GpsReading?> _acquireLocation() async {
@@ -90,6 +101,8 @@ class _ReportAvailabilitySheetState
   }
 
   Future<void> _submit() async {
+    final ownerId = _ownerId;
+    if (ownerId == null || !_sameAccount) return;
     if (_fuelTypeId == null || _submittedReportId != null) return;
     setState(() {
       _submitting = true;
@@ -97,6 +110,7 @@ class _ReportAvailabilitySheetState
     });
     try {
       final location = await _acquireLocation();
+      if (!_sameAccount) return;
       if (location == null) return;
       if (location.accuracyMeters > _maxGpsAccuracyMeters) {
         _setLocationError(
@@ -108,6 +122,7 @@ class _ReportAvailabilitySheetState
       final result = await ref
           .read(stationRepositoryProvider)
           .submitAvailability(
+            userId: ownerId,
             stationId: _station.id,
             fuelTypeId: _fuelTypeId!,
             availabilityStatus: _availability,
@@ -115,6 +130,7 @@ class _ReportAvailabilitySheetState
             longitude: location.longitude,
             gpsAccuracyMeters: location.accuracyMeters,
           );
+      if (!_sameAccount) return;
       final reportId = result['id'] as String;
       if (_selectedImage != null) {
         ref
@@ -123,6 +139,7 @@ class _ReportAvailabilitySheetState
           reportId: reportId,
           stationId: _station.id,
           image: _selectedImage!,
+          userId: ownerId,
         );
       }
       final current = result['current_availability'] as Map<String, dynamic>;
@@ -159,21 +176,35 @@ class _ReportAvailabilitySheetState
       }
       await _finishSubmission(currentFuel.name);
     } on DioException catch (error) {
-      setState(() => _error = _friendlyApiError(error));
+      if (mounted) setState(() => _error = _friendlyApiError(error));
+    } on SessionRequired {
+      if (mounted) {
+        setState(() => _error = 'Please log in again before reporting.');
+      }
     } catch (_) {
-      setState(() => _error = 'Could not submit the report. Please try again.');
+      if (mounted) {
+        setState(
+          () => _error = 'Could not submit the report. Please try again.',
+        );
+      }
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
   }
 
   Future<bool> _uploadEvidence(String reportId) async {
+    if (!_sameAccount) return false;
     final selected = _selectedImage;
     if (selected == null) return true;
     try {
       await ref
           .read(stationRepositoryProvider)
-          .uploadEvidence(reportId: reportId, image: selected);
+          .uploadEvidence(
+            userId: _ownerId!,
+            reportId: reportId,
+            image: selected,
+          );
+      if (!_sameAccount) return false;
       final pending = ref.read(pendingEvidenceUploadProvider);
       if (pending?.reportId == reportId) {
         ref.read(pendingEvidenceUploadProvider.notifier).state = null;
@@ -230,6 +261,7 @@ class _ReportAvailabilitySheetState
   }
 
   Future<void> _chooseImage({required bool useCamera}) async {
+    if (!_sameAccount) return;
     if (_submitting || _selectingImage || _submittedReportId != null) return;
     setState(() {
       _selectingImage = true;
@@ -244,7 +276,7 @@ class _ReportAvailabilitySheetState
       final validationError = await ref
           .read(evidenceImageValidatorProvider)
           .validate(image);
-      if (!mounted) return;
+      if (!_sameAccount) return;
       if (validationError != null) {
         setState(() => _error = validationError);
         return;
@@ -277,6 +309,9 @@ class _ReportAvailabilitySheetState
 
   String _friendlyUploadError(DioException error) {
     final status = error.response?.statusCode;
+    if (status == 401 || status == 403) {
+      return 'Log in as the report owner to upload evidence.';
+    }
     if (status == 413) {
       return 'The report was submitted, but the photo is too large. Choose a smaller photo and retry.';
     }
@@ -293,262 +328,304 @@ class _ReportAvailabilitySheetState
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: !_submitting,
-    child: SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
-        child: SingleChildScrollView(
+  Widget build(BuildContext context) {
+    ref.listen(authControllerProvider.select((state) => state.userId), (
+      _,
+      next,
+    ) {
+      if (_ownerId != null && next != _ownerId) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) Navigator.of(context).pop();
+        });
+      }
+    });
+    if (_ownerId == null) {
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Report Fuel Availability',
-                      style: Theme.of(context).textTheme.titleLarge,
+              const Text('Log in to report fuel availability.'),
+              FilledButton(
+                onPressed: () async {
+                  await context.push('/login');
+                  if (context.mounted) Navigator.of(context).pop();
+                },
+                child: const Text('Log in'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return PopScope(
+      canPop: !_submitting,
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Report Fuel Availability',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
                     ),
+                    IconButton(
+                      tooltip: 'Close report form',
+                      onPressed:
+                          _submitting
+                              ? null
+                              : () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  _station.name,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  'Fuel type',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 6),
+                if (_station.fuels.isEmpty)
+                  const Text('This station has no listed fuel products.')
+                else
+                  DropdownButtonFormField<String>(
+                    // `value` remains supported by the project's declared Flutter 3.16 minimum.
+                    // ignore: deprecated_member_use
+                    value: _fuelTypeId,
+                    decoration: const InputDecoration(
+                      border: OutlineInputBorder(),
+                    ),
+                    items: _station.fuels
+                        .map(
+                          (fuel) => DropdownMenuItem(
+                            value: fuel.id,
+                            child: Text(fuel.name),
+                          ),
+                        )
+                        .toList(growable: false),
+                    onChanged:
+                        _submitting
+                            ? null
+                            : (value) => setState(() => _fuelTypeId = value),
                   ),
-                  IconButton(
-                    tooltip: 'Close report form',
-                    onPressed:
-                        _submitting ? null : () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                _station.name,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 18),
-              Text('Fuel type', style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 6),
-              if (_station.fuels.isEmpty)
-                const Text('This station has no listed fuel products.')
-              else
-                DropdownButtonFormField<String>(
-                  // `value` remains supported by the project's declared Flutter 3.16 minimum.
-                  // ignore: deprecated_member_use
-                  value: _fuelTypeId,
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
-                  ),
-                  items: _station.fuels
-                      .map(
-                        (fuel) => DropdownMenuItem(
-                          value: fuel.id,
-                          child: Text(fuel.name),
-                        ),
-                      )
-                      .toList(growable: false),
-                  onChanged:
+                const SizedBox(height: 18),
+                Text(
+                  'Availability',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(value: 'AVAILABLE', label: Text('Available')),
+                    ButtonSegment(
+                      value: 'UNAVAILABLE',
+                      label: Text('Not available'),
+                    ),
+                  ],
+                  selected: {_availability},
+                  onSelectionChanged:
                       _submitting
                           ? null
-                          : (value) => setState(() => _fuelTypeId = value),
+                          : (selection) =>
+                              setState(() => _availability = selection.first),
                 ),
-              const SizedBox(height: 18),
-              Text(
-                'Availability',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(value: 'AVAILABLE', label: Text('Available')),
-                  ButtonSegment(
-                    value: 'UNAVAILABLE',
-                    label: Text('Not available'),
-                  ),
-                ],
-                selected: {_availability},
-                onSelectionChanged:
-                    _submitting
-                        ? null
-                        : (selection) =>
-                            setState(() => _availability = selection.first),
-              ),
-              const SizedBox(height: 18),
-              Text(
-                'Photo evidence (optional)',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 4),
-              const Text('One JPEG, PNG, or WebP photo · maximum 8 MB'),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed:
-                          _submitting ||
-                                  _selectingImage ||
-                                  _submittedReportId != null
-                              ? null
-                              : () => _chooseImage(useCamera: true),
-                      icon: const Icon(Icons.photo_camera_outlined),
-                      label: const Text('Take photo'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed:
-                          _submitting ||
-                                  _selectingImage ||
-                                  _submittedReportId != null
-                              ? null
-                              : () => _chooseImage(useCamera: false),
-                      icon: const Icon(Icons.photo_library_outlined),
-                      label: const Text('Choose photo'),
-                    ),
-                  ),
-                ],
-              ),
-              if (_selectedImage != null) ...[
+                const SizedBox(height: 18),
+                Text(
+                  'Photo evidence (optional)',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 4),
+                const Text('One JPEG, PNG, or WebP photo · maximum 8 MB'),
                 const SizedBox(height: 8),
-                Container(
-                  height: 92,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Theme.of(context).dividerColor),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    children: [
-                      ClipRRect(
-                        borderRadius: const BorderRadius.horizontal(
-                          left: Radius.circular(8),
-                        ),
-                        child: Image.file(
-                          File(_selectedImage!.path),
-                          width: 92,
-                          height: 92,
-                          fit: BoxFit.cover,
-                          errorBuilder:
-                              (_, __, ___) => const SizedBox(
-                                width: 92,
-                                height: 92,
-                                child: Icon(Icons.broken_image_outlined),
-                              ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          _selectedImage!.name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: 'Remove photo',
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
                         onPressed:
                             _submitting ||
                                     _selectingImage ||
                                     _submittedReportId != null
                                 ? null
-                                : () => setState(() => _selectedImage = null),
-                        icon: const Icon(Icons.close),
+                                : () => _chooseImage(useCamera: true),
+                        icon: const Icon(Icons.photo_camera_outlined),
+                        label: const Text('Take photo'),
                       ),
-                    ],
-                  ),
-                ),
-              ],
-              if (_selectingImage) ...[
-                const SizedBox(height: 8),
-                const Row(
-                  children: [
-                    SizedBox.square(
-                      dimension: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
                     ),
-                    SizedBox(width: 8),
-                    Text('Opening and checking photo…'),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed:
+                            _submitting ||
+                                    _selectingImage ||
+                                    _submittedReportId != null
+                                ? null
+                                : () => _chooseImage(useCamera: false),
+                        icon: const Icon(Icons.photo_library_outlined),
+                        label: const Text('Choose photo'),
+                      ),
+                    ),
                   ],
                 ),
-              ],
-              if (_evidenceError != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  _evidenceError!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              ],
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  const Icon(Icons.my_location, color: AppColors.primary),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(_locationDescription)),
-                  if (_loadingLocation)
-                    const SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  else
-                    IconButton(
-                      tooltip: 'Refresh location',
-                      onPressed: _submitting ? null : _acquireLocation,
-                      icon: const Icon(Icons.refresh),
+                if (_selectedImage != null) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    height: 92,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Theme.of(context).dividerColor),
+                      borderRadius: BorderRadius.circular(8),
                     ),
+                    child: Row(
+                      children: [
+                        ClipRRect(
+                          borderRadius: const BorderRadius.horizontal(
+                            left: Radius.circular(8),
+                          ),
+                          child: Image.file(
+                            File(_selectedImage!.path),
+                            width: 92,
+                            height: 92,
+                            fit: BoxFit.cover,
+                            errorBuilder:
+                                (_, __, ___) => const SizedBox(
+                                  width: 92,
+                                  height: 92,
+                                  child: Icon(Icons.broken_image_outlined),
+                                ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            _selectedImage!.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Remove photo',
+                          onPressed:
+                              _submitting ||
+                                      _selectingImage ||
+                                      _submittedReportId != null
+                                  ? null
+                                  : () => setState(() => _selectedImage = null),
+                          icon: const Icon(Icons.close),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  _error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                if (_selectingImage) ...[
+                  const SizedBox(height: 8),
+                  const Row(
+                    children: [
+                      SizedBox.square(
+                        dimension: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      SizedBox(width: 8),
+                      Text('Opening and checking photo…'),
+                    ],
+                  ),
+                ],
+                if (_evidenceError != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    _evidenceError!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    const Icon(Icons.my_location, color: AppColors.primary),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(_locationDescription)),
+                    if (_loadingLocation)
+                      const SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    else
+                      IconButton(
+                        tooltip: 'Refresh location',
+                        onPressed: _submitting ? null : _acquireLocation,
+                        icon: const Icon(Icons.refresh),
+                      ),
+                  ],
+                ),
+                if (_error != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    _error!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ],
+                if (_offerAppSettings)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: Geolocator.openAppSettings,
+                      icon: const Icon(Icons.settings_outlined),
+                      label: const Text('Open Android Settings'),
+                    ),
+                  ),
+                const SizedBox(height: 14),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed:
+                        _submitting ||
+                                _selectingImage ||
+                                (_submittedReportId == null &&
+                                    (_loadingLocation ||
+                                        _station.fuels.isEmpty))
+                            ? null
+                            : _submittedReportId == null
+                            ? _submit
+                            : _retryEvidenceUpload,
+                    icon:
+                        _submitting
+                            ? const SizedBox.square(
+                              dimension: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                            : const Icon(Icons.send),
+                    label: Text(
+                      _submitting
+                          ? _submittedReportId == null
+                              ? 'Submitting…'
+                              : 'Uploading photo…'
+                          : _submittedReportId == null
+                          ? 'Submit report'
+                          : 'Retry photo upload',
+                    ),
+                  ),
                 ),
               ],
-              if (_offerAppSettings)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: Geolocator.openAppSettings,
-                    icon: const Icon(Icons.settings_outlined),
-                    label: const Text('Open Android Settings'),
-                  ),
-                ),
-              const SizedBox(height: 14),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed:
-                      _submitting ||
-                              _selectingImage ||
-                              (_submittedReportId == null &&
-                                  (_loadingLocation || _station.fuels.isEmpty))
-                          ? null
-                          : _submittedReportId == null
-                          ? _submit
-                          : _retryEvidenceUpload,
-                  icon:
-                      _submitting
-                          ? const SizedBox.square(
-                            dimension: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                          : const Icon(Icons.send),
-                  label: Text(
-                    _submitting
-                        ? _submittedReportId == null
-                            ? 'Submitting…'
-                            : 'Uploading photo…'
-                        : _submittedReportId == null
-                        ? 'Submit report'
-                        : 'Retry photo upload',
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   String get _locationDescription {
     if (_loadingLocation) return 'Getting your current location…';
@@ -573,6 +650,7 @@ class _ReportAvailabilitySheetState
 
   String _friendlyApiError(DioException error) {
     final status = error.response?.statusCode;
+    if (status == 401) return 'Your session expired. Please log in again.';
     final detail =
         (error.response?.data is Map<String, dynamic>)
             ? (error.response!.data as Map<String, dynamic>)['detail']

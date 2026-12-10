@@ -2,7 +2,7 @@
 
 from pathlib import Path
 import tempfile
-from typing import List
+from typing import List, Literal
 from pydantic import AnyHttpUrl, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from app.core.constants import (
@@ -19,7 +19,7 @@ from app.core.constants import (
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=(str(Path(__file__).resolve().parents[3] / ".env"), ".env"),
         env_file_encoding="utf-8",
         case_sensitive=True,
         extra="ignore"
@@ -42,11 +42,12 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/octane"
     SYNC_DATABASE_URL: str = "postgresql://postgres:postgres@localhost:5432/octane"
 
-    # Supabase Platform
-    SUPABASE_URL: str = "https://your-project.supabase.co"
-    SUPABASE_ANON_KEY: str = "anon-key"
-    SUPABASE_SERVICE_ROLE_KEY: str = "service-role-key"
-    SUPABASE_JWT_SECRET: str = "dev-jwt-secret-minimum-32-chars-long"
+    # Supabase Auth only. Empty configuration fails closed on protected routes.
+    SUPABASE_URL: str = ""
+    SUPABASE_JWT_ALGORITHM: Literal["ES256", "RS256", "HS256"] = "ES256"
+    SUPABASE_JWT_AUDIENCE: str = "authenticated"
+    # Backend only, needed exclusively for projects still using legacy HS256.
+    SUPABASE_JWT_SECRET: str = ""
 
     # --------------------------------------------------------------------------
     # Configurable Geographic & Spatial Verification Thresholds (in meters)
@@ -54,7 +55,7 @@ class Settings(BaseSettings):
     VERIFIED_DISTANCE_M: float = DEFAULT_VERIFIED_DISTANCE_M
     POSSIBLE_DISTANCE_M: float = DEFAULT_POSSIBLE_DISTANCE_M
     DUPLICATE_WARNING_DISTANCE_M: float = DEFAULT_DUPLICATE_WARNING_DISTANCE_M
-    # Minimal accidental-repeat guard for unauthenticated development reports.
+    # Per-user accidental-repeat guard.
     DUPLICATE_REPORT_WINDOW_MINUTES: int = 5
     DEFAULT_SEARCH_RADIUS_M: float = DEFAULT_SEARCH_RADIUS_M
     MAX_SEARCH_RADIUS_M: float = 50000.0

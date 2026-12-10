@@ -1,30 +1,47 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:octane/main.dart';
+import 'package:go_router/go_router.dart';
+import 'package:octane/app.dart';
+import 'package:octane/features/auth/auth_controller.dart';
+import 'package:octane/features/profile/profile_screen.dart';
+import 'package:octane/routing/app_router.dart';
+import 'helpers/auth_fakes.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
-
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('Octane guest can open registration from Profile', (
+    tester,
+  ) async {
+    final auth = FakeAuthController();
+    final router = GoRouter(
+      initialLocation: '/profile',
+      routes: [
+        GoRoute(path: '/profile', builder: (_, __) => const ProfileScreen()),
+        GoRoute(
+          path: '/register',
+          builder: (_, __) => const Scaffold(body: Text('Registration opened')),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authControllerProvider.overrideWith((ref) => auth),
+          appRouterProvider.overrideWithValue(router),
+        ],
+        child: const OctaneApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Browse stations as a guest. Log in to contribute.'),
+      findsOneWidget,
+    );
+    expect(find.text('Log in'), findsOneWidget);
+    await tester.tap(find.text('Register'));
+    await tester.pumpAndSettle();
+    expect(find.text('Registration opened'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    router.dispose();
   });
 }

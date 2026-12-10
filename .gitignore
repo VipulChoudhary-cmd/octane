@@ -36,6 +36,7 @@ htmlcov/
 .pub/
 /mobile/build/
 /mobile/android/.gradle
+/mobile/android/.kotlin/
 /mobile/android/local.properties
 /mobile/ios/.generated/
 /mobile/ios/Flutter/Generated.xcconfig
@@ -63,3 +64,6 @@ octane_pgdata/
 *~
 .DS_Store
 Thumbs.db
+
+# Local stabilization database backups and verification outputs
+.local/

@@ -1,5 +1,32 @@
+import 'dart:convert';
+
 /// Mobile environment and runtime configuration.
 class EnvConfig {
+  static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  static const supabaseClientKey = String.fromEnvironment(
+    'SUPABASE_CLIENT_KEY',
+  );
+  static bool get authConfigured =>
+      supabaseUrl.startsWith('https://') &&
+      isPublicSupabaseKey(supabaseClientKey);
+
+  static const authCallbackUrl = 'io.octane.app://auth-callback/';
+
+  static bool isPublicSupabaseKey(String key) {
+    if (key.startsWith('sb_publishable_')) return true;
+    // Legacy anon keys are JWTs. Refuse service-role/secret keys in the client.
+    try {
+      final parts = key.split('.');
+      if (parts.length != 3) return false;
+      final payload = jsonDecode(
+        utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
+      );
+      return payload is Map && payload['role'] == 'anon';
+    } catch (_) {
+      return false;
+    }
+  }
+
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: 'http://10.0.2.2:8000/api/v1', // Android emulator default

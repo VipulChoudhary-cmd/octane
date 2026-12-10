@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 
 class HealthResponse(BaseModel):
-    status: str = Field(default="healthy", description="Status indicator: healthy or degraded")
+    status: str = Field(default="healthy", description="healthy/degraded readiness, or alive when DB unchecked")
     service: str = Field(default="octane-backend", description="Service identifier")
     version: str = Field(default="0.1.0", description="Semantic service version")
     environment: str = Field(..., description="Current execution environment")

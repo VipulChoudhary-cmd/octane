@@ -8,13 +8,15 @@ import uuid
 
 import pytest
 from httpx import ASGITransport, AsyncClient
+from fastapi import Depends
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from app.api.deps import get_db
+from app.api.deps import get_current_user, get_db
 from app.core.config import settings
 from app.core.constants import VerificationStatus
 from app.main import app
+from app.services.profiles import resolve_profile
 
 STATION_ID = "10000000-0000-0000-0000-000000000001"
 PETROL_ID = "00000000-0000-0000-0000-000000000001"
@@ -61,12 +63,19 @@ async def report_client():
         async with sessions() as session:
             yield session
 
+    subject = uuid.uuid4()
+
+    async def authenticated_test_user(db=Depends(get_db)):
+        return await resolve_profile(db, {"sub": str(subject), "email": f"{subject}@tests.invalid"})
+
     app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_current_user] = authenticated_test_user
     try:
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             yield client, engine
     finally:
         app.dependency_overrides.pop(get_db, None)
+        app.dependency_overrides.pop(get_current_user, None)
         await engine.dispose()
 
 
@@ -204,5 +213,50 @@ async def test_matching_recent_duplicate_is_rejected(report_client):
         assert first.status_code == 201, first.text
         second = await client.post("/api/v1/reports/availability", json=_payload(station_id))
         assert second.status_code == 409
+    finally:
+        await _delete_station(engine, station_id)
+
+
+@pytest.mark.asyncio
+async def test_expired_duplicate_window_allows_a_new_report(report_client):
+    client, engine = report_client
+    station_id = await _create_station(engine)
+    try:
+        first = await client.post('/api/v1/reports/availability', json=_payload(station_id))
+        assert first.status_code == 201, first.text
+        async with engine.begin() as db:
+            await db.execute(
+                text("UPDATE availability_reports SET reported_at=NOW()-make_interval(mins => :minutes) WHERE id=:id"),
+                {'minutes': settings.DUPLICATE_REPORT_WINDOW_MINUTES + 1, 'id': first.json()['id']},
+            )
+        second = await client.post('/api/v1/reports/availability', json=_payload(station_id))
+        assert second.status_code == 201, second.text
+        assert second.json()['id'] != first.json()['id']
+    finally:
+        await _delete_station(engine, station_id)
+
+
+@pytest.mark.asyncio
+async def test_valid_but_unoffered_fuel_is_rejected(report_client):
+    client, engine = report_client
+    station_id = await _create_station(engine)
+    try:
+        response = await client.post('/api/v1/reports/availability', json=_payload(
+            station_id, fuel_type_id='00000000-0000-0000-0000-000000000002'))
+        assert response.status_code == 422, response.text
+        assert 'not offered' in response.json()['detail']
+    finally:
+        await _delete_station(engine, station_id)
+
+
+@pytest.mark.asyncio
+async def test_possible_distance_report_uses_postgis_threshold(report_client):
+    client, engine = report_client
+    station_id = await _create_station(engine)
+    try:
+        response = await client.post('/api/v1/reports/availability', json=_payload(
+            station_id, longitude=73.01625 + 0.001, gps_accuracy_meters=5))
+        assert response.status_code == 201, response.text
+        assert response.json()['verification_result'] == 'POSSIBLE'
     finally:
         await _delete_station(engine, station_id)

@@ -27,6 +27,7 @@ class StationRepository {
   }
 
   Future<Map<String, dynamic>> submitAvailability({
+    required String userId,
     required String stationId,
     required String fuelTypeId,
     required String availabilityStatus,
@@ -36,6 +37,7 @@ class StationRepository {
   }) async {
     final response = await _client.post<Map<String, dynamic>>(
       ApiEndpoints.submitAvailability,
+      userId: userId,
       data: {
         'station_id': stationId,
         'fuel_type_id': fuelTypeId,
@@ -49,6 +51,7 @@ class StationRepository {
   }
 
   Future<ImageUploadReceipt> uploadEvidence({
+    required String userId,
     required String reportId,
     required XFile image,
   }) async {
@@ -60,6 +63,7 @@ class StationRepository {
     });
     final response = await _client.post<Map<String, dynamic>>(
       ApiEndpoints.reportImages(reportId),
+      userId: userId,
       data: form,
       options: Options(contentType: Headers.multipartFormDataContentType),
     );

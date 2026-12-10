@@ -111,10 +111,6 @@ async def test_reported_availability_and_freshness_are_returned(client):
     report_id = uuid.uuid4()
     async with engine.begin() as connection:
         await connection.execute(
-            text("INSERT INTO auth.users (id, email) VALUES (:id, :email)"),
-            {"id": user_id, "email": f"{user_id}@octane-test.invalid"},
-        )
-        await connection.execute(
             text("INSERT INTO users (id, email, name) VALUES (:id, :email, 'Integration Test')"),
             {"id": user_id, "email": f"{user_id}@octane-test.invalid"},
         )
@@ -145,5 +141,5 @@ async def test_reported_availability_and_freshness_are_returned(client):
         assert petrol["reported_at"] is not None
     finally:
         async with engine.begin() as connection:
-            await connection.execute(text("DELETE FROM auth.users WHERE id = :id"), {"id": user_id})
+            await connection.execute(text("DELETE FROM users WHERE id = :id"), {"id": user_id})
         await engine.dispose()

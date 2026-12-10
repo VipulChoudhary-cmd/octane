@@ -1,7 +1,8 @@
 """Health and diagnostics endpoints."""
 
+import asyncio
 from datetime import datetime, timezone
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
@@ -13,28 +14,39 @@ router = APIRouter()
 
 @router.get("", response_model=HealthResponse, summary="Check service health and configuration")
 async def get_health(
-    check_db: bool = False,
+    response: Response,
+    check_db: bool = True,
     db: AsyncSession = Depends(get_db),
 ) -> HealthResponse:
     """
     Returns API health status, version, and the active configured spatial thresholds.
-    Optionally queries database connection and PostGIS availability if `check_db=true`.
+    Readiness includes PostgreSQL and PostGIS by default. An explicit
+    `check_db=false` is only a liveness check and never claims readiness.
     """
     db_connected = None
     postgis_available = None
 
     if check_db:
         try:
-            result = await db.execute(text("SELECT PostGIS_Version();"))
-            version = result.scalar()
+            await asyncio.wait_for(db.execute(text("SELECT 1")), timeout=5)
             db_connected = True
-            postgis_available = version is not None
         except Exception:
             db_connected = False
+        try:
+            if not db_connected:
+                raise ConnectionError("Database unavailable")
+            result = await asyncio.wait_for(db.execute(text("SELECT PostGIS_Version();")), timeout=5)
+            version = result.scalar()
+            postgis_available = version is not None
+        except Exception:
             postgis_available = False
 
+    ready = db_connected is True and postgis_available is True
+    if check_db and not ready:
+        response.status_code = 503
+
     return HealthResponse(
-        status="healthy",
+        status=("healthy" if ready else "degraded") if check_db else "alive",
         service="octane-backend",
         version="0.1.0",
         environment=settings.ENVIRONMENT,

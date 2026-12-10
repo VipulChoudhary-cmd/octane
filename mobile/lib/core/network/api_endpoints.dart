@@ -25,6 +25,5 @@ class ApiEndpoints {
   static String image(String imageId) => "/images/$imageId";
 
   // Auth & Profile
-  static const String syncProfile = "/auth/sync-profile";
   static const String userMe = "/users/me";
 }

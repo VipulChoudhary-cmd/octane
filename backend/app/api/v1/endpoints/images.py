@@ -11,18 +11,20 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 
-from app.api.deps import get_db
-from app.api.v1.endpoints.reports import DEV_REPORTER_ID
+from app.api.deps import get_current_user, get_db
 from app.core.config import settings
 from app.models.availability_report import AvailabilityReport
 from app.models.availability_report_item import AvailabilityReportItem
 from app.models.fuel_type import FuelType
 from app.models.image import Image
+from app.models.user import User
 from app.schemas.image import ImageUploadResponse, StationImageResponse
 from app.services.image_processing import InvalidEvidenceImage, sanitize_image
 from app.services.image_storage import FilesystemImageStorage, ImageStorage
 
 router = APIRouter()
+# Evidence is deliberately public community information (metadata and sanitized
+# bytes). Writes require the report owner; private user/profile data is never listed.
 
 
 def get_image_storage() -> ImageStorage:
@@ -105,25 +107,10 @@ async def upload_report_image(
     report_id: uuid.UUID,
     response: Response,
     image_file: UploadFile = File(...),
+    user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     storage: ImageStorage = Depends(get_image_storage),
 ) -> ImageUploadResponse:
-    raw_content = await _read_limited_upload(image_file, settings.IMAGE_MAX_FILE_SIZE_BYTES)
-    try:
-        content, mime_type, extension = await run_in_threadpool(
-            sanitize_image,
-            raw_content,
-            settings.IMAGE_ALLOWED_MIME_TYPES,
-            settings.IMAGE_MAX_PIXELS,
-        )
-    except InvalidEvidenceImage as error:
-        raise HTTPException(status_code=422, detail=str(error)) from error
-    if len(content) > settings.IMAGE_MAX_FILE_SIZE_BYTES:
-        raise HTTPException(
-            status_code=413,
-            detail=f"Processed image must be {settings.IMAGE_MAX_FILE_SIZE_BYTES // (1024 * 1024)} MB or smaller",
-        )
-
     report_result = await db.execute(
         select(
             AvailabilityReport,
@@ -135,8 +122,21 @@ async def upload_report_image(
     if report_row is None:
         raise HTTPException(status_code=404, detail="Availability report not found")
     report, longitude, latitude = report_row
-    if report.user_id != DEV_REPORTER_ID:
-        raise HTTPException(status_code=403, detail="This report cannot receive evidence")
+    if report.user_id != user.id:
+        raise HTTPException(status_code=403, detail="Only the report owner can upload evidence")
+
+    raw_content = await _read_limited_upload(image_file, settings.IMAGE_MAX_FILE_SIZE_BYTES)
+    try:
+        content, mime_type, extension = await run_in_threadpool(
+            sanitize_image,
+            raw_content,
+            settings.IMAGE_ALLOWED_MIME_TYPES,
+            settings.IMAGE_MAX_PIXELS,
+        )
+    except InvalidEvidenceImage as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    if len(content) > settings.IMAGE_MAX_FILE_SIZE_BYTES:
+        raise HTTPException(status_code=413, detail="Processed image exceeds the size limit")
 
     existing_id = await db.scalar(select(Image.id).where(Image.report_id == report_id))
     if existing_id is not None:

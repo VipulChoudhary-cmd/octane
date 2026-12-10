@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:octane/features/auth/auth_controller.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:octane/core/config/env_config.dart';
@@ -269,6 +271,14 @@ class _StationDetailsState extends ConsumerState<_StationDetails> {
             width: double.infinity,
             child: FilledButton.icon(
               onPressed: () async {
+                if (ref.read(authControllerProvider).userId == null) {
+                  final loggedIn = await context.push<bool>('/login');
+                  if (loggedIn != true ||
+                      !context.mounted ||
+                      ref.read(authControllerProvider).userId == null) {
+                    return;
+                  }
+                }
                 final updated = await showModalBottomSheet<FuelStation>(
                   context: context,
                   isScrollControlled: true,
@@ -297,7 +307,9 @@ class _StationDetailsState extends ConsumerState<_StationDetails> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (pending != null && pending.stationId == _station.id)
+        if (pending != null &&
+            pending.stationId == _station.id &&
+            pending.userId == ref.watch(authControllerProvider).userId)
           _buildPendingEvidenceCard(pending),
         _buildEvidenceGallery(),
       ],
@@ -345,6 +357,7 @@ class _StationDetailsState extends ConsumerState<_StationDetails> {
   );
 
   Future<void> _retryPendingEvidence(PendingEvidenceUpload pending) async {
+    if (ref.read(authControllerProvider).userId != pending.userId) return;
     setState(() {
       _retryingEvidence = true;
       _pendingUploadError = null;
@@ -352,7 +365,11 @@ class _StationDetailsState extends ConsumerState<_StationDetails> {
     try {
       await ref
           .read(stationRepositoryProvider)
-          .uploadEvidence(reportId: pending.reportId, image: pending.image);
+          .uploadEvidence(
+            userId: pending.userId,
+            reportId: pending.reportId,
+            image: pending.image,
+          );
       if (ref.read(pendingEvidenceUploadProvider)?.reportId ==
           pending.reportId) {
         ref.read(pendingEvidenceUploadProvider.notifier).state = null;

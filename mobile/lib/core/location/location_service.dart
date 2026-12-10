@@ -42,7 +42,7 @@ class LocationService {
 
     Position position = await Geolocator.getCurrentPosition(
       desiredAccuracy: LocationAccuracy.high,
-      timeLimit: timeLimit,
+      timeLimit: timeLimit ?? const Duration(seconds: 20),
     );
 
     return GpsReading(

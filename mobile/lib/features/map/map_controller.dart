@@ -2,14 +2,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:octane/core/location/location_service.dart';
 import 'package:octane/core/network/api_client.dart';
+import 'package:octane/features/auth/auth_controller.dart';
 import 'package:octane/features/stations/station.dart';
 import 'package:octane/features/stations/station_repository.dart';
 
-final apiClientProvider = Provider<ApiClient>((ref) => ApiClient());
+final apiClientProvider = Provider<ApiClient>(
+  (ref) => ApiClient(auth: ref.watch(authControllerProvider.notifier)),
+);
 final stationRepositoryProvider = Provider<StationRepository>(
   (ref) => StationRepository(ref.watch(apiClientProvider)),
 );
-final locationServiceProvider = Provider<LocationService>((ref) => LocationService());
+final locationServiceProvider = Provider<LocationService>(
+  (ref) => LocationService(),
+);
 
 class MapScreenData {
   const MapScreenData({required this.location, required this.nearby});
@@ -20,11 +25,15 @@ class MapScreenData {
 
 final mapControllerProvider =
     StateNotifierProvider<MapController, AsyncValue<MapScreenData>>((ref) {
-  return MapController(ref.watch(locationServiceProvider), ref.watch(stationRepositoryProvider));
-});
+      return MapController(
+        ref.watch(locationServiceProvider),
+        ref.watch(stationRepositoryProvider),
+      );
+    });
 
 class MapController extends StateNotifier<AsyncValue<MapScreenData>> {
-  MapController(this._locationService, this._stations) : super(const AsyncLoading());
+  MapController(this._locationService, this._stations)
+    : super(const AsyncLoading());
 
   final LocationService _locationService;
   final StationRepository _stations;
