@@ -15,7 +15,7 @@ class ApiClient {
                   '${EnvConfig.apiBaseUrl.replaceFirst(RegExp(r'/+$'), '')}/',
               connectTimeout: const Duration(seconds: 10),
               sendTimeout: const Duration(seconds: 30),
-              receiveTimeout: const Duration(seconds: 10),
+              receiveTimeout: const Duration(seconds: 75),
               headers: {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json',

@@ -1,12 +1,13 @@
 """Image evidence upload and retrieval endpoints."""
 
+import asyncio
 import uuid
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
 from geoalchemy2 import Geometry
 from geoalchemy2.elements import WKTElement
 from geoalchemy2.functions import ST_X, ST_Y
-from sqlalchemy import cast, select
+from sqlalchemy import cast, select, func, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
@@ -20,16 +21,19 @@ from app.models.image import Image
 from app.models.user import User
 from app.schemas.image import ImageUploadResponse, StationImageResponse
 from app.services.image_processing import InvalidEvidenceImage, sanitize_image
-from app.services.image_storage import FilesystemImageStorage, ImageStorage
+from app.services.image_storage import FilesystemImageStorage, ImageStorage, SupabaseStorage, CapacityError
 from app.services.contribution_history import public_images, public_reports, scope
 from app.models.fuel_station import FuelStation
 
 router = APIRouter()
+_decode_slot = asyncio.Semaphore(1)
 # Evidence is deliberately public community information (metadata and sanitized
 # bytes). Writes require the report owner; private user/profile data is never listed.
 
 
 def get_image_storage() -> ImageStorage:
+    if settings.STORAGE_PROVIDER == "supabase":
+        return SupabaseStorage(settings)
     return FilesystemImageStorage(settings.IMAGE_STORAGE_DIR)
 
 
@@ -141,15 +145,16 @@ async def upload_report_image(
 
     raw_content = await _read_limited_upload(image_file, settings.IMAGE_MAX_FILE_SIZE_BYTES)
     try:
-        content, mime_type, extension = await run_in_threadpool(
-            sanitize_image,
-            raw_content,
-            settings.IMAGE_ALLOWED_MIME_TYPES,
-            settings.IMAGE_MAX_PIXELS,
-        )
+        async with _decode_slot:
+            content, mime_type, extension = await run_in_threadpool(
+                sanitize_image,
+                raw_content,
+                settings.IMAGE_ALLOWED_MIME_TYPES,
+                settings.IMAGE_MAX_PIXELS,
+            )
     except InvalidEvidenceImage as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
-    if len(content) > settings.IMAGE_MAX_FILE_SIZE_BYTES:
+    if len(content) > min(2_000_000, settings.IMAGE_MAX_FILE_SIZE_BYTES):
         raise HTTPException(status_code=413, detail="Processed image exceeds the size limit")
 
     existing_id = await db.scalar(select(Image.id).where(Image.report_id == report_id))
@@ -158,6 +163,8 @@ async def upload_report_image(
         # same local image for retry and cannot create a second attachment.
         existing = await db.get(Image, existing_id)
         if existing is not None:
+            if getattr(existing, "deletion_requested_at", None):
+                raise HTTPException(410, "This attachment was permanently removed or is pending deletion")
             response.status_code = status.HTTP_200_OK
             return ImageUploadResponse(
                 id=existing.id,
@@ -169,8 +176,17 @@ async def upload_report_image(
                 image_url=f"{settings.API_V1_STR}/images/{existing.id}",
             )
 
+    # Serialize check, save and commit. Waiting uploads see the committed sum
+    # under PostgreSQL READ COMMITTED. No durable reservation can become stale.
+    await db.execute(text("SELECT pg_advisory_xact_lock(91311)"))
+    used = await db.scalar(select(func.sum(Image.file_size_bytes)).where(Image.deleted_at.is_(None))) or 0
+    full = {"code": "STORAGE_FULL", "message": "Photo storage is full. Your report is saved. Retry later."}
+    if used + len(content) > settings.STORAGE_CAPACITY - settings.STORAGE_MARGIN:
+        raise HTTPException(507, full)
     try:
         storage_key = await run_in_threadpool(storage.save, content, extension)
+    except CapacityError as error:
+        raise HTTPException(507, full) from error
     except OSError as error:
         raise HTTPException(status_code=500, detail="Image storage is unavailable") from error
 
@@ -179,7 +195,7 @@ async def upload_report_image(
         user_id=report.user_id,
         station_id=report.station_id,
         report_id=report.id,
-        storage_bucket="local",
+        storage_bucket=getattr(storage, "bucket", "local"),
         storage_path=storage_key,
         file_name=storage_key,
         mime_type=mime_type,
@@ -199,7 +215,7 @@ async def upload_report_image(
         existing = await db.scalar(select(Image.id).where(Image.report_id == report_id))
         if existing is not None:
             saved_image = await db.get(Image, existing)
-            if saved_image is not None:
+            if saved_image is not None and not saved_image.deletion_requested_at:
                 response.status_code = status.HTTP_200_OK
                 return ImageUploadResponse(
                     id=saved_image.id,

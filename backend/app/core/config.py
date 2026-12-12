@@ -17,17 +17,20 @@ from app.core.constants import (
 )
 
 
+SUPABASE_CA = Path(__file__).with_name("supabase-prod-ca-2021.crt")
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=(str(Path(__file__).resolve().parents[3] / ".env"), ".env"),
         env_file_encoding="utf-8",
         case_sensitive=True,
-        extra="ignore"
+        hide_input_in_errors=True, extra="ignore"
     )
 
     # Application
     PROJECT_NAME: str = "Octane Fuel Platform"
-    ENVIRONMENT: str = "development"
+    ENVIRONMENT: Literal["development", "test", "production"] = "development"
     DEBUG: bool = True
     API_V1_STR: str = "/api/v1"
     BACKEND_HOST: str = "0.0.0.0"
@@ -39,7 +42,7 @@ class Settings(BaseSettings):
     POSTGRES_USER: str = "postgres"
     POSTGRES_PASSWORD: str = "postgres"
     POSTGRES_DB: str = "octane"
-    DATABASE_URL: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/octane"
+    DATABASE_URL: str = Field(default="postgresql+asyncpg://postgres:postgres@localhost:5432/octane", repr=False)
     SYNC_DATABASE_URL: str = "postgresql://postgres:postgres@localhost:5432/octane"
 
     # Supabase Auth only. Empty configuration fails closed on protected routes.
@@ -47,7 +50,7 @@ class Settings(BaseSettings):
     SUPABASE_JWT_ALGORITHM: Literal["ES256", "RS256", "HS256"] = "ES256"
     SUPABASE_JWT_AUDIENCE: str = "authenticated"
     # Backend only, needed exclusively for projects still using legacy HS256.
-    SUPABASE_JWT_SECRET: str = ""
+    SUPABASE_JWT_SECRET: str = Field(default="", repr=False)
 
     # --------------------------------------------------------------------------
     # Configurable Geographic & Spatial Verification Thresholds (in meters)
@@ -90,6 +93,40 @@ class Settings(BaseSettings):
     IMAGE_MAX_FILE_SIZE_BYTES: int = 8 * 1024 * 1024
     IMAGE_MAX_PIXELS: int = 40_000_000
     IMAGE_ALLOWED_MIME_TYPES: List[str] = ["image/jpeg", "image/png", "image/webp"]
+
+    STORAGE_PROVIDER: Literal["local", "supabase"] = "local"
+    STORAGE_BUCKET: str = Field(default="octane-evidence", pattern=r"^[a-z][a-z0-9-]{1,62}$")
+    STORAGE_SECRET: str = Field(default="", repr=False)
+    STORAGE_CAPACITY: int = Field(default=1_000_000_000, gt=0)
+    STORAGE_MARGIN: int = Field(default=50_000_000, ge=0)
+    STORAGE_WARNING: int = 80
+    STORAGE_CRITICAL: int = 95
+
+    @model_validator(mode="after")
+    def validate_deployment(self):
+        import re
+        from sqlalchemy.engine import make_url
+        if not 0 < self.STORAGE_WARNING < self.STORAGE_CRITICAL <= 100 or self.STORAGE_MARGIN >= self.STORAGE_CAPACITY:
+            raise ValueError("Invalid storage thresholds or margin")
+        if self.STORAGE_PROVIDER == "supabase":
+            if not self.STORAGE_SECRET or self.STORAGE_BUCKET == "local" or not re.fullmatch(r"https://[a-z0-9-]+[.]supabase[.]co", self.SUPABASE_URL):
+                raise ValueError("Private storage credentials and project URL required")
+        if self.ENVIRONMENT == "production":
+            url = make_url(self.DATABASE_URL)
+            if (self.DEBUG or self.STORAGE_PROVIDER != "supabase" or not url.password
+                    or not url.host or not url.host.endswith((".supabase.com", ".supabase.co"))
+                    or url.drivername != "postgresql+asyncpg" or url.query
+                    or (self.SUPABASE_JWT_ALGORITHM == "HS256" and not self.SUPABASE_JWT_SECRET)):
+                raise ValueError("Unsafe or incomplete production configuration")
+        return self
+
+    def connection_args(self):
+        import ssl
+        args = dict(timeout=8, command_timeout=20)
+        if self.ENVIRONMENT == "production":
+            args.update(ssl=ssl.create_default_context(cafile=str(SUPABASE_CA)),
+                        server_settings={"search_path": "octane,extensions"})
+        return args
 
     # Initial Map Anchors (Nerul, Navi Mumbai)
     INITIAL_LATITUDE: float = NERUL_LATITUDE

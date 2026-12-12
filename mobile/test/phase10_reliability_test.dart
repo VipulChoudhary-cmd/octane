@@ -226,7 +226,7 @@ void main() {
     },
   );
 
-  for (final code in [null, 401, 403, 404, 409, 413, 415, 422, 503]) {
+  for (final code in [null, 401, 403, 404, 409, 410, 413, 415, 422, 503, 507]) {
     test(
       'photo failure HTTP $code preserves safe metadata and retry policy',
       () async {
@@ -252,7 +252,7 @@ void main() {
         final failed = (await store.load('a')).single;
         expect(failed.attemptCount, 1);
         expect(failed.error, isNotNull);
-        expect(failed.retryable, [null, 401, 503].contains(code));
+        expect(failed.retryable, [null, 401, 503, 507].contains(code));
         if (!failed.retryable) {
           expect(await queue.retry(failed), isFalse);
           expect(await queue.retry(item), isFalse);

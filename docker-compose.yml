@@ -22,6 +22,9 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+      args:
+        # Preserve write access to the existing root-owned development volume.
+        OCTANE_UID: "0"
     container_name: octane_backend
     restart: unless-stopped
     env_file:

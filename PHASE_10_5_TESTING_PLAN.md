@@ -1,3 +1,9 @@
+# Current acceptance order · 12 December 2026
+
+The revised gate supersedes the historical instructions below. See [executed A cases](PHASE_10_5A_ACCEPTANCE_REPORT.md) for 43 local passes. Controlled Phase 11 deployment may follow approval. Defer 39 Android and 13 Nerul cases to 10.5B and 10.5C. All remain NOT RUN in [the consolidated plan](PHASE_12_TESTING_PLAN.md). The original plan is preserved as written, including its historical initial statuses.
+
+---
+
 # Phase 10.5 — Consolidated testing and stabilization plan
 
 Prepared **2026-12-10 (Asia/Calcutta)** for Phases 1–10. **Phase 10.5 has NOT been executed. Every case below is NOT RUN.** Phase 10's implementation regressions are recorded separately in `PHASE_10_IMPLEMENTATION.md`; they do not fill this acceptance record. Physical acceptance still pending from Phases 5.5–9 remains pending.

@@ -17,14 +17,15 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 async def lifespan(app: FastAPI):
     # Application startup logic
     yield
-    # Application shutdown logic
+    from app.db.session import engine
+    await engine.dispose()
 
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version="0.1.0",
     description="Crowdsourced Fuel Station Mapping & Availability Platform Backend",
-    openapi_url=f"{settings.API_V1_STR}/openapi.json",
+    openapi_url=None if settings.ENVIRONMENT == "production" else f"{settings.API_V1_STR}/openapi.json",
     docs_url=f"{settings.API_V1_STR}/docs",
     redoc_url=f"{settings.API_V1_STR}/redoc",
     lifespan=lifespan,
@@ -51,6 +52,34 @@ async def database_error(request, error):
 async def root_health(response: Response, db: AsyncSession = Depends(get_db)) -> HealthResponse:
     """Readiness probe, including the essential database and spatial extension."""
     return await get_health(response=response, check_db=True, db=db)
+
+
+@app.get("/ready", include_in_schema=False)
+async def readiness(db: AsyncSession = Depends(get_db)):
+    import asyncio
+    from sqlalchemy import text
+    try:
+        ok = await asyncio.wait_for(db.scalar(text(
+            "SELECT PostGIS_Version() IS NOT NULL AND version_num='20261212_05' FROM alembic_version"
+        )), timeout=8)
+    except Exception:
+        ok = False
+    return JSONResponse({"ready": bool(ok)}, status_code=200 if ok else 503)
+
+
+@app.middleware("http")
+async def request_limits(request, call_next):
+    if request.method in ("POST", "PUT", "PATCH", "DELETE"):
+        maximum = settings.IMAGE_MAX_FILE_SIZE_BYTES + 65536 if request.url.path.endswith("/images") else 131072
+        length = request.headers.get("content-length", "")
+        if not length.isdecimal() or len(length) > 10:
+            return JSONResponse({"detail": "Content length required"}, status_code=411)
+        if int(length) > maximum:
+            return JSONResponse({"detail": "Request too large"}, status_code=413)
+    try:
+        return await call_next(request)
+    except (TimeoutError, OSError):
+        return JSONResponse({"detail": "Service unavailable. Retry later."}, status_code=503)
 
 
 # Mount v1 router

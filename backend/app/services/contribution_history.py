@@ -77,7 +77,7 @@ async def reports_page(db, clauses, limit, offset, fuel_id=None, *, private=Fals
             raise HTTPException(422, "Unknown fuel type identifier")
         clauses = [*clauses, select(Item.id).where(Item.report_id == Report.id,
             Item.fuel_type_id == fuel_id).exists()]
-    count_clauses = [Image.report_id == Report.id]
+    count_clauses = [Image.report_id == Report.id, Image.deletion_requested_at.is_(None)]
     if not private:
         count_clauses.extend([Image.moderation_state == "VISIBLE", public_reports()])
     evidence_count = select(func.count(Image.id)).where(*count_clauses).correlate(Report).scalar_subquery()
@@ -100,7 +100,7 @@ async def evidence_page(db, clauses, limit, offset, *, private=False):
         clauses = [*clauses, public_images()]
     rows = (await db.execute(select(Image, Report, Station.name)
         .join(Report, Report.id == Image.report_id).join(Station, Station.id == Report.station_id)
-        .where(*clauses, Image.station_id == Report.station_id)
+        .where(*clauses, Image.deletion_requested_at.is_(None), Image.station_id == Report.station_id)
         .order_by(Image.uploaded_at.desc(), Image.id.desc()).limit(limit + 1).offset(offset))).all()
     more = len(rows) > limit
     rows = rows[:limit]

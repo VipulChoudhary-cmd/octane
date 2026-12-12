@@ -3,7 +3,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from sqlalchemy import select
+from sqlalchemy import select, func, case
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import get_administrator, get_current_user, get_db
 from app.api.v1.endpoints.history import no_store
@@ -172,7 +172,7 @@ async def reports(response: Response, station_id: uuid.UUID | None = None,
         query = query.where(AvailabilityReport.station_id == station_id)
     rows = (await db.execute(query.order_by(AvailabilityReport.reported_at.desc(), AvailabilityReport.id.desc()).limit(limit + 1).offset(offset))).all()
     items = await report_items(db, [r.id for r, _ in rows])
-    photos = (await db.execute(select(Image.report_id, Image.id).where(Image.report_id.in_([r.id for r, _ in rows]))
+    photos = (await db.execute(select(Image.report_id, Image.id).where(Image.deletion_requested_at.is_(None), Image.report_id.in_([r.id for r, _ in rows]))
         .order_by(Image.uploaded_at, Image.id))).all() if rows else []
     return page([dict(id=r.id, station_id=r.station_id, station_name=name, contributor_id=r.user_id,
         reported_at=r.reported_at, verification_status=r.verification_status,
@@ -194,16 +194,81 @@ async def moderate_report(report_id: uuid.UUID, action: Literal["hide", "restore
 
 @admin.get("/evidence", response_model=AdminPage)
 async def evidence(response: Response, station_id: uuid.UUID | None = None,
+    state: Literal["ACTIVE","HIDDEN","PENDING"] | None = None,
+    sort: Literal["latest","oldest","largest"] = "latest",
     limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0, le=100000), db: AsyncSession = Depends(get_db)):
     no_store(response)
     query = select(Image, FuelStation.name, AvailabilityReport.moderation_state).join(FuelStation, FuelStation.id == Image.station_id).join(AvailabilityReport, AvailabilityReport.id == Image.report_id)
     if station_id:
         query = query.where(Image.station_id == station_id)
-    rows = (await db.execute(query.order_by(Image.uploaded_at.desc(), Image.id.desc()).limit(limit + 1).offset(offset))).all()
+    query = query.where(Image.deleted_at.is_(None))
+    if state == "PENDING":
+        query = query.where(Image.deletion_requested_at.is_not(None))
+    elif state:
+        query = query.where(Image.deletion_requested_at.is_(None),
+                            Image.moderation_state == ("VISIBLE" if state == "ACTIVE" else "HIDDEN"))
+    ordering = {"oldest": Image.uploaded_at.asc(), "largest": Image.file_size_bytes.desc(),
+                "latest": Image.uploaded_at.desc()}[sort]
+    rows = (await db.execute(query.order_by(ordering, Image.id.desc()).limit(limit + 1).offset(offset))).all()
     return page([dict(id=i.id, report_id=i.report_id, station_id=i.station_id, station_name=name,
         contributor_id=i.user_id, uploaded_at=i.uploaded_at, moderation_state=i.moderation_state,
         moderation_reason=i.moderation_reason, report_moderation_state=parent,
-        image_url=f"{settings.API_V1_STR}/admin/evidence/{i.id}/image") for i, name, parent in rows], limit, offset)
+        file_size_bytes=i.file_size_bytes, deletion_pending=bool(i.deletion_requested_at),
+        image_url=None if i.deletion_requested_at else f"{settings.API_V1_STR}/admin/evidence/{i.id}/image") for i, name, parent in rows], limit, offset)
+
+
+class DeleteRequest(ModerationReason):
+    confirm_id: uuid.UUID
+
+
+@admin.get("/storage")
+async def usage(response: Response, db: AsyncSession = Depends(get_db)):
+    no_store(response)
+    pending = Image.deletion_requested_at.is_not(None)
+    total, count, hidden, waiting = (await db.execute(select(
+        func.coalesce(func.sum(Image.file_size_bytes), 0), func.count(Image.id),
+        func.count(case((Image.moderation_state == "HIDDEN", 1))),
+        func.count(case((pending, 1)))).where(Image.deleted_at.is_(None)))).one()
+    percent = 100 * int(total) / settings.STORAGE_CAPACITY
+    return dict(bytes=int(total), capacity=settings.STORAGE_CAPACITY, margin=settings.STORAGE_MARGIN,
+                remaining=max(0, settings.STORAGE_CAPACITY-int(total)), percent=percent,
+                active=count-hidden, hidden=hidden-waiting, pending=waiting,
+                average=int(total)//count if count else 0, checked_at=datetime.now(timezone.utc),
+                level="critical" if percent >= settings.STORAGE_CRITICAL else
+                "warning" if percent >= settings.STORAGE_WARNING else "normal")
+
+
+@admin.post("/evidence/{image_id}/delete", response_model=ActionResult)
+async def delete_evidence(image_id: uuid.UUID, request: DeleteRequest,
+    administrator: User = Depends(get_administrator), db: AsyncSession = Depends(get_db),
+    storage=Depends(get_image_storage)):
+    if request.confirm_id != image_id:
+        raise HTTPException(422, "Confirm the selected photograph")
+    locked = select(Image).where(Image.id == image_id).with_for_update().execution_options(populate_existing=True)
+    image = await db.scalar(locked)
+    if image is None:
+        raise HTTPException(404, "Evidence not found")
+    if not image.deletion_requested_at:
+        audit(db, administrator, "DELETE_REQUEST", "EVIDENCE", image.id,
+              {"state": image.moderation_state}, {"state": "PENDING"}, request.reason)
+        image.deletion_requested_by = administrator.id
+        image.deletion_reason = request.reason
+        image.deletion_requested_at = datetime.now(timezone.utc)
+        image.moderation_state = "HIDDEN"
+        await db.commit()
+        image = await db.scalar(locked)
+    if not image.deleted_at:
+        if image.storage_bucket != getattr(storage, "bucket", "local"):
+            raise HTTPException(409, "Storage target mismatch. Deletion pending.")
+        try:
+            await run_in_threadpool(storage.delete, image.storage_path)
+        except (OSError, ValueError):
+            raise HTTPException(503, "Deletion pending. Retry after checking storage.") from None
+        image.deleted_at = datetime.now(timezone.utc)
+        audit(db, administrator, "DELETE_COMPLETE", "EVIDENCE", image.id,
+              {"state": "PENDING"}, {"state": "DELETED", "bytes": image.file_size_bytes}, request.reason)
+        await db.commit()
+    return dict(id=image_id, state="DELETED")
 
 
 @admin.post("/evidence/{image_id}/{action}", response_model=ActionResult)
@@ -212,6 +277,8 @@ async def moderate_evidence(image_id: uuid.UUID, action: Literal["hide", "restor
     image = await db.scalar(select(Image).where(Image.id == image_id).with_for_update())
     if image is None:
         raise HTTPException(404, "Evidence not found")
+    if image.deletion_requested_at:
+        raise HTTPException(409, "Deletion cannot be reversed")
     visibility_change(db, image, administrator, action == "restore", request.reason, "EVIDENCE")
     await db.commit()
     return dict(id=image.id, state=image.moderation_state)
@@ -220,7 +287,7 @@ async def moderate_evidence(image_id: uuid.UUID, action: Literal["hide", "restor
 @admin.get("/evidence/{image_id}/image")
 async def review_image(image_id: uuid.UUID, db: AsyncSession = Depends(get_db), storage=Depends(get_image_storage)):
     image = await db.get(Image, image_id)
-    if image is None:
+    if image is None or image.deletion_requested_at:
         raise HTTPException(404, "Image not found")
     try:
         content = await run_in_threadpool(storage.read, image.storage_path)

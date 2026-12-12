@@ -27,6 +27,18 @@ class EnvConfig {
     }
   }
 
+  static bool releaseUrl(String value) {
+    final u = Uri.tryParse(value);
+    return u != null &&
+        u.scheme == 'https' &&
+        u.host.endsWith('.onrender.com') &&
+        u.userInfo.isEmpty &&
+        u.port == 443 &&
+        !u.hasQuery &&
+        !u.hasFragment &&
+        u.path == '/api/v1';
+  }
+
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: 'http://10.0.2.2:8000/api/v1', // Android emulator default

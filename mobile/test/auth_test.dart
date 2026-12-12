@@ -196,27 +196,37 @@ void main() {
     router.dispose();
   });
 
-  testWidgets('registration without a session asks for email confirmation', (
-    tester,
-  ) async {
-    final auth = FakeAuthController()..confirmationRequired = true;
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [authControllerProvider.overrideWith((ref) => auth)],
-        child: const MaterialApp(home: AuthScreen(register: true)),
-      ),
-    );
-    await tester.enterText(find.byType(TextFormField).at(0), 'Student');
-    await tester.enterText(
-      find.byType(TextFormField).at(1),
-      'student@example.test',
-    );
-    await tester.enterText(find.byType(TextFormField).at(2), 'password123');
-    await tester.enterText(find.byType(TextFormField).at(3), 'password123');
-    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Register'));
-    await tester.tap(find.widgetWithText(FilledButton, 'Register'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Check your email'), findsOneWidget);
-    expect(auth.state.userId, isNull);
-  });
+  testWidgets(
+    'registration without a session offers login without claiming ownership',
+    (tester) async {
+      final auth = FakeAuthController()..confirmationRequired = true;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [authControllerProvider.overrideWith((ref) => auth)],
+          child: const MaterialApp(home: AuthScreen(register: true)),
+        ),
+      );
+      expect(
+        find.textContaining('does not verify email ownership'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('password recovery may be unavailable'),
+        findsOneWidget,
+      );
+      await tester.enterText(find.byType(TextFormField).at(0), 'Student');
+      await tester.enterText(
+        find.byType(TextFormField).at(1),
+        'student@example.test',
+      );
+      await tester.enterText(find.byType(TextFormField).at(2), 'password123');
+      await tester.enterText(find.byType(TextFormField).at(3), 'password123');
+      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Register'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Register'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Check your email'), findsNothing);
+      expect(find.textContaining('Try logging in'), findsOneWidget);
+      expect(auth.state.userId, isNull);
+    },
+  );
 }

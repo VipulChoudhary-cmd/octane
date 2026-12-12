@@ -20,7 +20,7 @@ async def snapshot():
             data[table] = sorted(hashlib.sha256(row.encode()).hexdigest() for row in rows)
         data['revision'] = await db.scalar(text('SELECT version_num FROM alembic_version'))
         data['view_hash'] = hashlib.sha256((await db.scalar(text("SELECT pg_get_viewdef('station_current_availability'::regclass)"))).encode()).hexdigest()
-        if data['revision'] == '20261210_04':
+        if data['revision'] in ('20261210_04','20261212_05'):
             for table in ('availability_reports', 'images'):
                 # Migration defaults do not hide or claim to have reviewed old content.
                 data[table + '_visible'] = await db.scalar(text(f"SELECT count(*) FROM {table} WHERE moderation_state='VISIBLE' AND moderated_at IS NULL AND moderated_by IS NULL AND moderation_reason IS NULL"))

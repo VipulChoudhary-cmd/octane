@@ -70,3 +70,18 @@ Thumbs.db
 
 # JavaScript dependency caches
 node_modules/
+
+.env.*
+!.env.example
+*.jks
+*.keystore
+key.properties
+*.apk
+*.aab
+*.dump
+*.backup
+backups/
+uploads/
+*.log
+*.p12
+*.sql.gz

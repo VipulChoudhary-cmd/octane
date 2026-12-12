@@ -1,3 +1,13 @@
+# Octane · Phase 11 deployment checkpoint · 12 December 2026
+
+This checkpoint supersedes the historical status below. [Phase 10.5A](PHASE_10_5A_ACCEPTANCE_REPORT.md) passed 43 local cases. Phase 11 local work reached revision `20261212_05`. 370 backend tests passed including 206 PostGIS and 15 concurrency cases. Flutter passed 141 tests, clean analysis and a debug build. Supabase now holds the four approved Nerul OSM stations. Render deployment and the release APK remain pending. The recorded overall ten-workstream score stays at 77% until integration and acceptance support a change.
+
+Start local services with `docker compose up -d --build` and check `http://localhost:8000/ready`. For older volumes back up and apply Alembic first. Local filesystem storage remains available. The intended release uses Flutter → Render FastAPI over HTTPS → Supabase PostgreSQL/PostGIS and a private photo bucket. No live URL yet. Supabase email confirmation is disabled. Treat email ownership as unverified. Never use email to grant an administrator role.
+
+See [implementation and limitations](PHASE_11_IMPLEMENTATION.md), [deployment and signing](DEPLOYMENT_GUIDE.md), [manual backups](BACKUP_AND_RECOVERY_GUIDE.md) and [consolidated acceptance](PHASE_12_TESTING_PLAN.md). After authorized deployment, 10.5B covers 39 Android cases and 10.5C covers 13 Nerul field cases, followed by Phase 12. No device or field credit added.
+
+---
+
 # Octane — Current context after Phase 10
 
 Updated **2026-12-10 (Asia/Calcutta)**. This section supersedes historical handoffs below. The user authorized Phase 10 despite pending physical acceptance from Phases 5.5–9. Phase 10 implementation, regressions, database upgrades and documentation are complete. **Stop before executing Phase 10.5 or deploying.**

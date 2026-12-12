@@ -99,7 +99,7 @@ class AuthController extends StateNotifier<AuthViewState> {
     }
   }
 
-  // False means email confirmation is required; no authenticated session exists yet.
+  // Some signups may need an immediate password login.
   Future<bool> register(String name, String email, String password) async {
     state = AuthViewState(session: state.session, loading: true);
     try {
@@ -109,6 +109,10 @@ class AuthController extends StateNotifier<AuthViewState> {
         data: {'display_name': name},
         emailRedirectTo: EnvConfig.authCallbackUrl,
       );
+      if (result.session == null && result.user != null) {
+        await login(email, password);
+        return state.userId != null;
+      }
       state = AuthViewState(session: result.session);
       return result.session != null;
     } catch (error) {
@@ -186,5 +190,7 @@ class AuthController extends StateNotifier<AuthViewState> {
 
 String authError(Object error) =>
     error is AuthException
-        ? error.message
+        ? (error.code == 'user_already_exists' || error.code == 'email_exists'
+            ? 'Unable to register. Check your details or try logging in.'
+            : error.message)
         : 'Could not connect. Check your connection and try again.';

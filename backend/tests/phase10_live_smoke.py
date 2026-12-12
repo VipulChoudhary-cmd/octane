@@ -79,6 +79,31 @@ async def main():
                 keyed = headers[0] | {'Idempotency-Key': str(uuid.uuid4())}
                 first = await client.post('/api/v1/stations', headers=keyed, json=station_data)
                 assert first.status_code == 201, first.text
+                # Exercise recovery on a separate process, including a failed DB connection.
+                for offline in (True, False):
+                    child.terminate()
+                    child.wait(timeout=10)
+                    config = dict(env, DATABASE_URL=target.set(host="127.0.0.1", port=1).render_as_string(hide_password=False)) if offline else env
+                    child = subprocess.Popen([sys.executable, '-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', str(port)],
+                        env=config, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    for _ in range(100):
+                        try:
+                            health = await client.get('/health')
+                            break
+                        except httpx.TransportError:
+                            await asyncio.sleep(.2)
+                    else:
+                        raise RuntimeError('Restart failed')
+                    assert health.status_code == (503 if offline else 200)
+                    assert (await client.get('/api/v1/health')).status_code == health.status_code
+                    if offline:
+                        failure = await client.post('/api/v1/stations', headers=keyed, json=station_data)
+                        assert failure.status_code == 503 and "postgres" not in failure.text.lower()
+                    else:
+                        paths = (await client.get('/api/v1/openapi.json')).json()['paths']
+                        assert '/api/v1/admin/evidence' in paths and '/api/v1/reports/availability' in paths
+                        assert (await client.get('/api/v1/admin/evidence?limit=101', headers=headers[1])).status_code == 422
+                        assert (await client.get('/api/v1/stations/invalid')).status_code == 422
                 repeated = await client.post('/api/v1/stations', headers=keyed, json=station_data)
                 assert first.json() == repeated.json()
                 station_id = first.json()['id']

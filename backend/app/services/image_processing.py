@@ -40,6 +40,7 @@ def sanitize_image(content: bytes, allowed_mime_types: list[str], max_pixels: in
                 decoded = ImageOps.exif_transpose(source)
                 decoded.load()
 
+                decoded.info.clear()
                 output = BytesIO()
                 if source_format == "JPEG":
                     if decoded.mode not in {"RGB", "L"}:
@@ -51,7 +52,19 @@ def sanitize_image(content: bytes, allowed_mime_types: list[str], max_pixels: in
                     if decoded.mode not in {"RGB", "RGBA", "L"}:
                         decoded = decoded.convert("RGBA" if "A" in decoded.getbands() else "RGB")
                     decoded.save(output, format="WEBP", quality=90, method=4)
-                return output.getvalue(), mime_type, extension
+                if output.tell() <= 2_000_000:
+                    return output.getvalue(), mime_type, extension
+                if "image/jpeg" not in allowed_mime_types:
+                    raise InvalidEvidenceImage("Choose a smaller photograph (2 MB after processing)")
+                rgb = decoded.convert("RGB")
+                while max(rgb.size) >= 640:
+                    for quality in (86, 78, 70):
+                        output = BytesIO()
+                        rgb.save(output, format="JPEG", quality=quality, optimize=True)
+                        if output.tell() <= 1_500_000 or (quality == 70 and output.tell() <= 2_000_000):
+                            return output.getvalue(), "image/jpeg", "jpg"
+                    rgb.thumbnail(tuple(max(1, int(n * .8)) for n in rgb.size), Image.Resampling.LANCZOS)
+                raise InvalidEvidenceImage("Choose a smaller photograph (2 MB after processing)")
     except InvalidEvidenceImage:
         raise
     except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError, Image.DecompressionBombWarning) as error:

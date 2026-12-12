@@ -14,9 +14,9 @@ def upgrade() -> None:
     op.execute("""
         DO $$ DECLARE fk RECORD; BEGIN
             FOR fk IN SELECT conname FROM pg_constraint
-                WHERE conrelid = 'public.users'::regclass AND contype = 'f'
+                WHERE conrelid = 'users'::regclass AND contype = 'f'
                 AND confrelid = to_regclass('auth.users')
-            LOOP EXECUTE format('ALTER TABLE public.users DROP CONSTRAINT %I', fk.conname);
+            LOOP EXECUTE format('ALTER TABLE users DROP CONSTRAINT %I', fk.conname);
             END LOOP;
         END $$;
     """)

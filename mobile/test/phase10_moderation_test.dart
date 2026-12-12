@@ -53,6 +53,8 @@ const catalog = FuelCatalog(
 
 class ReviewApi {
   final requests = <RequestOptions>[];
+  String level = 'critical';
+  String deletion = 'DELETED';
   String role = 'ADMIN';
   int? failure;
   final items = <String, List<Map<String, dynamic>>>{
@@ -88,6 +90,7 @@ class ReviewApi {
     'evidence': [
       {
         'id': 'image',
+        'file_size_bytes': 950,
         'report_id': 'report',
         'station_name': 'Reviewed station',
         'moderation_state': 'HIDDEN',
@@ -117,7 +120,18 @@ class ReviewApi {
           }
           dynamic data;
           if (options.method != 'GET') {
-            data = {'id': 'action-result', 'state': 'PENDING'};
+            data = {
+              'id': 'action-result',
+              'state': options.path.endsWith('/delete') ? deletion : 'PENDING',
+            };
+          } else if (options.path.endsWith('/storage')) {
+            data = {
+              'percent': 95,
+              'level': level,
+              'capacity': 1000,
+              'bytes': 950,
+              'checked_at': '2026-12-12T12:00:00Z',
+            };
           } else if (options.path.endsWith('/fuels')) {
             data = {
               'items': [
@@ -367,11 +381,67 @@ void main() {
       );
     },
   );
+  testWidgets('Storage warnings and permanent deletion confirmation', (
+    tester,
+  ) async {
+    final api = ReviewApi();
+    await mount(tester, const AdminScreen(), api);
+    await selectKind(tester, 'Photographic evidence');
+    expect(find.textContaining('Critical'), findsOneWidget);
+    await tester.ensureVisible(find.text('Permanently delete'));
+    await tester.tap(find.text('Permanently delete'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Backups'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(api.requests.where((r) => r.method == 'POST'), isEmpty);
+  });
+  for (final pending in [true, false]) {
+    testWidgets('Confirmed deletion with pending=$pending', (tester) async {
+      final api = ReviewApi()..level = pending ? 'warning' : 'normal';
+      api.items['evidence']!.single['deletion_pending'] = pending;
+      api.deletion = pending ? 'DELETED' : 'PENDING';
+      await mount(tester, const AdminScreen(), api);
+      await selectKind(tester, 'Photographic evidence');
+      expect(find.textContaining('950 bytes'), findsOneWidget);
+      expect(
+        find.textContaining('Warning'),
+        pending ? findsOneWidget : findsNothing,
+      );
+      final button = find.textContaining(
+        pending ? 'Retry deletion' : 'Permanently delete',
+      );
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete permanently'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Confirm'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('5 characters'), findsOneWidget);
+      await confirm(tester);
+      expect(
+        api.requests.singleWhere((r) => r.method == 'POST').data['confirm_id'],
+        'image',
+      );
+      expect(
+        api.requests.where((r) => r.path.endsWith('/storage')).length,
+        greaterThan(1),
+      );
+      expect(
+        find.text('Review saved.'),
+        pending ? findsOneWidget : findsNothing,
+      );
+    });
+  }
   testWidgets('hidden evidence can be restored with a reason', (tester) async {
     final api = ReviewApi();
     await mount(tester, const AdminScreen(), api);
     await selectKind(tester, 'Photographic evidence');
     expect(find.text('Inspect photograph'), findsOneWidget);
+    await tester.ensureVisible(find.text('Restore'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Restore'));
     await tester.pumpAndSettle();
     await confirm(tester);

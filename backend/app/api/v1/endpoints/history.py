@@ -62,7 +62,7 @@ async def stats(response: Response, user: User = Depends(get_current_user), db: 
     counts = (await db.execute(select(
         select(func.count(Report.id)).where(Report.user_id == user.id).scalar_subquery(),
         select(func.count(Station.id)).where(Station.created_by == user.id).scalar_subquery(),
-        select(func.count(Image.id)).where(Image.user_id == user.id).scalar_subquery(),
+        select(func.count(Image.id)).where(Image.user_id == user.id, Image.deletion_requested_at.is_(None)).scalar_subquery(),
     ))).one()
     return ContributionStats(reports=counts[0], stations=counts[1], evidence=counts[2])
 

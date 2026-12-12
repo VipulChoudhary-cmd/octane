@@ -41,6 +41,11 @@ class Image(Base):
     moderated_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"))
     moderated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
+    deletion_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    deletion_requested_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"))
+    deletion_reason: Mapped[str | None] = mapped_column(Text)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
     # PostGIS capture location
     capture_location = mapped_column(Geography(geometry_type="POINT", srid=4326), nullable=False)
     gps_accuracy_meters: Mapped[float] = mapped_column(Float, nullable=False)

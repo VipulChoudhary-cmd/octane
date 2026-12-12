@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:octane/startup.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:octane/app.dart';
 import 'package:octane/core/config/env_config.dart';
@@ -8,6 +10,22 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  if (kReleaseMode &&
+      (!EnvConfig.releaseUrl(EnvConfig.apiBaseUrl) ||
+          !EnvConfig.authConfigured)) {
+    runApp(
+      const MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: Text(
+              'Invalid release configuration. Contact the app administrator.',
+            ),
+          ),
+        ),
+      ),
+    );
+    return;
+  }
   SupabaseClient? client;
   String? setupError;
   if (EnvConfig.authConfigured) {
@@ -32,7 +50,8 @@ void main() async {
         supabaseClientProvider.overrideWithValue(client),
         authSetupErrorProvider.overrideWithValue(setupError),
       ],
-      child: const OctaneApp(),
+      child:
+          kReleaseMode ? const Startup(child: OctaneApp()) : const OctaneApp(),
     ),
   );
 }

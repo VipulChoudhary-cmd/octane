@@ -21,7 +21,7 @@ if config.config_file_name is not None:
 target_metadata = Base.metadata
 
 # Override URL from application settings
-config.set_main_option("sqlalchemy.url", settings.SYNC_DATABASE_URL)
+config.set_main_option("sqlalchemy.url", settings.SYNC_DATABASE_URL.replace("%", "%%"))
 
 
 def run_migrations_offline() -> None:
@@ -49,10 +49,14 @@ async def run_async_migrations() -> None:
     """Run migrations in 'online' mode with async engine."""
     configuration = config.get_section(config.config_ini_section) or {}
     configuration["sqlalchemy.url"] = settings.DATABASE_URL
+    import os
+    args = settings.connection_args()
+    if os.getenv("OCTANE_PRIVATE_SCHEMA") == "1":
+        args["server_settings"] = {"search_path": "octane,extensions"}
     connectable = async_engine_from_config(
         configuration,
         prefix="sqlalchemy.",
-        poolclass=pool.NullPool,
+        poolclass=pool.NullPool, connect_args=args,
     )
 
     async with connectable.connect() as connection:

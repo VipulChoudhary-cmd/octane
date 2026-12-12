@@ -10,10 +10,23 @@ import 'package:octane/features/stations/add_station_screen.dart';
 import 'package:octane/features/stations/history.dart';
 import 'package:octane/features/stations/nearby_controller.dart';
 
+final evidenceState = StateProvider.autoDispose<String>((ref) => 'All');
+final evidenceOrder = StateProvider.autoDispose<String>((ref) => 'latest');
+final storageProvider = FutureProvider.autoDispose
+    .family<Map<String, dynamic>, String>((ref, account) async {
+      ref.watch(discoveryRevisionProvider);
+      return (await ref
+          .read(apiClientProvider)
+          .get<Map<String, dynamic>>('/admin/storage', userId: account)).data!;
+    });
+
 typedef AdminQuery = ({String kind, String userId, bool unverified});
 final adminListProvider = StateNotifierProvider.autoDispose
     .family<HistoryController, HistoryState, AdminQuery>((ref, query) {
       ref.watch(discoveryRevisionProvider);
+      final state = query.kind == 'evidence' ? ref.watch(evidenceState) : 'All';
+      final sort =
+          query.kind == 'evidence' ? ref.watch(evidenceOrder) : 'latest';
       return HistoryController((offset) async {
         try {
           final response = await ref
@@ -22,6 +35,8 @@ final adminListProvider = StateNotifierProvider.autoDispose
                 '/admin/${query.kind}',
                 userId: query.userId,
                 queryParameters: {
+                  if (query.kind == 'evidence') 'sort': sort,
+                  if (state != 'All') 'state': state,
                   'limit': 20,
                   'offset': offset,
                   if (query.kind == 'stations' && query.unverified)
@@ -176,11 +191,14 @@ Future<bool> performModeration(
         data: {...data, 'reason': reason},
       );
     } else {
-      await client.post(
+      final result = await client.post(
         path,
         userId: account,
         data: {...data, 'reason': reason},
       );
+      if (path.endsWith('/delete') && result.data?['state'] != 'DELETED') {
+        throw StateError('Pending deletion');
+      }
     }
     if (context.mounted &&
         ref.read(authControllerProvider).userId == account &&
@@ -279,6 +297,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: const EdgeInsets.all(16),
                         children: [
+                          if (kind == 'evidence') _StoragePanel(account),
                           for (final item in state.items)
                             Card(
                               child: Padding(
@@ -363,6 +382,20 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                                       if (kind == 'evidence')
                                         TextButton(
                                           onPressed:
+                                              busy
+                                                  ? null
+                                                  : () =>
+                                                      _delete(account, item),
+                                          child: Text(
+                                            item['deletion_pending'] == true
+                                                ? 'Deletion pending · Retry deletion'
+                                                : 'Permanently delete',
+                                          ),
+                                        ),
+                                      if (kind == 'evidence' &&
+                                          item['deletion_pending'] != true)
+                                        TextButton(
+                                          onPressed:
                                               () => Navigator.push(
                                                 context,
                                                 MaterialPageRoute<void>(
@@ -379,13 +412,14 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                                             'Inspect photograph',
                                           ),
                                         ),
-                                      _action(
-                                        account,
-                                        '/admin/$kind/${item['id']}/${item['moderation_state'] == 'HIDDEN' ? 'restore' : 'hide'}',
-                                        item['moderation_state'] == 'HIDDEN'
-                                            ? 'Restore'
-                                            : 'Hide',
-                                      ),
+                                      if (item['deletion_pending'] != true)
+                                        _action(
+                                          account,
+                                          '/admin/$kind/${item['id']}/${item['moderation_state'] == 'HIDDEN' ? 'restore' : 'hide'}',
+                                          item['moderation_state'] == 'HIDDEN'
+                                              ? 'Restore'
+                                              : 'Hide',
+                                        ),
                                     ],
                                   ],
                                 ),
@@ -422,6 +456,51 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
     ),
   );
 
+  Future<void> _delete(String account, Map<String, dynamic> item) async {
+    final epoch = ref.read(authControllerProvider.notifier).generation;
+    setState(() => busy = true);
+    try {
+      final confirm = await showDialog<bool>(
+        context: context,
+        builder:
+            (dialog) => AlertDialog(
+              title: const Text('Permanently delete photograph?'),
+              content: SingleChildScrollView(
+                child: Text(
+                  '${item['station_name']} · ${item['id']} · ${item['file_size_bytes']} bytes. This removes the photo from active storage. The report remains. Octane cannot restore this photo. Backups and downloaded copies may remain. A reason is required.',
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialog, false),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(dialog, true),
+                  child: const Text('Delete permanently'),
+                ),
+              ],
+            ),
+      );
+      if (!mounted ||
+          confirm != true ||
+          ref.read(authControllerProvider.notifier).generation != epoch) {
+        return;
+      }
+      await performModeration(
+        context,
+        ref,
+        account,
+        '/admin/evidence/${item['id']}/delete',
+        'permanent deletion',
+        data: {'confirm_id': item['id']},
+      );
+      if (mounted) ref.read(discoveryRevisionProvider.notifier).state++;
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   String _description(Map<String, dynamic> i) => switch (kind) {
     'stations' =>
       '${i['brand']} · ${i['address']}\nSource: ${i['source']} · ${i['verification_status']}\nContributor: ${i['created_by'] ?? 'None'}\nProvenance: ${i['provenance']}',
@@ -430,7 +509,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
     'reports' =>
       '${reportSummary(i)}\n${historyDate(i['reported_at'])} · Location: ${i['verification_status']}\n${i['moderation_state']} · ${i['moderation_reason'] ?? ''}',
     'evidence' =>
-      'Uploaded ${historyDate(i['uploaded_at'])}\nReport ${i['report_id']} · Parent: ${i['report_moderation_state']}\n${i['moderation_state']} · ${i['moderation_reason'] ?? ''}',
+      '${i['file_size_bytes']} bytes · Contributor ${i['contributor_id']}\nUploaded ${historyDate(i['uploaded_at'])}\nReport ${i['report_id']} · Parent: ${i['report_moderation_state']}\n${i['moderation_state']} · ${i['moderation_reason'] ?? ''}',
     _ =>
       '${i['target_type']} ${i['target_id']}\n${i['previous_state']} → ${i['new_state']}\n${i['reason']}\n${historyDate(i['created_at'])}',
   };
@@ -448,6 +527,70 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
             },
     child: Text(label),
   );
+}
+
+class _StoragePanel extends ConsumerWidget {
+  const _StoragePanel(this.account);
+  final String account;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final storage = ref.watch(storageProvider(account));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Expanded(child: Text('Tracked evidence storage')),
+            IconButton(
+              tooltip: 'Refresh usage',
+              onPressed: () => ref.invalidate(storageProvider(account)),
+              icon: const Icon(Icons.refresh),
+            ),
+          ],
+        ),
+        storage.when(
+          loading: () => const LinearProgressIndicator(),
+          error: (_, __) => const Text('Usage unavailable'),
+          data:
+              (s) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "${s['bytes']} / ${s['capacity']} bytes (${(s['percent'] as num).toStringAsFixed(1)}%)\n${s['remaining']} remaining · ${s['margin']} reserved\nActive ${s['active']} · Hidden ${s['hidden']} · Pending ${s['pending']}\nAverage ${s['average']} bytes\nDatabase estimate at ${historyDate(s['checked_at'])}. Bucket and project totals may differ.",
+                  ),
+                  if (s['level'] != 'normal')
+                    Text(
+                      s['level'] == 'critical'
+                          ? 'Critical · Limited space. Review and remove unnecessary photos.'
+                          : 'Warning · Review large or outdated photos.',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                ],
+              ),
+        ),
+        Wrap(
+          spacing: 20,
+          children: [
+            for (final pair in [
+              (evidenceState, ['All', 'ACTIVE', 'HIDDEN', 'PENDING']),
+              (evidenceOrder, ['latest', 'oldest', 'largest']),
+            ])
+              DropdownButton<String>(
+                value: ref.watch(pair.$1),
+                items: [
+                  for (final v in pair.$2)
+                    DropdownMenuItem(value: v, child: Text(v)),
+                ],
+                onChanged: (value) => ref.read(pair.$1.notifier).state = value!,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 class AdminStationScreen extends ConsumerStatefulWidget {

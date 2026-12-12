@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: octane-nerul
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /ready
+    autoDeployTrigger: "off"
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: CORS_ORIGINS
+        value: "[]"
+      - key: IMAGE_MAX_PIXELS
+        value: "16000000"
+      - key: STORAGE_PROVIDER
+        value: supabase
+      - key: STORAGE_BUCKET
+        value: octane-evidence
+      - key: DATABASE_URL
+        sync: false
+      - key: STORAGE_SECRET
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_JWT_ALGORITHM
+        sync: false

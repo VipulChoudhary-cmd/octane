@@ -24,7 +24,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   final _confirm = TextEditingController();
   bool _visible = false;
   bool _busy = false;
-  bool _confirmationSent = false;
+  bool _loginRequired = false;
   String? _error;
 
   void _finish() {
@@ -40,7 +40,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_form.currentState!.validate()) return;
+    if (_busy || !_form.currentState!.validate()) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -57,7 +57,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         if (!signedIn) {
           _password.clear();
           _confirm.clear();
-          setState(() => _confirmationSent = true);
+          setState(() => _loginRequired = true);
           return;
         }
       } else {
@@ -88,7 +88,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       _,
       userId,
     ) {
-      if (userId != null && _confirmationSent && !_busy) _finish();
+      if (userId != null && _loginRequired && !_busy) _finish();
     });
     return PopScope(
       canPop: !_busy,
@@ -116,9 +116,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       'Sign in to report fuel availability and share photo evidence.',
                     ),
                     const SizedBox(height: 24),
-                    if (_confirmationSent) ...[
+                    if (_loginRequired) ...[
                       const Text(
-                        'Check your email to confirm your account, then return here and log in. Registration may require confirmation before you can contribute.',
+                        'No session was created. Try logging in with your email and password.',
                       ),
                       const SizedBox(height: 16),
                       FilledButton(
@@ -135,6 +135,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       ),
                     ] else ...[
                       if (widget.register) ...[
+                        const Text(
+                          'Use an email address you control. Octane does not verify email ownership. Automated password recovery may be unavailable.',
+                        ),
+                        const SizedBox(height: 12),
                         TextFormField(
                           controller: _name,
                           enabled: !_busy,

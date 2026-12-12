@@ -13,7 +13,7 @@ async def run(args):
         if args.action == "list":
             users = (await db.scalars(select(User).order_by(User.created_at, User.id))).all()
             for user in users:
-                print(f"{user.id} | {user.email} | {user.role} | linked={user.supabase_user_id is not None}")
+                print(f"{user.id} | subject={user.supabase_user_id} | {user.role} | linked={user.supabase_user_id is not None}")
             return
         if args.user_id is None:
             raise ValueError("--user-id UUID explicitly selecting an existing account is required")

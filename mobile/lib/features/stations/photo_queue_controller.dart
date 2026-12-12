@@ -132,12 +132,16 @@ class PhotoQueueController
       return true;
     } catch (error) {
       final code = error is DioException ? error.response?.statusCode : null;
-      final permanent = [400, 403, 404, 409, 413, 415, 422].contains(code);
+      final permanent = [400, 403, 404, 409, 410, 413, 415, 422].contains(code);
       await store.update(
         attempting.attempt(
           permanent ? 'REJECTED' : 'RETRYABLE',
           message:
-              permanent
+              code == 507
+                  ? 'Storage is full. Your report is saved. Retry after space is available.'
+                  : code == 410
+                  ? 'The administrator removed this attachment. Discard this local copy.'
+                  : permanent
                   ? 'The server cannot accept this photo (HTTP $code). Discard it; your report is preserved.'
                   : code == 401 || error is SessionRequired
                   ? 'Sign in to the original account and retry.'
