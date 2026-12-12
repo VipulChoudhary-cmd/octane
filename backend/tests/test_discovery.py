@@ -18,7 +18,7 @@ NOW = datetime(2026, 12, 10, 10, tzinfo=timezone.utc)
 
 @pytest.mark.parametrize("params", [
     {"latitude": "nan"}, {"latitude": "inf"}, {"longitude": "-inf"},
-    {"radius_m": 0}, {"radius_m": -1}, {"radius_m": 50001}, {"radius_m": "nan"},
+    {"radius_m": 0}, {"radius_m": -1}, {"radius_m": 100001}, {"radius_m": "nan"},
     {"radius_m": "inf"}, {"q": "x" * 201}, {"fuel_type_id": "bad"},
     {"fuel_type_ids": "bad"}, {"availability_status": "FRESH"},
     {"verification": "COMMUNITY_ADDED"}, {"sort": "name"},
@@ -180,9 +180,12 @@ async def test_distance_ties_limits_scope_and_no_n_plus_one(discovery):
         event.remove(discovery["engine"].sync_engine, "before_cursor_execute", capture)
     near = await discovery["get"](radius_m=100)
     assert {s["id"] for s in near["stations"]} == {discovery["a"], discovery["b"]}
-    wide = await discovery["get"](radius_m=50000)
-    assert discovery["outside"] not in {s["id"] for s in wide["stations"]}
-    assert [s["distance_m"] for s in wide["stations"]] == sorted(s["distance_m"] for s in wide["stations"])
+    for radius in (50000, 50001, 100000):
+        wide = await discovery["get"](radius_m=radius)
+        assert wide["radius_m"] == radius
+        assert wide["max_radius_m"] == 100000
+        assert discovery["outside"] not in {s["id"] for s in wide["stations"]}
+        assert [s["distance_m"] for s in wide["stations"]] == sorted(s["distance_m"] for s in wide["stations"])
     assert not (await discovery["get"](latitude=0, longitude=0))["stations"]
 
 
@@ -217,7 +220,7 @@ async def test_configurable_policy_uses_same_cutoff_for_filter_and_metadata(disc
     assert fuel["freshness"] == "FRESH"
     catalog = (await discovery["client"].get("/api/v1/fuel-types")).json()
     assert catalog["discovery_policy"]["fresh_minutes"] == 60
-    assert catalog["discovery_policy"]["max_radius_m"] == 50000
+    assert catalog["discovery_policy"]["max_radius_m"] == 100000
 
 
 async def test_created_station_and_new_report_are_discoverable_to_guests(station_api):
