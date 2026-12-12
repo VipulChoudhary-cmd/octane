@@ -1,27 +1,35 @@
 # Phase 11 implementation checkpoint · 12 December 2026
 
-Controlled testing only. The owner deferred runtime login creation. Resume with restricted login approval and authenticated checks through the session pooler. Do not repeat the bootstrap or import. Signing, hosting and the laptop-independent demonstration remain pending.
+Controlled testing only. Private GitHub main received 1adc263. The owner approved the dedicated database login, profile restriction, server storage key and one manual Render Free deployment from that commit. Deployment completed on Render Free. Do not repeat the bootstrap or import. The laptop-independent demonstration remains pending.
 
 Live readback on Octane Free confirmed PostGIS 3.3.7 in extensions, octane revision 20261212_05, nine fuels, four unverified Nerul OSM stations, four sources, one offering, zero application profiles and zero reports. Both anon and authenticated lack schema usage. The migration uses explicit privilege revocations without adding RLS. Confirm email is off, so sign-in does not establish email ownership. Email/password signup remains enabled. The private octane-evidence bucket accepts JPEG, PNG and WebP up to 2,097,152 bytes.
 
 | Stage | Result | Remaining |
 |---|---|---|
-| 11A readiness and source | [43 local cases passed](PHASE_10_5A_ACCEPTANCE_REPORT.md). Free service review and repository inspection completed. | Commit and push require approval |
-| 11B database | Hosted schema, isolation and approved transfer verified | Test authenticated session and runtime rights |
+| 11A readiness and source | [43 local cases passed](PHASE_10_5A_ACCEPTANCE_REPORT.md). Private main push verified | Further commits need separate approval |
+| 11B database | Hosted schema, isolation, approved transfer and runtime connection verified | Authenticated user flows pending |
 | 11C authentication | Confirm email disabled and setting verified | Check existing, unconfirmed and new accounts |
 | 11D evidence | Local tests passed and private bucket verified | Test object lifecycle and measure usage |
-| 11E backups | Local backup, reconciliation, checksum and isolated restore passed | Hosted backup and approved private object recovery |
-| 11F hosting | Render Free Blueprint and production configuration prepared | Git and Render approvals pending. No HTTPS URL yet |
-| 11G Android | Debug APK built and release signing configuration prepared | Actual URL, a protected signing-key backup pair, release compilation and device certificate check |
+| 11E backups | Hosted database backup and offline PostgreSQL 17 restore passed | Private object backup and recovery |
+| 11F hosting | Render Free Blueprint and production configuration prepared | [Live on Render Free](https://octane-nerul.onrender.com/ready). Restart and cold start checks pending |
+| 11G Android | Signed universal release built, v2 signature and two encrypted local key copies verified | Independent key backup and installed device certificate check |
 | 11H verification | Local tests and guides completed | Cloud smoke, physical smoke and [Phase 12 plan](PHASE_12_TESTING_PLAN.md) execution deferred |
+
+## Hosted service
+
+The Render Hobby workspace had no payment card, no pending charges and zero reported usage before deployment. The Blueprint created one Free Docker service, octane-nerul, for synkline/octane main at 1adc263. Code deployments and Blueprint sync are manual. The API base is https://octane-nerul.onrender.com/api/v1. Readiness, liveness, database health, nearby search, nine catalog fuels and all four detail reads passed over HTTPS. The station IDs and names matched the approved export. All four remained unverified, with one offering in total. Missing and malformed sessions both returned 401. These checks did not exercise storage credentials, signed-in writes, admin actions or a device.
 
 ## Connection checks
 
 Public Auth returned ES256, signup enabled and automatic email confirmation. Anonymous Data API selection of the octane schema returned HTTP 406 PGRST106. Public-key bucket listing returned an empty array on an empty bucket, which cannot prove object isolation. Verify with a disposable fixture after approval.
 
-The default Windows trust store rejected the session pooler. The backend now uses the Supabase database CA for asyncpg, psycopg2 and pg_dump. Both Windows and the local Linux deployment image verified the pooler hostname over TLS 1.3. This stopped before authentication. No runtime password or storage secret was generated. The full backend suite passed again after the CA change.
+The default Windows trust store rejected the session pooler. The backend now uses the Supabase database CA for asyncpg, psycopg2 and pg_dump. Both Windows and the local Linux deployment image verified the pooler hostname over TLS 1.3. The full backend suite passed again after the CA change.
+
+PostgreSQL 17.12 accepted the restricted octane_runtime login over the session pooler. Six connections maximum. The local FastAPI process using hosted data returned 200 for readiness, health and nearby, and 401 for anonymous profile access. SQL confirmed four stations within 5 km and nine fuels. The login cannot update profile roles. A hosted BEFORE INSERT trigger named runtime_profile_guard forces USER for this login. An attempted ADMIN insert returned USER and was rolled back. This guard is a database deployment step outside Alembic. Preserve it on restore. No global role or Windows account is needed to decrypt the portable recovery file. A dedicated server key was created and entered directly in Render. The owner will register through the APK.
 
 ## Audit and data
+
+The latest encrypted database-only archive is D:\Octane_Backups\cloud-20261212T162556Z\database.dump.enc (50,675 bytes). SHA-256 0388c818d69c45d1ac5f60b22aff79f0ed8a2025039b04278a1ff55c387cfee3. An isolated restore on standard PostgreSQL 17 omitted 113 unsupported pg_attver column settings from the in-memory SQL only. The encrypted original is unchanged. Restored revision 20261212_05, 9 fuels, 4 stations, 4 source records, 1 offering, 0 profiles and 0 image records. The earlier archive predates the profile guard. Neither contains role passwords, grants, Auth identities or object bytes.
 
 Original main HEAD matched synkline/octane at 1020172. Working tree initially clean. The owner changed the initially public repository to private. Anonymous lookup subsequently returned 404. Git read recovered after a temporary 403. The owner subsequently approved one Phase 11 commit and push to main and confirmed no auto-deployment. Git used a per-command ownership exception. A pattern and configured-value check covered current project files and 303 distinct non-vendored blobs across 10 reachable commits. Historical matches reviewed included placeholder settings, synthetic JWT test values and a Flutter controller variable. No actual privileged credential identified. No history rewrite. The check excludes vendor dependency internals and cannot establish absence of secrets in unreachable history, external forks or past logs. Rotate affected secrets immediately if exposure is later confirmed. Environment, private data, .local, key.properties, keystores, APKs, dumps and uploads stay outside the deployment commit.
 
@@ -82,12 +90,14 @@ flutter build apk --debug --no-pub
 | Development HTTP groups | 38 + 28 OSM | 38 + 28 OSM |
 | Isolated authenticated/admin HTTP | 15 | 15 including restart and database outage probes |
 
-No failed or skipped cases in final full suites. One FastAPI/Starlette test-client deprecation warning. Raw local logs include .local/11baseline.log, 11done.log, 11newflutter.log, 11newanalysis.log and 11newapk.log. The local service used the existing Compose image and bind-mounted code. The deployment Dockerfile built locally. A 512 MiB container running as UID 10001 returned HTTP 200 for liveness and HTTP 401 for anonymous profile access. Render itself is untested. Synthetic JWT and widget coverage cannot establish provider registration or device behavior.
+No failed or skipped cases in final full suites. One FastAPI/Starlette test-client deprecation warning. Raw local logs include .local/11baseline.log, 11done.log, 11newflutter.log, 11newanalysis.log and 11newapk.log. The local service used the existing Compose image and bind-mounted code. The deployment Dockerfile built locally. A 512 MiB container running as UID 10001 returned HTTP 200 for liveness and HTTP 401 for anonymous profile access. Render guest smoke checks passed. Synthetic JWT and widget coverage cannot establish provider registration or device behavior.
 
 Manual full backup D:\Octane_Backups\20261212T105455946958Z passed re-verification. pg_restore with schema selection into octane_11restore_test matched records. Empty development evidence inventory. A separate synthetic file test checked checksums, corruption and missing objects. No complete disaster recovery or authentication restoration claim. See [recovery guide](BACKUP_AND_RECOVERY_GUIDE.md).
 
-Debug only: mobile/build/app/outputs/flutter-apk/app-debug.apk, 228,617,316 bytes, SHA-256 35DC7419CE190DCB41E32BD4154BAECB04D67532C9C28E153F608476CEAB4130. Package com.example.octane 0.1.0+1. No signed release artifact, signing verification, installed-certificate comparison or installation. No key generated. Physical smoke NOT RUN. All 39 Android and 13 Nerul cases deferred. No real administrator promoted.
+Earlier debug build: mobile/build/app/outputs/flutter-apk/app-debug.apk, 228,617,316 bytes, SHA-256 35DC7419CE190DCB41E32BD4154BAECB04D67532C9C28E153F608476CEAB4130. Package com.example.octane 0.1.0+1. The local debug certificate differs from the release certificate. No installed-device comparison or installation. Physical smoke NOT RUN. All 39 Android and 13 Nerul cases deferred. No real administrator promoted.
+
+Signed pilot release .local/releases/octane-0.1.0-1.apk, 95,249,669 bytes, SHA-256 d56afa438a24110e834cb3ef10deae03c36093d6494205fc19215d5e11099ec1. Package com.example.octane version 0.1.0+1. Android SDK signature verification passed and the certificate matches both protected key copies. Cleartext traffic disabled. The ARM64, ARMv7 and x86_64 libraries include the deployed Render URL and Supabase project reference. The owner will register on-device. Check icons on-device due to a Cupertino font warning. Both signing copies remain on the same laptop.
 
 ## Progress
 
-Four of eight milestones fully verified (50% floor). Readiness, application implementation, local database rehearsal and local regression with recovery passed. Hosted services and data publication are partially complete. Signed release and end-to-end cloud integration remain open. This is a checkpoint estimate, not stage acceptance. Ten-workstream baseline retained conservatively at 77% with no hosted or physical credit. No paid resources or charges initiated. See [deployment guide](DEPLOYMENT_GUIDE.md) for free-tier checks, approvals and operations. Phase 12 has not begun.
+Six of eight milestones verified (75% floor). Readiness, application implementation, local database rehearsal and local regression with recovery passed. Approved data publication and the signed release are complete. Hosted storage and end-to-end authenticated cloud integration remain partially verified. This is a checkpoint estimate, not stage acceptance. Ten-workstream baseline retained conservatively at 77% with no hosted or physical credit. No paid resources or charges initiated. See [deployment guide](DEPLOYMENT_GUIDE.md) for free-tier checks, approvals and operations. Phase 12 has not begun.

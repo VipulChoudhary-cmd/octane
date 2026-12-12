@@ -9,6 +9,9 @@ plugins {
 val signingFile = rootProject.file("key.properties")
 val credentials = Properties()
 if (signingFile.isFile) signingFile.inputStream().use { credentials.load(it) }
+val releaseStore = System.getenv("OCTANE_RELEASE_STORE")
+val releasePassword = System.getenv("OCTANE_RELEASE_PASSWORD")
+val privateSigning = !releaseStore.isNullOrBlank() && !releasePassword.isNullOrBlank()
 
 android {
     namespace = "com.example.octane"
@@ -36,7 +39,13 @@ android {
     }
 
     signingConfigs {
-        if (signingFile.isFile) create("octaneRelease") {
+        if (privateSigning) create("octaneRelease") {
+            keyAlias = "octane"
+            keyPassword = releasePassword
+            storeFile = file(requireNotNull(releaseStore))
+            storePassword = releasePassword
+            storeType = "PKCS12"
+        } else if (signingFile.isFile) create("octaneRelease") {
             keyAlias = credentials.getProperty("keyAlias")
             keyPassword = credentials.getProperty("keyPassword")
             storeFile = rootProject.file(credentials.getProperty("storeFile"))
@@ -62,7 +71,7 @@ flutter {
 }
 
 gradle.taskGraph.whenReady {
-    if (!signingFile.isFile && allTasks.any { it.project == project && it.name.contains("Release") }) {
+    if (!privateSigning && !signingFile.isFile && allTasks.any { it.project == project && it.name.contains("Release") }) {
         throw GradleException("Release signing requires android/key.properties")
     }
 }

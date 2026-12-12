@@ -1,6 +1,6 @@
 # Octane controlled deployment
 
-Updated 12 December 2026. Supabase setup and pilot import are live. Skip initial setup and import for this project. See the [checkpoint](PHASE_11_IMPLEMENTATION.md). No public backend URL yet. Use only approved testers. No card, subscriptions, automatic paid overages or artificial keep-alive traffic. Stop if asked to authorize a charge or enter a payment method.
+Updated 12 December 2026. Supabase setup and pilot import are live. Skip initial setup and import for this project. See the [checkpoint](PHASE_11_IMPLEMENTATION.md). The [hosted backend](https://octane-nerul.onrender.com/ready) runs 1adc263 on Render Free. Use only approved testers. No card, subscriptions, automatic paid overages or artificial keep-alive traffic. Stop if asked to authorize a charge or enter a payment method.
 
 ## Free service checks
 
@@ -59,9 +59,20 @@ This installs a private octane schema and nine catalog rows, then runs Alembic. 
 ~~~sql
 GRANT USAGE ON SCHEMA octane, extensions TO octane_runtime;
 GRANT SELECT ON ALL TABLES IN SCHEMA octane TO octane_runtime;
-GRANT INSERT, UPDATE ON octane.users, octane.images, octane.availability_reports,
+GRANT INSERT, UPDATE(email,updated_at) ON octane.users TO octane_runtime;
+GRANT INSERT, UPDATE ON octane.images, octane.availability_reports,
  octane.fuel_stations, octane.station_fuel_types, octane.fuel_suggestions TO octane_runtime;
 GRANT INSERT ON octane.availability_report_items, octane.contribution_receipts, octane.moderation_audit TO octane_runtime;
+-- For a new installation only. The live pilot and latest archive already include this guard.
+CREATE FUNCTION octane.runtime_profile_guard() RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path = pg_catalog AS $$
+BEGIN
+  IF current_user = 'octane_runtime' OR session_user = 'octane_runtime' THEN
+    NEW.role := 'USER';
+  END IF;
+  RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION octane.runtime_profile_guard() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER runtime_profile_guard BEFORE INSERT ON octane.users FOR EACH ROW EXECUTE FUNCTION octane.runtime_profile_guard();
 SELECT current_setting('server_version'), extensions.postgis_version(), version_num FROM octane.alembic_version;
 SELECT has_schema_privilege('anon','octane','USAGE'), has_schema_privilege('authenticated','octane','USAGE');
 ~~~
@@ -99,15 +110,15 @@ python -m scripts.manage_administrators show --user-id PROFILE_UUID
 python -m scripts.manage_administrators revoke --user-id PROFILE_UUID --reason "Controlled testing completed"
 ~~~
 
-No release keystore exists. I recommend generating it only after the production HTTPS URL is settled and an encrypted second backup location is ready. Use keytool interactively and keep the key outside Git. Before signing, make two protected copies and verify both with keytool. This avoids creating a long-lived credential before its recovery plan is ready. Put storeFile (absolute forward-slash path), storePassword, keyAlias and keyPassword in ignored mobile/android/key.properties. Keep the same certificate for future updates. Store only API_BASE_URL (actual HTTPS Render origin plus /api/v1), SUPABASE_URL and SUPABASE_CLIENT_KEY (publishable or anon) in ignored .local/release.json. Rebuild from mobile:
+The first release uses an RSA 3072-bit PKCS12 key. The private working copy is D:\Octane_Signing\octane-release.p12 and the second verified copy is D:\Octane_Backups\signing\octane-release.p12. These are on the same laptop. Keep a separate encrypted copy off-device, with the signing passphrase stored separately. Preserve this key for every update. Certificate SHA-256 is 36ddc1364e51ce11bb50aeb3247b1a9205c41c1a9e54d0d1605ba7cfc97353da.
+
+On the original workstation, run the following from the project root. The local helper requires the existing pair and prompts privately for the signing passphrase. It passes OCTANE_RELEASE_STORE and OCTANE_RELEASE_PASSWORD to the build process only. The helper and release settings are local and excluded from Git. The Gradle project also accepts an ignored android/key.properties in a private build environment. Never include server credentials in Dart settings. The release settings contain only API_BASE_URL, SUPABASE_URL and SUPABASE_CLIENT_KEY.
 
 ~~~powershell
-flutter build apk --release --dart-define-from-file=../.local/release.json
-$apk='build/app/outputs/flutter-apk/app-release.apk'
-Get-Item $apk | Select-Object FullName,Length
+backend\.venv\Scripts\python.exe .local\sign_release.py
+$apk='mobile/build/app/outputs/flutter-apk/app-release.apk'
 Get-FileHash $apk -Algorithm SHA256
 apksigner verify --verbose --print-certs $apk
-adb shell pm path com.example.octane
 ~~~
 
 Use the Android SDK build-tools apksigner. With device authorization pull the installed base APK to an ignored directory and compare certificate hashes. A debug certificate generally cannot accept a release-signed update. Check Profile → Pending uploads for every account first. Uninstalling can erase Drift, pending photos and sessions. Do not uninstall or replace keys without separate approval. On a clean tester device open the verified APK using Files and permit installation from that source temporarily. On matching certificates use adb install -r with an increased version code. Keep the universal APK for the pilot unless split-per-ABI builds are verified.
