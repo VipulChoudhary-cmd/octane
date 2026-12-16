@@ -3,7 +3,8 @@ import uuid
 from datetime import datetime, timezone
 from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from sqlalchemy import select, func, case
+from sqlalchemy import select, func, case, cast, or_, String
+from geoalchemy2 import Geometry
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import get_administrator, get_current_user, get_db
 from app.api.v1.endpoints.history import no_store
@@ -68,20 +69,25 @@ async def own_suggestions(station_id: uuid.UUID, response: Response,
 
 
 @admin.get("/stations", response_model=AdminPage)
-async def stations(response: Response, verified: bool | None = None,
+async def stations(response: Response, verified: bool | None = None, q: str = Query("", max_length=100),
     limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0, le=100000), db: AsyncSession = Depends(get_db)):
     no_store(response)
-    query = select(FuelStation)
+    query = select(FuelStation, func.ST_Y(cast(FuelStation.location, Geometry)),
+                   func.ST_X(cast(FuelStation.location, Geometry)))
+    if q.strip():
+        query = query.where(or_(*(column.icontains(q.strip(), autoescape=True) for column in
+                                 (FuelStation.name, FuelStation.operator, FuelStation.address, FuelStation.city))))
     if verified is not None:
         query = query.where(FuelStation.is_verified == verified)
-    rows = (await db.scalars(query.order_by(FuelStation.created_at.desc(), FuelStation.id.desc()).limit(limit + 1).offset(offset))).all()
-    ids = [s.id for s in rows]
+    rows = (await db.execute(query.order_by(FuelStation.created_at.desc(), FuelStation.id.desc()).limit(limit + 1).offset(offset))).all()
+    ids = [s.id for s, _, _ in rows]
     sources = (await db.scalars(select(OsmStationSource).where(OsmStationSource.station_id.in_(ids)))).all() if ids else []
     return page([dict(id=s.id, name=s.name, brand=s.operator, address=s.address,
+        active=s.active, latitude=lat, longitude=lng, city=s.city, state=s.state, country=s.country, postal_code=s.postal_code,
         source=s.source, created_by=s.created_by, created_at=s.created_at,
         is_verified=s.is_verified, verification_status=s.verification_status,
         provenance=[dict(element_type=o.element_type, element_id=o.element_id, version=o.version,
-            modified_at=o.modified_at, tags=o.tags) for o in sources if o.station_id == s.id]) for s in rows], limit, offset)
+            modified_at=o.modified_at, tags=o.tags) for o in sources if o.station_id == s.id]) for s, lat, lng in rows], limit, offset)
 
 
 @admin.post("/stations/{station_id}/verification/{action}", response_model=ActionResult)
@@ -164,10 +170,13 @@ async def decide_suggestion(suggestion_id: uuid.UUID, action: Literal["approve",
 
 
 @admin.get("/reports", response_model=AdminPage)
-async def reports(response: Response, station_id: uuid.UUID | None = None,
+async def reports(response: Response, q: str = Query("", max_length=100), station_id: uuid.UUID | None = None,
     limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0, le=100000), db: AsyncSession = Depends(get_db)):
     no_store(response)
     query = select(AvailabilityReport, FuelStation.name).join(FuelStation)
+    if q.strip():
+        query = query.where(or_(*(column.icontains(q.strip(), autoescape=True) for column in
+            (FuelStation.name, AvailabilityReport.verification_status, AvailabilityReport.moderation_state, cast(AvailabilityReport.id, String)))))
     if station_id:
         query = query.where(AvailabilityReport.station_id == station_id)
     rows = (await db.execute(query.order_by(AvailabilityReport.reported_at.desc(), AvailabilityReport.id.desc()).limit(limit + 1).offset(offset))).all()
@@ -176,6 +185,7 @@ async def reports(response: Response, station_id: uuid.UUID | None = None,
         .order_by(Image.uploaded_at, Image.id))).all() if rows else []
     return page([dict(id=r.id, station_id=r.station_id, station_name=name, contributor_id=r.user_id,
         reported_at=r.reported_at, verification_status=r.verification_status,
+        distance_m=r.verification_distance_meters, accuracy_m=r.gps_accuracy_meters,
         moderation_state=r.moderation_state, moderation_reason=r.moderation_reason,
         evidence_ids=[photo_id for parent, photo_id in photos if parent == r.id],
         items=[i.model_dump(mode="json") for i in items[r.id]]) for r, name in rows], limit, offset)
@@ -297,13 +307,18 @@ async def review_image(image_id: uuid.UUID, db: AsyncSession = Depends(get_db), 
 
 
 @admin.get("/audit", response_model=AdminPage)
-async def audit_history(response: Response, limit: int = Query(20, ge=1, le=100),
+async def audit_history(response: Response, q: str = Query("", max_length=100), limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0, le=100000), db: AsyncSession = Depends(get_db)):
     no_store(response)
-    rows = (await db.scalars(select(ModerationAudit).order_by(ModerationAudit.created_at.desc(), ModerationAudit.id.desc()).limit(limit + 1).offset(offset))).all()
+    query = select(ModerationAudit)
+    if q.strip():
+        query = query.where(or_(*(cast(column, String).icontains(q.strip(), autoescape=True) for column in
+            (ModerationAudit.action, ModerationAudit.reason, ModerationAudit.administrator_id,
+             ModerationAudit.target_id, ModerationAudit.target_type))))
+    rows = (await db.scalars(query.order_by(ModerationAudit.created_at.desc(), ModerationAudit.id.desc()).limit(limit + 1).offset(offset))).all()
     return page([dict(id=a.id, administrator_id=a.administrator_id, source=a.source, action=a.action,
         target_type=a.target_type, target_id=a.target_id, previous_state=a.previous_state,
-        new_state=a.new_state, reason=a.reason, created_at=a.created_at) for a in rows], limit, offset)
+        outcome="COMMITTED", new_state=a.new_state, reason=a.reason, created_at=a.created_at) for a in rows], limit, offset)
 
 
 router.include_router(admin)

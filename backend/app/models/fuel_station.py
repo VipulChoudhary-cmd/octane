@@ -25,6 +25,7 @@ class FuelStation(Base):
     # PostGIS geodetic point (Longitude, Latitude) with SRID 4326
     location = mapped_column(Geography(geometry_type="POINT", srid=4326), nullable=False)
 
+    active: Mapped[bool] = mapped_column(default=True, server_default="true")
     is_verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     verification_status: Mapped[str] = mapped_column(
         String(32), default=StationVerificationStatus.COMMUNITY_ADDED.value, nullable=False

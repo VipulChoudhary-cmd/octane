@@ -25,8 +25,12 @@ String formatFreshness(
   final String elapsed;
   if (age.inMinutes == 0) {
     elapsed = 'just now';
+  } else if (age.inMinutes == 1) {
+    elapsed = '1 minute ago';
   } else if (age.inHours == 0) {
     elapsed = '${age.inMinutes} minutes ago';
+  } else if (age.inHours == 1) {
+    elapsed = '1 hour ago';
   } else if (age.inDays == 0) {
     elapsed = '${age.inHours} hours ago';
   } else if (age.inDays == 1) {

@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter
 from app.api.v1.endpoints import fuel_types, health, history, images, profile, reports, stations
-from app.api.v1.endpoints import moderation
+from app.api.v1.endpoints import moderation, operations
 
 api_v1_router = APIRouter()
 
@@ -14,4 +14,5 @@ api_v1_router.include_router(reports.router, prefix="/reports", tags=["Reports"]
 api_v1_router.include_router(images.router, tags=["Images & Evidence"])
 api_v1_router.include_router(profile.router, prefix="/users", tags=["Profile"])
 api_v1_router.include_router(history.router, tags=["Station details & contribution history"])
+api_v1_router.include_router(operations.router, tags=["Administration"])
 api_v1_router.include_router(moderation.router, tags=["Moderation & suggestions"])

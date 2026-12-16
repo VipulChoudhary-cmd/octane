@@ -1,3 +1,6 @@
+import 'package:octane/features/stations/discovery_tools.dart';
+import 'package:octane/core/theme/components.dart';
+import 'package:octane/features/stations/fuel_status.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -55,6 +58,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
     final controller = ref.read(nearbyControllerProvider.notifier);
     final catalog = ref.watch(discoveryCatalogProvider);
     final filters = state.filters;
+    final visible = ref.watch(visibleStationsProvider)(state.result);
     final maxRadius =
         state.result?.maxRadiusMeters ?? catalog.valueOrNull?.maxRadiusMeters;
     final radii =
@@ -73,6 +77,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
       appBar: AppBar(
         title: const Text('Nearby stations'),
         actions: [
+          const DiscoveryTools(),
           IconButton(
             tooltip: 'Refresh stations',
             onPressed: state.loading ? null : () => controller.refresh(),
@@ -89,15 +94,23 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
       body: RefreshIndicator(
         onRefresh: controller.refresh,
         child: ListView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(16),
           children: [
+            if (state.result?.cached == true)
+              CacheMessage(
+                state.result!.cacheNotice,
+                () => controller.refresh(),
+              ),
             Text(
-              '${formatDistance(filters.radiusMeters)} radius · ${state.hasLocation ? 'Using browsing location' : 'Waiting for location'}',
+              style: Theme.of(context).textTheme.bodySmall,
+              '${formatDistance(filters.radiusMeters)} radius · ${state.hasLocation ? 'From your location' : 'Waiting for location'}',
             ),
             const SizedBox(height: 8),
             TextField(
               controller: _search,
+              textInputAction: TextInputAction.search,
               maxLength: 200,
               onChanged: controller.setQuery,
               decoration: InputDecoration(
@@ -117,6 +130,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
             const SizedBox(height: 8),
             ExpansionTile(
               tilePadding: EdgeInsets.zero,
+              leading: const Icon(Icons.tune_rounded),
               title: Text(filters.restricted ? 'Filters active' : 'Filters'),
               subtitle: const Text(
                 'Fuel, availability, verification and radius',
@@ -137,7 +151,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
                         children: [
                           const Expanded(
                             child: Text(
-                              'Fuel catalog could not be loaded. Other discovery controls still work.',
+                              'Fuel catalog could not be loaded. Other filters still work.',
                             ),
                           ),
                           TextButton(
@@ -148,31 +162,40 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
                         ],
                       ),
                   data:
-                      (data) => Wrap(
-                        spacing: 8,
-                        children:
-                            data.fuels
-                                .map(
-                                  (fuel) => FilterChip(
-                                    label: Text(fuel.name),
-                                    selected: filters.fuelIds.contains(fuel.id),
-                                    onSelected:
-                                        (selected) => controller.setFilters(
-                                          filters.copyWith(
-                                            fuelIds: [
-                                              ...filters.fuelIds.where(
-                                                (id) => id != fuel.id,
-                                              ),
-                                              if (selected) fuel.id,
-                                            ],
+                      (data) => SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          spacing: 8,
+                          children:
+                              data.fuels
+                                  .map(
+                                    (fuel) => FilterChip(
+                                      label: Text(fuel.name),
+                                      selected: filters.fuelIds.contains(
+                                        fuel.id,
+                                      ),
+                                      onSelected:
+                                          (selected) => controller.setFilters(
+                                            filters.copyWith(
+                                              fuelIds: [
+                                                ...filters.fuelIds.where(
+                                                  (id) => id != fuel.id,
+                                                ),
+                                                if (selected) fuel.id,
+                                              ],
+                                            ),
                                           ),
-                                        ),
-                                  ),
-                                )
-                                .toList(),
+                                    ),
+                                  )
+                                  .toList(),
+                        ),
                       ),
                 ),
+                const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
+                  isDense: MediaQuery.textScalerOf(context).scale(14) <= 16,
+                  itemHeight: null,
                   key: ValueKey('availability-${filters.availability}'),
                   initialValue: filters.availability ?? 'ALL',
                   decoration: const InputDecoration(
@@ -214,7 +237,11 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
                         ),
                       ),
                 ),
+                const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
+                  isDense: MediaQuery.textScalerOf(context).scale(14) <= 16,
+                  itemHeight: null,
                   key: ValueKey('verification-${filters.verification}'),
                   initialValue: filters.verification,
                   decoration: const InputDecoration(
@@ -236,7 +263,11 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
                         filters.copyWith(verification: value),
                       ),
                 ),
+                const SizedBox(height: 8),
                 DropdownButtonFormField<double>(
+                  isExpanded: true,
+                  isDense: MediaQuery.textScalerOf(context).scale(14) <= 16,
+                  itemHeight: null,
                   key: ValueKey('radius-${filters.radiusMeters}'),
                   initialValue: filters.radiusMeters,
                   decoration: const InputDecoration(labelText: 'Search radius'),
@@ -254,13 +285,9 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
                         filters.copyWith(radiusMeters: value),
                       ),
                 ),
-                const ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.sort),
-                  title: Text('Nearest first'),
-                  subtitle: Text(
-                    'Straight-line distances, not road travel distances',
-                  ),
+                const Notice(
+                  'Nearest first · Straight-line distances, not road travel distances',
+                  icon: Icons.sort_rounded,
                 ),
               ],
             ),
@@ -291,7 +318,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
                   padding: const EdgeInsets.all(12),
                   child: Column(
                     children: [
-                      Text(discoveryError(state.error!)),
+                      Notice(discoveryError(state.error!), error: true),
                       if (state.result != null)
                         const Text(
                           'Showing previous results; refresh did not complete.',
@@ -310,7 +337,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
             if (state.result != null &&
                 !state.loading &&
                 state.error == null &&
-                state.result!.stations.isEmpty)
+                visible.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 32),
                 child: Column(
@@ -334,14 +361,17 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
                 'Showing the nearest 100 matches. Narrow your search or radius for more specific results.',
               ),
             if (state.result != null) ...[
-              const Text(
-                'Last reported fuel states; availability is not guaranteed in real time.',
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                  'Last reported availability may have changed.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
               ),
+
               if (state.loading)
                 const Text('Showing previous results while updating.'),
-              ...state.result!.stations.map(
-                (station) => _stationCard(station, state),
-              ),
+              ...visible.map((station) => _stationCard(station, state)),
             ],
           ],
         ),
@@ -360,7 +390,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
         selected.isEmpty
             ? fuels.take(3)
             : fuels.where((fuel) => selected.contains(fuel.id));
-    final serverTime = state.result?.evaluatedAt;
+
     return Card(
       child: InkWell(
         onTap:
@@ -371,7 +401,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
               policy: state.result,
             ),
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -383,51 +413,61 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
-                  Text(formatDistance(station.distanceMeters)),
+                  const SizedBox(width: 8),
+                  Text(
+                    formatDistance(station.distanceMeters),
+                    style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                      color: Theme.of(context).colorScheme.secondary,
+                    ),
+                  ),
                 ],
               ),
-              if (station.brand.isNotEmpty) Text(station.brand),
+              if (station.brand.isNotEmpty)
+                Text(
+                  station.brand,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
               if (station.address.isNotEmpty || station.locality.isNotEmpty)
                 Text(
                   station.address.isNotEmpty
                       ? station.address
                       : station.locality,
+                  style: Theme.of(context).textTheme.bodySmall,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
               StationVerificationLabel(station: station),
               const SizedBox(height: 8),
               ...shown.map(
-                (fuel) => Padding(
-                  padding: const EdgeInsets.only(bottom: 5),
-                  child: Text(
-                    '${selected.contains(fuel.id) ? '✓ ' : ''}${fuel.name} — ${fuel.reportedAt == null ? 'Unknown' : 'Last reported ${availabilityLabel(fuel.availability).toLowerCase()}'}\n${formatFreshness(fuel, now: serverTime, policy: state.result)}',
-                  ),
+                (fuel) => FuelStatus(
+                  fuel,
+                  policy: state.result,
+                  compact: true,
+                  selected: selected.contains(fuel.id),
                 ),
               ),
               if (fuels.isEmpty)
                 const Text('Fuel offerings have not yet been established.'),
               if (selected.isEmpty && fuels.length > 3)
                 Text('+${fuels.length - 3} more fuels in details'),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed:
-                      () => context.push(
-                        '/stations/${station.id}',
-                        extra: station,
-                      ),
-                  icon: const Icon(Icons.info_outline),
-                  label: const Text('Open station details'),
-                ),
-              ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed: () => _viewOnMap(station),
-                  icon: const Icon(Icons.map_outlined),
-                  label: const Text('View on map'),
-                ),
+              Wrap(
+                spacing: 8,
+                children: [
+                  TextButton.icon(
+                    onPressed:
+                        () => context.push(
+                          '/stations/${station.id}',
+                          extra: station,
+                        ),
+                    icon: const Icon(Icons.info_outline),
+                    label: const Text('Open station details'),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => _viewOnMap(station),
+                    icon: const Icon(Icons.map_outlined),
+                    label: const Text('View on map'),
+                  ),
+                ],
               ),
             ],
           ),

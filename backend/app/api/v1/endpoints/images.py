@@ -143,6 +143,9 @@ async def upload_report_image(
     if getattr(report, "moderation_state", "VISIBLE") != "VISIBLE":
         raise HTTPException(status_code=409, detail="This report is hidden and no longer accepts evidence")
 
+    if getattr(report, "verification_status", None) == "ADMIN":
+        from app.api.deps import get_administrator
+        await get_administrator(user, db)
     raw_content = await _read_limited_upload(image_file, settings.IMAGE_MAX_FILE_SIZE_BYTES)
     try:
         async with _decode_slot:
@@ -200,7 +203,7 @@ async def upload_report_image(
         file_name=storage_key,
         mime_type=mime_type,
         file_size_bytes=len(content),
-        capture_location=WKTElement(f"POINT({longitude} {latitude})", srid=4326),
+        capture_location=None if longitude is None else WKTElement(f"POINT({longitude} {latitude})", srid=4326),
         gps_accuracy_meters=report.gps_accuracy_meters,
         # The evidence is geotagged to the backend-validated report location. The
         # original camera EXIF timestamp and GPS are deliberately not trusted.
@@ -283,6 +286,7 @@ async def get_station_images(
 @router.get("/images/{image_id}", summary="Retrieve an evidence image")
 async def get_image(
     image_id: uuid.UUID,
+    preview: bool = False,
     db: AsyncSession = Depends(get_db),
     storage: ImageStorage = Depends(get_image_storage),
 ) -> Response:
@@ -299,6 +303,13 @@ async def get_image(
         content = await run_in_threadpool(storage.read, image.storage_path)
     except (FileNotFoundError, ValueError) as error:
         raise HTTPException(status_code=404, detail="Image not found") from error
+    if preview:
+        from app.services.image_processing import thumbnail
+        try:
+            content = await run_in_threadpool(thumbnail, content)
+        except (OSError, ValueError) as error:
+            raise HTTPException(404, detail="Preview unavailable") from error
+        return Response(content=content, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
     return Response(
         content=content,
         media_type=image.mime_type,

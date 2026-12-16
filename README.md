@@ -1,3 +1,9 @@
+# Octane · Phase 14 local implementation · 15 December 2026
+
+See the [implementation and field checklist](docs/PHASE_14_IMPLEMENTATION_REPORT.md). Back up your development database and upgrade to `20261215_06` before using confirmations or batch reports. Earlier checkpoints below are historical.
+
+**Privacy and navigation.** Octane stores public station snapshots on this device. Fuel choices and favourite station IDs are local and separated by signed-in user or guest. They remain on the device after logout. Clearing app storage also removes pending photos, so resolve those first. Get directions sends the selected station coordinates and chosen mode to an external map app or browser. That provider determines the origin and may use its own location permissions. Octane sends no account, GPS origin, authentication or evidence data with the link. Copy coordinates writes the destination to the system clipboard. Cached stations do not include offline map tiles.
+
 # Octane · Phase 11 deployment checkpoint · 12 December 2026
 
 This checkpoint supersedes the historical status below. [Phase 10.5A](PHASE_10_5A_ACCEPTANCE_REPORT.md) passed 43 local cases. Phase 11 local work reached revision `20261212_05`. 370 backend tests passed including 206 PostGIS and 15 concurrency cases. Flutter passed 141 tests, clean analysis and a debug build. Supabase now holds the four approved Nerul OSM stations. Render Free is live from commit 1adc263. The recorded overall ten-workstream score stays at 77% until integration and acceptance support a change.

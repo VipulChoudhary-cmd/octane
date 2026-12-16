@@ -1,3 +1,4 @@
+import 'package:octane/core/theme/components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -141,12 +142,13 @@ class HistoryFooter extends StatelessWidget {
         if (state.loading)
           const Center(child: CircularProgressIndicator())
         else if (state.error != null) ...[
-          const Text(
+          const Notice(
+            error: true,
             'Could not load history. Check your connection or log in again.',
           ),
           TextButton(onPressed: onRetry, child: const Text('Retry history')),
         ] else if (state.items.isEmpty)
-          Text(empty),
+          Notice(empty, icon: Icons.history_rounded),
         if (!state.loading && state.error == null && state.hasMore)
           TextButton(onPressed: onMore, child: const Text('Load more')),
       ],

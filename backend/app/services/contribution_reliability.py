@@ -43,6 +43,12 @@ async def replay(db, user_id, operation, key, request):
 
 def record_receipt(db, user_id, operation, key, request, response):
     if key is not None:
+        if operation in ("BATCH", "ADMIN_UPDATE", "ADMIN_CONFIRM", "ADMIN_CREATE"):
+            resource = {"station_id": response.station_id}
+        elif operation == "CONFIRM":
+            resource = {"report_id": response.report_id}
+        else:
+            resource = {"report_id" if operation == "REPORT" else "station_id": response.id}
         db.add(ContributionReceipt(user_id=user_id, operation=operation, key=key,
             fingerprint=fingerprint(request), response=response.model_dump(mode="json"),
-            **{"report_id" if operation == "REPORT" else "station_id": response.id}))
+            **resource))

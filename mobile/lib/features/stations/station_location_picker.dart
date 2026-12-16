@@ -1,3 +1,4 @@
+import 'package:octane/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
@@ -16,9 +17,11 @@ final stationLocationMapBuilderProvider = Provider<StationLocationMapBuilder>(
 class StationLocationPicker extends StatefulWidget {
   const StationLocationPicker({
     required this.selected,
+    this.showLocation = true,
     required this.onSelected,
     super.key,
   });
+  final bool showLocation;
   final LatLng selected;
   final ValueChanged<LatLng> onSelected;
   @override
@@ -48,8 +51,8 @@ class _StationLocationPickerState extends State<StationLocationPicker> {
         final options = CircleOptions(
           geometry: widget.selected,
           circleRadius: 10,
-          circleColor: '#FFB74D',
-          circleStrokeColor: '#FFFFFF',
+          circleColor: AppColors.hex(AppColors.primary),
+          circleStrokeColor: AppColors.hex(AppColors.paper),
           circleStrokeWidth: 3,
         );
         if (_marker == null) {
@@ -89,7 +92,7 @@ class _StationLocationPickerState extends State<StationLocationPicker> {
               _draw();
             },
             onMapClick: (_, coordinates) => widget.onSelected(coordinates),
-            myLocationEnabled: true,
+            myLocationEnabled: widget.showLocation,
             compassEnabled: true,
             attributionButtonPosition: AttributionButtonPosition.bottomRight,
           ),

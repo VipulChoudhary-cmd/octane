@@ -11,12 +11,19 @@ import 'package:octane/features/stations/pending_evidence_upload.dart';
 class PhotoQueueDatabase extends GeneratedDatabase {
   PhotoQueueDatabase(super.executor);
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+  Future<void> _cache() => customStatement(
+    'CREATE TABLE IF NOT EXISTS public_cache (id TEXT PRIMARY KEY, synced INTEGER NOT NULL, payload TEXT NOT NULL)',
+  );
   @override
   Iterable<TableInfo> get allTables => const [];
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (_, from, to) async {
+      if (from < 2) await _cache();
+    },
     onCreate: (_) async {
+      await _cache();
       await customStatement('''CREATE TABLE pending_photos (
       id TEXT PRIMARY KEY, account_id TEXT NOT NULL, report_id TEXT NOT NULL,
       station_id TEXT NOT NULL, image_path TEXT NOT NULL, created_at TEXT NOT NULL,

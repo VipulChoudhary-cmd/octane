@@ -490,7 +490,7 @@ void main() {
       const StationDetailsScreen(stationId: 'station-a'),
       repo,
     );
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.bySemanticsLabel('Loading station'), findsOneWidget);
     pending.complete(StationDetailsData.fromJson(stationJson()));
     await tester.pumpAndSettle();
     expect(find.text('Nerul test station'), findsOneWidget);

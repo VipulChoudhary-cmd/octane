@@ -1,3 +1,21 @@
+# Octane · Phase 14.5 local review · 16 December 2026
+
+See [Phase 14.5 implementation, Android runbook and future release steps](docs/PHASE_14_5_IMPLEMENTATION_REPORT.md). This supersedes the Phase 14 database and device status below. Local Docker development and test PostGIS are at 20261215_07. The USB-only Octane Local 14.5 debug build is installed separately on RMX2001. Keep the private .local/phone14 overlay, local auth and loopback reverse connection together. Existing cloud deployment is unchanged. Manual acceptance and explicit authorization are required before any commit, push or deployment.
+
+FastAPI authorizes the operative database role on each request. ADMIN updates support remote batches with reason, explicit duplicate permission, receipts and optional genuine location/photo. They enter the existing availability view. Administrative confirmations stay in the audit trail outside community totals. The dashboard manages station metadata, offered products, reversible visibility, user suspension, evidence and audit searches. Role changes stay in the trusted CLI. The Flutter override preference controls workflow only. Map sheet, discovery filters, appearance, station and report interfaces reuse the existing architecture. Backend tests passed 370, Flutter tests passed 147 and analysis was clean. Local review build 10 includes improved marker density, cached favourites, audit details and profile recovery after reconnecting. Additional development API checks restored the moderated report, evidence, station and test account. Local device captures are private under .local/phone14/Review-14.5. Device checks covered remote submission, separate self-confirmation, ordinary out-of-range rejection, station lookup, map pins, appearance and layout. The map can browse the Nerul catalog independently of its optional GPS fix. A successful in-range community field submission remains outstanding.
+
+# Octane · Phase 14 local implementation · 15 December 2026
+
+Implemented discovery settings, favourites, navigation, filtering and sorting, clustered viewport discovery, foreground location adjustments, bounded Drift reads, safe networking, image previews, confirmations and atomic multi-fuel reports. See [Phase 14 implementation and field checks](docs/PHASE_14_IMPLEMENTATION_REPORT.md). The rollout remains pending. Only the isolated test database was migrated to `20261215_06`. Production and development databases still need separate backup and upgrade planning. Drift v2 upgrades automatically. Existing backend tests passed (370), as did the isolated new API smoke check. Final Flutter analysis was clean, 147 Flutter tests passed and the Android debug APK built. No Android device was detected. Physical verification and end-to-end acceptance are outstanding. No commit, push or deployment.
+
+# Octane · Phase 13A frontend checkpoint · 15 December 2026
+
+The Flutter UI now follows the device theme, uses locally bundled Public Sans and shares Material 3 styling across the existing routes. Map markers distinguish station trust separately from individual fuel reports. Nearby retains search and catalog filters. Station previews, details, reporting, profile, authentication and contribution flows use the updated components. See the [Phase 13A report and rendered widget previews](docs/PHASE_13A_UI_UX_REPORT.md).
+
+Flutter analysis is clean, 147 tests passed and the debug APK built. No Android device was attached. Native map interaction, GPS, camera, authenticated uploads and field acceptance remain pending. The backend, database, deployment configuration, API and business rules are unchanged. No later phase was started. Earlier implementation and deployment history follows.
+
+---
+
 # Octane · Phase 11 deployment checkpoint · 12 December 2026
 
 This checkpoint supersedes the historical status below. [Phase 10.5A](PHASE_10_5A_ACCEPTANCE_REPORT.md) passed 43 local cases. Phase 11 local work reached revision `20261212_05`. 370 backend tests passed including 206 PostGIS and 15 concurrency cases. Flutter passed 141 tests, clean analysis and a debug build. Supabase now holds the four approved Nerul OSM stations. Render Free is live from commit 1adc263. The recorded overall ten-workstream score stays at 77% until integration and acceptance support a change.

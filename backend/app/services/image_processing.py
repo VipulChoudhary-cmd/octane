@@ -17,6 +17,15 @@ _FORMATS = {
 }
 
 
+def thumbnail(content: bytes) -> bytes:
+    # Operate only on the stored, sanitized evidence. Never change its bytes.
+    with Image.open(BytesIO(content)) as image:
+        image.thumbnail((480, 480), Image.Resampling.LANCZOS)
+        output = BytesIO()
+        image.convert("RGB").save(output, format="JPEG", quality=85)
+        return output.getvalue()
+
+
 def sanitize_image(content: bytes, allowed_mime_types: list[str], max_pixels: int) -> tuple[bytes, str, str]:
     """Decode, validate, and re-encode an image without copying EXIF metadata."""
     try:

@@ -1,3 +1,5 @@
+import 'dart:io';
+import 'dart:math';
 import 'package:dio/dio.dart';
 import 'package:octane/core/config/env_config.dart';
 import 'package:octane/features/auth/auth_controller.dart';
@@ -64,13 +66,69 @@ class ApiClient {
         options,
       );
     }
-    return dio.get<T>(
-      _relativePath(path),
-      queryParameters: queryParameters,
+    return readPublic<T>(
+      path,
       options: options,
+      queryParameters: queryParameters,
     );
   }
 
+  Future<Response<T>> readPublic<T>(
+    String path, {
+    CancelToken? cancelToken,
+    Options? options,
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    for (int attempt = 0; ; attempt++) {
+      try {
+        return await dio.get<T>(
+          _relativePath(path),
+          cancelToken: cancelToken,
+          queryParameters: queryParameters,
+          options: options,
+        );
+      } on DioException catch (e) {
+        if (attempt >= 2 || !temporary(e) || cancelToken?.isCancelled == true) {
+          rethrow;
+        }
+        final retry = e.response?.headers.value('retry-after');
+        var delay = Duration(
+          milliseconds: (350 << attempt) + Random().nextInt(250),
+        );
+        if (retry != null) {
+          final seconds = int.tryParse(retry);
+          Duration wait;
+          try {
+            wait =
+                seconds != null
+                    ? Duration(seconds: seconds)
+                    : HttpDate.parse(retry).difference(DateTime.now());
+          } on FormatException {
+            throw e;
+          } on HttpException {
+            throw e;
+          }
+          if (wait.inMilliseconds > 5000) rethrow;
+          if (wait > delay) delay = wait;
+        }
+        if (e.type == DioExceptionType.connectionError && attempt > 0) rethrow;
+        await Future.any([
+          Future<void>.delayed(delay),
+          if (cancelToken != null) cancelToken.whenCancel,
+        ]);
+        if (cancelToken?.isCancelled == true) rethrow;
+      }
+    }
+  }
+
+  static bool temporary(DioException e) =>
+      [502, 503, 504, 429, 408].contains(e.response?.statusCode) ||
+      [
+        DioExceptionType.connectionError,
+        DioExceptionType.connectionTimeout,
+        DioExceptionType.receiveTimeout,
+        DioExceptionType.sendTimeout,
+      ].contains(e.type);
   Future<Response<T>> post<T>(
     String path, {
     dynamic data,

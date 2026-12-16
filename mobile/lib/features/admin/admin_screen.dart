@@ -1,3 +1,5 @@
+import 'package:octane/features/admin/operations.dart';
+import 'package:octane/core/theme/components.dart';
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -20,7 +22,8 @@ final storageProvider = FutureProvider.autoDispose
           .get<Map<String, dynamic>>('/admin/storage', userId: account)).data!;
     });
 
-typedef AdminQuery = ({String kind, String userId, bool unverified});
+typedef AdminQuery =
+    ({String kind, String userId, bool unverified, String search});
 final adminListProvider = StateNotifierProvider.autoDispose
     .family<HistoryController, HistoryState, AdminQuery>((ref, query) {
       ref.watch(discoveryRevisionProvider);
@@ -35,6 +38,7 @@ final adminListProvider = StateNotifierProvider.autoDispose
                 '/admin/${query.kind}',
                 userId: query.userId,
                 queryParameters: {
+                  if (query.search.isNotEmpty) 'q': query.search,
                   if (query.kind == 'evidence') 'sort': sort,
                   if (state != 'All') 'state': state,
                   'limit': 20,
@@ -133,6 +137,7 @@ class _ReasonDialogState extends State<_ReasonDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
+    scrollable: true,
     title: Text('Confirm ${widget.action}'),
     content: Form(
       key: form,
@@ -203,8 +208,17 @@ Future<bool> performModeration(
     if (context.mounted &&
         ref.read(authControllerProvider).userId == account &&
         ref.read(authControllerProvider.notifier).generation == epoch) {
+      final status = RegExp(
+        r'^/admin/stations/([^/]+)/status$',
+      ).firstMatch(path);
+      if (status != null && data['active'] == false) {
+        await ref
+            .read(stationRepositoryProvider)
+            .forgetStation(status.group(1)!);
+        if (!context.mounted) return true;
+      }
       ref.read(discoveryRevisionProvider.notifier).state++;
-      ref.invalidate(mapControllerProvider);
+      ref.read(mapControllerProvider.notifier).refreshArea();
       ref.invalidate(currentProfileProvider);
       ScaffoldMessenger.of(
         context,
@@ -231,44 +245,112 @@ Future<bool> performModeration(
 }
 
 class AdminScreen extends ConsumerStatefulWidget {
-  const AdminScreen({super.key});
+  const AdminScreen({super.key, this.section = 'stations'});
+  final String section;
   @override
   ConsumerState<AdminScreen> createState() => _AdminScreenState();
 }
 
 class _AdminScreenState extends ConsumerState<AdminScreen> {
-  String kind = 'stations';
-  bool unverified = true, busy = false;
+  late String kind =
+      const [
+            'stations',
+            'reports',
+            'users',
+            'audit',
+            'fuel-suggestions',
+            'evidence',
+          ].contains(widget.section)
+          ? widget.section
+          : 'stations';
+  String search = '';
+  bool unverified = false, busy = false;
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Administrator review')),
+    appBar: AppBar(
+      title: const Text('Manage'),
+      actions: [
+        if (ref.watch(adminProvider)) ...[
+          if (kind == 'stations')
+            IconButton(
+              tooltip: 'Add station',
+              icon: const Icon(Icons.add_location_alt_outlined),
+              onPressed: () => editStation(context),
+            ),
+          if (['stations', 'reports', 'users', 'audit'].contains(kind))
+            IconButton(
+              tooltip: 'Search records',
+              icon: Icon(search.isEmpty ? Icons.search : Icons.close),
+              onPressed: () async {
+                if (search.isNotEmpty) {
+                  setState(() => search = '');
+                  return;
+                }
+                final value = await showDialog<String>(
+                  context: context,
+                  builder:
+                      (ctx) => AlertDialog(
+                        title: Text('Search $kind'),
+                        content: TextFormField(
+                          autofocus: true,
+                          textInputAction: TextInputAction.search,
+                          decoration: const InputDecoration(
+                            hintText: 'Type and press Search',
+                          ),
+                          onFieldSubmitted: (v) => Navigator.pop(ctx, v.trim()),
+                        ),
+                      ),
+                );
+                if (mounted && value != null) setState(() => search = value);
+              },
+            ),
+        ],
+      ],
+    ),
     body: AdminGate(
       builder:
           (account) => Column(
             children: [
-              DropdownButton<String>(
-                value: kind,
-                items: const [
-                  DropdownMenuItem(value: 'stations', child: Text('Stations')),
-                  DropdownMenuItem(
-                    value: 'fuel-suggestions',
-                    child: Text('Fuel suggestions'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'reports',
-                    child: Text('Availability reports'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'evidence',
-                    child: Text('Photographic evidence'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'audit',
-                    child: Text('Audit history'),
-                  ),
-                ],
-                onChanged:
-                    busy ? null : (value) => setState(() => kind = value!),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: DropdownButton<String>(
+                  isExpanded: true,
+                  itemHeight: null,
+                  value: kind,
+                  items: const [
+                    DropdownMenuItem(
+                      value: 'stations',
+                      child: Text('Stations'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'fuel-suggestions',
+                      child: Text('Fuel suggestions'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'reports',
+                      child: Text('Availability reports'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'evidence',
+                      child: Text('Photographic evidence'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'users',
+                      child: Text('User access'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'audit',
+                      child: Text('Audit history'),
+                    ),
+                  ],
+                  onChanged:
+                      busy
+                          ? null
+                          : (value) => setState(() {
+                            kind = value!;
+                            search = '';
+                          }),
+                ),
               ),
               if (kind == 'stations')
                 SwitchListTile(
@@ -283,6 +365,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                       kind: kind,
                       userId: account,
                       unverified: unverified,
+                      search: search,
                     );
                     final state = ref.watch(adminListProvider(query));
                     final controller = ref.read(
@@ -306,23 +389,84 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      '${item['station_name'] ?? item['name'] ?? item['action'] ?? kind}',
+                                      '${item['station_name'] ?? item['name'] ?? (item['action'] == null ? kind : _label(item['action']))}',
                                       style:
                                           Theme.of(
                                             context,
                                           ).textTheme.titleMedium,
                                     ),
+                                    const SizedBox(height: 6),
                                     SelectableText(_description(item)),
-                                    if (kind == 'stations') ...[
-                                      TextButton(
-                                        onPressed:
-                                            () => context.push(
-                                              '/stations/${item['id']}',
-                                            ),
-                                        child: const Text(
-                                          'View station details',
-                                        ),
+                                    if (kind == 'audit')
+                                      ExpansionTile(
+                                        tilePadding: EdgeInsets.zero,
+                                        title: const Text('Change details'),
+                                        children: [
+                                          for (final entry
+                                              in {
+                                                'Administrator':
+                                                    item['administrator_id'] ??
+                                                    item['source'],
+                                                'Record': item['target_id'],
+                                                'Before':
+                                                    item['previous_state'],
+                                                'After': item['new_state'],
+                                              }.entries)
+                                            if (entry.value != null &&
+                                                !(entry.value is Map &&
+                                                    (entry.value as Map)
+                                                        .isEmpty))
+                                              ListTile(
+                                                contentPadding: EdgeInsets.zero,
+                                                title: Text(entry.key),
+                                                subtitle: SelectableText(
+                                                  _value(entry.value),
+                                                ),
+                                              ),
+                                        ],
                                       ),
+                                    if (kind == 'stations' &&
+                                        (item['created_by'] != null ||
+                                            (item['provenance'] as List?)
+                                                    ?.isNotEmpty ==
+                                                true))
+                                      ExpansionTile(
+                                        tilePadding: EdgeInsets.zero,
+                                        title: const Text('Source details'),
+                                        children: [
+                                          if (item['created_by'] != null)
+                                            SelectableText(
+                                              item['created_by'].toString(),
+                                            ),
+                                          for (final source
+                                              in item['provenance'] as List? ??
+                                                  [])
+                                            SelectableText(_value(source)),
+                                        ],
+                                      ),
+                                    if (kind == 'users' &&
+                                        item['role'] != 'ADMIN')
+                                      _action(
+                                        account,
+                                        '/admin/users/${item['id']}/status',
+                                        item['suspended'] == true
+                                            ? 'Reactivate account'
+                                            : 'Suspend account',
+                                        data: {
+                                          'active': item['suspended'] == true,
+                                        },
+                                      ),
+                                    if (kind == 'stations') ...[
+                                      if (item['active'] != false)
+                                        TextButton(
+                                          onPressed:
+                                              () => context.push(
+                                                '/stations/${item['id']}',
+                                              ),
+                                          child: const Text(
+                                            'View station details',
+                                          ),
+                                        ),
                                       TextButton(
                                         onPressed:
                                             busy
@@ -341,6 +485,30 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                                             ? 'Revoke verification'
                                             : 'Verify station',
                                       ),
+                                      if (item['latitude'] != null)
+                                        Wrap(
+                                          children: [
+                                            TextButton(
+                                              onPressed:
+                                                  () => editStation(
+                                                    context,
+                                                    item,
+                                                  ),
+                                              child: const Text('Edit station'),
+                                            ),
+                                            _action(
+                                              account,
+                                              '/admin/stations/${item['id']}/status',
+                                              item['active'] == true
+                                                  ? 'Deactivate'
+                                                  : 'Reactivate',
+                                              data: {
+                                                'active':
+                                                    item['active'] != true,
+                                              },
+                                            ),
+                                          ],
+                                        ),
                                     ],
                                     if (kind == 'fuel-suggestions')
                                       Wrap(
@@ -464,6 +632,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
         context: context,
         builder:
             (dialog) => AlertDialog(
+              scrollable: true,
               title: const Text('Permanently delete photograph?'),
               content: SingleChildScrollView(
                 child: Text(
@@ -501,26 +670,65 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
     }
   }
 
+  String _label(Object? input) {
+    final text = (input ?? '').toString().replaceAll('_', ' ').toLowerCase();
+    return text.isEmpty ? 'Unknown' : text[0].toUpperCase() + text.substring(1);
+  }
+
+  String _value(Object? value) {
+    if (value is Map) {
+      return value.entries
+          .map((e) => '${_label(e.key)} · ${_value(e.value)}')
+          .join('\n');
+    }
+    if (value is List) return value.map(_value).join(', ');
+    if (value is bool) return value ? 'Yes' : 'No';
+    return value?.toString() ?? 'None';
+  }
+
   String _description(Map<String, dynamic> i) => switch (kind) {
-    'stations' =>
-      '${i['brand']} · ${i['address']}\nSource: ${i['source']} · ${i['verification_status']}\nContributor: ${i['created_by'] ?? 'None'}\nProvenance: ${i['provenance']}',
+    'users' =>
+      '${i['role']} · ${i['suspended'] == true ? 'Suspended' : 'Active'}\n${i['id']}',
+    'stations' => [
+      if (i['active'] == false) 'Inactive',
+      [
+        i['brand'],
+        i['address'],
+      ].whereType<String>().where((s) => s.trim().isNotEmpty).join(' · '),
+      [
+        i['source'] == 'OSM' ? 'OpenStreetMap' : i['source'],
+        i['is_verified'] == true ? 'Verified' : 'Unverified',
+      ].join(' · '),
+    ].where((s) => s.isNotEmpty).join('\n'),
     'fuel-suggestions' =>
       '${i['fuel_name']} · ${i['state']}\nSubmitted ${historyDate(i['created_at'])}',
     'reports' =>
-      '${reportSummary(i)}\n${historyDate(i['reported_at'])} · Location: ${i['verification_status']}\n${i['moderation_state']} · ${i['moderation_reason'] ?? ''}',
+      '${i['distance_m'] == null ? '' : 'Distance ${i['distance_m']} m · Accuracy ${i['accuracy_m']} m\n'}${reportSummary(i)}\n${historyDate(i['reported_at'])} · ${i['verification_status'] == 'ADMIN' ? 'Origin' : 'Location'}: ${i['verification_status']}\n${[i['moderation_state'], i['moderation_reason']].whereType<String>().where((v) => v.isNotEmpty).join(' · ')}',
     'evidence' =>
-      '${i['file_size_bytes']} bytes · Contributor ${i['contributor_id']}\nUploaded ${historyDate(i['uploaded_at'])}\nReport ${i['report_id']} · Parent: ${i['report_moderation_state']}\n${i['moderation_state']} · ${i['moderation_reason'] ?? ''}',
+      '${i['file_size_bytes']} bytes · Contributor ${i['contributor_id']}\nUploaded ${historyDate(i['uploaded_at'])}\nReport ${i['report_id']} · Parent: ${i['report_moderation_state']}\n${[i['moderation_state'], i['moderation_reason']].whereType<String>().where((v) => v.isNotEmpty).join(' · ')}',
     _ =>
-      '${i['target_type']} ${i['target_id']}\n${i['previous_state']} → ${i['new_state']}\n${i['reason']}\n${historyDate(i['created_at'])}',
+      '${_label(i['target_type'])} · ${_label(i['outcome'])} · ${historyDate(i['created_at'])}\n${i['reason'] ?? ''}',
   };
-  Widget _action(String account, String path, String label) => TextButton(
+  Widget _action(
+    String account,
+    String path,
+    String label, {
+    Map<String, dynamic> data = const {},
+  }) => TextButton(
     onPressed:
         busy
             ? null
             : () async {
               setState(() => busy = true);
               try {
-                await performModeration(context, ref, account, path, label);
+                await performModeration(
+                  context,
+                  ref,
+                  account,
+                  path,
+                  label,
+                  data: data,
+                );
               } finally {
                 if (mounted) setState(() => busy = false);
               }
@@ -627,7 +835,7 @@ class _AdminStationScreenState extends ConsumerState<AdminStationScreen> {
               (items) => ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  const Text(
+                  const Notice(
                     'Established offerings do not establish current fuel availability.',
                   ),
                   for (final item in items)

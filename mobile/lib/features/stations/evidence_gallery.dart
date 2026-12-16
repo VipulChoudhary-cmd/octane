@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:octane/features/stations/nearby_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:octane/core/config/env_config.dart';
 import 'package:octane/features/stations/history.dart';
@@ -22,15 +23,28 @@ class _EvidenceImageState extends ConsumerState<EvidenceImage> {
   int _attempt = 0;
   @override
   Widget build(BuildContext context) {
-    final url = Uri.parse(EnvConfig.apiBaseUrl).resolve(widget.path).toString();
-    final source = ref.watch(evidenceImageProvider)(url);
+    final uri = Uri.parse(EnvConfig.apiBaseUrl).resolve(widget.path);
+    final url =
+        (widget.fullScreen
+                ? uri
+                : uri.replace(
+                  queryParameters: {...uri.queryParameters, 'preview': 'true'},
+                ))
+            .toString();
+    // Segregate decoded public images on account changes and moderation refreshes.
+    final epoch = ref.watch(discoveryRevisionProvider);
+    ref.watch(authControllerProvider);
+    final generation = ref.read(authControllerProvider.notifier).generation;
+    final scoped =
+        Uri.parse(url).replace(fragment: '$epoch-$generation').toString();
+    final source = ref.watch(evidenceImageProvider)(scoped);
     return Image(
       image: ResizeImage.resizeIfNeeded(
-        widget.fullScreen ? null : 600,
+        widget.fullScreen ? null : 480,
         null,
         source,
       ),
-      key: ValueKey((url, _attempt)),
+      key: ValueKey((scoped, _attempt)),
       fit: widget.fullScreen ? BoxFit.contain : BoxFit.cover,
       frameBuilder:
           (_, child, frame, synchronous) =>
@@ -101,12 +115,17 @@ void openEvidence(
                         ),
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Text(
-                        'Uploaded ${historyDate(evidence['uploaded_at'])}\n'
-                        'Report ${historyDate(evidence['reported_at'])} · Report location: ${evidence['verification_status']}\n'
-                        '${reportSummary(evidence)}\nHistorical evidence; availability may have changed.',
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: MediaQuery.sizeOf(context).height * .32,
+                      ),
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(16),
+                        child: Text(
+                          'Uploaded ${historyDate(evidence['uploaded_at'])}\n'
+                          'Report ${historyDate(evidence['reported_at'])} · Report location: ${evidence['verification_status']}\n'
+                          '${reportSummary(evidence)}\nHistorical evidence; availability may have changed.',
+                        ),
                       ),
                     ),
                   ],

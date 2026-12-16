@@ -1,32 +1,45 @@
 import 'package:flutter/material.dart';
 
-/// Semantic color palette for Octane fuel mapping application.
-class AppColors {
-  // Brand colors
-  static const Color primary = Color(0xFFFF5722); // High-octane vibrant flame orange
-  static const Color primaryDark = Color(0xFFE64A19);
-  static const Color primaryLight = Color(0xFFFF8A65);
-  static const Color secondary = Color(0xFF1E293B); // Deep slate navy
-  static const Color accent = Color(0xFF0284C7); // Electric sky blue
+abstract final class AppColors {
+  static const primary = Color(0xff163f34);
+  static const accent = Color(0xff168653);
+  static const mint = Color(0xff62c99b);
+  static const location = Color(0xff397eea);
+  static const paper = Color(0xffffffff);
+  static const ink = Color(0xff17211d);
+  static const night = Color(0xff101614);
+  static const cloud = Color(0xfff5f7f6);
 
-  // Fuel Availability Status
-  static const Color statusAvailable = Color(0xFF10B981); // Emerald green
-  static const Color statusLimited = Color(0xFFF59E0B);   // Amber yellow
-  static const Color statusUnavailable = Color(0xFFEF4444); // Crimson red
-  static const Color statusUnknown = Color(0xFF9CA3AF);     // Slate gray
+  static ColorScheme scheme(bool dark) => ColorScheme.fromSeed(
+    seedColor: primary,
+    brightness: dark ? Brightness.dark : Brightness.light,
+    primary: dark ? mint : primary,
+    onPrimary: dark ? night : paper,
+    secondary: dark ? mint : const Color(0xff116e45),
+    secondaryContainer:
+        dark ? const Color(0xff264d3e) : const Color(0xffd8f3e5),
+    onSecondaryContainer: dark ? const Color(0xffcaf8df) : primary,
+    surface: dark ? const Color(0xff1a2420) : paper,
+    surfaceContainer: dark ? const Color(0xff24302a) : cloud,
+    onSurface: dark ? const Color(0xffedf3ef) : ink,
+    onSurfaceVariant: dark ? const Color(0xffa0ada6) : const Color(0xff596861),
+    outlineVariant: dark ? const Color(0xff34423a) : const Color(0xffe1e7e3),
+    error: Signal.danger.foreground(dark),
+  );
 
-  // Verification Status Colors
-  static const Color verificationVerified = Color(0xFF059669);
-  static const Color verificationPossible = Color(0xFFD97706);
-  static const Color verificationMismatch = Color(0xFFDC2626);
+  static String hex(Color c) =>
+      '#${c.toARGB32().toRadixString(16).substring(2)}';
+}
 
-  // Surface and Background (Dark Mode default for map-first GIS apps)
-  static const Color darkBackground = Color(0xFF0F172A);
-  static const Color darkSurface = Color(0xFF1E293B);
-  static const Color darkCard = Color(0xFF334155);
+enum Signal {
+  positive(AppColors.accent, Color(0xff10623d), Color(0xff86e2b6)),
+  danger(Color(0xffd34545), Color(0xff9c262d), Color(0xffffa8a8)),
+  caution(Color(0xffd49a29), Color(0xff744b00), Color(0xffffce75)),
+  neutral(Color(0xff8b949e), Color(0xff485562), Color(0xffc0ccd7));
 
-  // Surface and Background (Light Mode)
-  static const Color lightBackground = Color(0xFFF8FAFC);
-  static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightCard = Color(0xFFF1F5F9);
+  const Signal(this.marker, this.light, this.dark);
+  final Color marker, light, dark;
+  Color foreground(bool isDark) => isDark ? dark : light;
+  Color of(BuildContext context) =>
+      foreground(Theme.of(context).brightness == Brightness.dark);
 }

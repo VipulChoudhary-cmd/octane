@@ -1,3 +1,6 @@
+import 'package:octane/features/admin/operations.dart';
+import 'package:octane/features/stations/discovery_tools.dart';
+import 'package:octane/core/theme/components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -87,11 +90,23 @@ class ProfileScreen extends ConsumerWidget {
           }
         },
         child: ListView(
+          key: ValueKey(auth.userId),
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(24),
           children: [
-            const Icon(Icons.account_circle, size: 80),
-            const SizedBox(height: 24),
+            Center(
+              child: CircleAvatar(
+                radius: 28,
+                backgroundColor:
+                    Theme.of(context).colorScheme.secondaryContainer,
+                child: Icon(
+                  Icons.person_rounded,
+                  color: Theme.of(context).colorScheme.primary,
+                  size: 32,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
             if (auth.userId == null) ...[
               const Text('Browse stations as a guest. Log in to contribute.'),
               const SizedBox(height: 16),
@@ -99,6 +114,7 @@ class ProfileScreen extends ConsumerWidget {
                 onPressed: auth.loading ? null : () => context.push('/login'),
                 child: const Text('Log in'),
               ),
+              const SizedBox(height: 8),
               OutlinedButton(
                 onPressed:
                     auth.loading ? null : () => context.push('/register'),
@@ -111,8 +127,9 @@ class ProfileScreen extends ConsumerWidget {
                 error:
                     (_, __) => Column(
                       children: [
-                        const Text(
-                          'Your profile could not be loaded. Check your connection and backend configuration.',
+                        const Notice(
+                          error: true,
+                          'Your profile could not be loaded. Check your connection and try again.',
                         ),
                         TextButton(
                           onPressed:
@@ -122,43 +139,52 @@ class ProfileScreen extends ConsumerWidget {
                       ],
                     ),
                 data:
-                    (data) => Column(
-                      children: [
-                        ListTile(
-                          title: const Text('Display name'),
-                          subtitle: Text(
-                            data?['display_name'] as String? ?? '',
-                          ),
-                          trailing: IconButton(
-                            icon: const Icon(Icons.edit),
-                            tooltip: 'Edit display name',
-                            onPressed:
-                                () => _editName(
-                                  context,
-                                  ref,
-                                  data?['display_name'] as String? ?? '',
-                                  auth.userId!,
-                                ),
-                          ),
-                        ),
-                        ListTile(
-                          title: const Text('Email'),
-                          subtitle: Text(
-                            data?['email'] as String? ??
-                                auth.session!.user.email ??
-                                '',
-                          ),
-                        ),
-                        if (data?['role'] == 'ADMIN')
+                    (data) => Card(
+                      child: Column(
+                        children: [
                           ListTile(
-                            title: const Text('Administrator review'),
-                            trailing: const Icon(
-                              Icons.admin_panel_settings_outlined,
+                            title: const Text('Display name'),
+                            subtitle: Text(
+                              data?['display_name'] as String? ?? '',
                             ),
-                            onTap: () => context.push('/admin'),
+                            trailing: IconButton(
+                              icon: const Icon(Icons.edit),
+                              tooltip: 'Edit display name',
+                              onPressed:
+                                  () => _editName(
+                                    context,
+                                    ref,
+                                    data?['display_name'] as String? ?? '',
+                                    auth.userId!,
+                                  ),
+                            ),
                           ),
-                      ],
+                          ListTile(
+                            title: const Text('Email'),
+                            subtitle: Text(
+                              data?['email'] as String? ??
+                                  auth.session!.user.email ??
+                                  '',
+                            ),
+                          ),
+                          if (data?['role'] == 'ADMIN')
+                            ListTile(
+                              title: const Text('Administrator review'),
+                              trailing: const Icon(
+                                Icons.admin_panel_settings_outlined,
+                              ),
+                              onTap: () => context.push('/dashboard'),
+                            ),
+                        ],
+                      ),
                     ),
+              ),
+              if (profile.valueOrNull?['role'] == 'ADMIN')
+                const OverrideControl(),
+              const SizedBox(height: 16),
+              Text(
+                "Contributions",
+                style: Theme.of(context).textTheme.titleLarge,
               ),
               ref
                   .watch(contributionStatsProvider)
@@ -193,11 +219,18 @@ class ProfileScreen extends ConsumerWidget {
                                   'evidence': 'Uploaded photographs',
                                 }.entries)
                               SizedBox(
-                                width: 160,
+                                width:
+                                    MediaQuery.sizeOf(context).width < 400
+                                        ? double.infinity
+                                        : 164,
                                 child: Card(
                                   child: Padding(
                                     padding: const EdgeInsets.all(16),
                                     child: Text(
+                                      style:
+                                          Theme.of(
+                                            context,
+                                          ).textTheme.titleMedium,
                                       '${stats?[entry.key] ?? 0}\n${entry.value}',
                                     ),
                                   ),
@@ -233,6 +266,8 @@ class ProfileScreen extends ConsumerWidget {
                 label: const Text('Log out'),
               ),
             ],
+            const SizedBox(height: 20),
+            const PreferencePanel(),
             if (auth.loading) const LinearProgressIndicator(),
             if (auth.error != null)
               Padding(
@@ -267,6 +302,7 @@ class _DisplayNameDialogState extends State<_DisplayNameDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
+    scrollable: true,
     title: const Text('Display name'),
     content: Form(
       key: _form,

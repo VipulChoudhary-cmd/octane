@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 
 /// Database attribution remains visible on Map, Nearby and station details.
-/// Native map/style provider attribution is retained separately.
+/// Map and database credits share a single persistent footer.
 class OsmAttribution extends StatelessWidget {
   const OsmAttribution({super.key});
 
   @override
   Widget build(BuildContext context) => TextButton(
+    style: TextButton.styleFrom(
+      textStyle: Theme.of(context).textTheme.bodySmall,
+      foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
+    ),
     onPressed:
         () => showDialog<void>(
           context: context,
@@ -20,7 +24,7 @@ class OsmAttribution extends StatelessWidget {
                     'Mapped stations await physical review. OpenStreetMap does not provide live fuel stock.\n\n'
                     'Source and license:\nhttps://www.openstreetmap.org/copyright\n\n'
                     'https://opendatacommons.org/licenses/odbl/1-0/\n\n'
-                    'Map tiles retain their separate provider attribution.',
+                    'MapLibre · OpenFreeMap · OpenMapTiles\nhttps://openfreemap.org/\nhttps://openmaptiles.org/',
                   ),
                 ),
                 actions: [

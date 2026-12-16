@@ -215,9 +215,23 @@ async def test_admin_contract_matrix(reliability_api):
                 data.update(active=True)
             if method=="post" and path.endswith("/fuels"):
                 data.update(fuel_type_id=PETROL)
+            # Exercise real administrative request schemas, keeping guest and USER assertions strict.
+            accepted = [200,404]
+            if path.endswith("/status"):
+                data.update(active=True)
+            if path.endswith("/availability"):
+                data.update(station_id=key, items=[dict(fuel_type_id=PETROL, availability_status="AVAILABLE")])
+            if path.endswith("/confirmations"):
+                data.update(station_id=key, fuel_type_id=PETROL, report_id=key)
+            if path.endswith("/stations/{sid}") or (path.endswith("/stations") and method=="post"):
+                data.pop("active", None)
+                data.update(name="Admin matrix "+key, address="Test", brand="Test", city="Nerul",
+                            state="Maharashtra", country="India", latitude=19.033, longitude=73.016)
+                if method=="post":
+                    accepted = [201]
             for headers,expected in [({},401),(a.headers[0],403),(a.headers[2],None)]:
-                result=await a.client.request(method,url,headers=headers,**({} if method=="get" else {"json":data}))
-                assert result.status_code in ([expected] if expected else [200,404]), (path,result.status_code)
+                result=await a.client.request(method,url,headers={**headers,"Idempotency-Key":str(uuid.uuid4())},**({} if method=="get" else {"json":data}))
+                assert result.status_code in ([expected] if expected else accepted), (path,result.status_code)
     for offset in [0,1]:
         assert (await a.client.get(PREFIX+f"/admin/audit?limit=1&offset={offset}",headers=a.headers[2])).status_code==200
 

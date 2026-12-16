@@ -20,6 +20,7 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False, index=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     role: Mapped[str] = mapped_column(String(32), default=UserRole.USER.value, nullable=False)
+    suspended: Mapped[bool] = mapped_column(default=False, server_default="false")
     reputation_score: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     total_reports: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     verified_reports: Mapped[int] = mapped_column(Integer, default=0, nullable=False)

@@ -1,3 +1,11 @@
+import 'package:octane/features/admin/operations.dart';
+import 'package:octane/features/admin/admin_screen.dart';
+
+import 'package:octane/features/map/map_controller.dart';
+import 'package:uuid/uuid.dart';
+import 'package:octane/features/stations/discovery_tools.dart';
+import 'package:octane/features/stations/fuel_status.dart';
+import 'package:octane/core/theme/components.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -67,7 +75,21 @@ class _StationDetailsScreenState extends ConsumerState<StationDetailsScreen> {
       ),
       body: detail.when(
         skipLoadingOnRefresh: false,
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading:
+            () => Semantics(
+              label: 'Loading station',
+              child: ExcludeSemantics(
+                child: ListView(
+                  padding: const EdgeInsets.all(20),
+                  children: [
+                    const LinearProgressIndicator(),
+                    const SizedBox(height: 16),
+                    for (final height in [132.0, 72.0, 72.0, 72.0])
+                      Card.filled(child: SizedBox(height: height)),
+                  ],
+                ),
+              ),
+            ),
         error:
             (error, _) => Center(
               child: Column(
@@ -103,39 +125,59 @@ class _StationDetailsScreenState extends ConsumerState<StationDetailsScreen> {
             child: ListView(
               padding: const EdgeInsets.all(20),
               children: [
-                Text(
-                  station.name,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                if (station.brand.isNotEmpty) Text(station.brand),
-                if (station.address.isNotEmpty || station.locality.isNotEmpty)
-                  Text(
-                    [
-                      station.address,
-                      station.locality,
-                    ].where((v) => v.isNotEmpty).join('\n'),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          station.name,
+                          style: Theme.of(context).textTheme.headlineSmall,
+                        ),
+                        if (station.brand.isNotEmpty) Text(station.brand),
+                        if (station.address.isNotEmpty ||
+                            station.locality.isNotEmpty)
+                          Text(
+                            [
+                              station.address,
+                              station.locality,
+                            ].where((v) => v.isNotEmpty).join('\n'),
+                          ),
+                        StationVerificationLabel(station: station),
+                        if (station.cachedAt != null)
+                          CacheMessage(
+                            station.cacheNotice,
+                            () => ref.invalidate(
+                              stationDetailsProvider(station.id),
+                            ),
+                          ),
+
+                        Text('Source: ${station.sourceLabel}'),
+                        if (distance?.id == station.id && distance!.hasDistance)
+                          Text(
+                            '${formatDistance(distance.distanceMeters)} away · straight-line distance',
+                          ),
+                        TextButton.icon(
+                          icon: const Icon(Icons.map_outlined),
+                          label: const Text('View on map'),
+                          onPressed: () {
+                            ref
+                                .read(selectedMapStationProvider.notifier)
+                                .state = station;
+                            context.go('/map');
+                          },
+                        ),
+                      ],
+                    ),
                   ),
-                StationVerificationLabel(station: station),
-                Text('Source: ${station.sourceLabel}'),
-                if (distance?.id == station.id && distance!.hasDistance)
-                  Text(
-                    '${formatDistance(distance.distanceMeters)} away · straight-line distance',
-                  ),
-                TextButton.icon(
-                  icon: const Icon(Icons.map_outlined),
-                  label: const Text('View on map'),
-                  onPressed: () {
-                    ref.read(selectedMapStationProvider.notifier).state =
-                        station;
-                    context.go('/map');
-                  },
                 ),
-                const Divider(),
+                const SizedBox(height: 16),
                 Text(
                   'Fuel availability',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
-                const Text(
+                const Notice(
                   'Last reported state; availability may have changed.',
                 ),
                 if (station.fuels.isEmpty)
@@ -143,23 +185,46 @@ class _StationDetailsScreenState extends ConsumerState<StationDetailsScreen> {
                     'Fuel offerings have not yet been established. Availability reporting requires a known supported fuel.',
                   ),
                 ...station.fuels.map(
-                  (fuel) => ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(fuel.name),
-                    subtitle: Text(
-                      '${formatFreshness(fuel, now: data.policy.evaluatedAt, policy: data.policy)}'
-                      '${fuel.freshness == null ? '' : '\nFreshness: ${fuel.freshness}'}',
-                    ),
-                    trailing: Text(availabilityLabel(fuel.availability)),
-                  ),
+                  (fuel) =>
+                      FuelStatus(fuel, policy: data.policy, detailed: true),
                 ),
-                FuelSuggestionPanel(station: station),
+                if (station.cachedAt == null &&
+                    ref.watch(authControllerProvider).userId != null)
+                  _Confirmations(station),
+                StationActions(station),
+                if (ref.watch(adminProvider)) ...[
+                  const OverrideControl(),
+                  Wrap(
+                    children: [
+                      TextButton.icon(
+                        icon: const Icon(Icons.tune_rounded),
+                        label: const Text('Manage fuels'),
+                        onPressed:
+                            () => context.push('/admin/stations/${station.id}'),
+                      ),
+                      TextButton.icon(
+                        icon: const Icon(Icons.dashboard_outlined),
+                        label: const Text('Dashboard'),
+                        onPressed: () => context.push('/dashboard'),
+                      ),
+                    ],
+                  ),
+                ],
                 FilledButton.icon(
                   key: const Key('report-availability'),
                   icon: const Icon(Icons.edit_location_alt),
-                  label: const Text('Report availability'),
+                  label: Text(
+                    station.cachedAt != null
+                        ? 'Offline · refresh to report'
+                        : ref.watch(overrideProvider)
+                        ? 'Administrative update'
+                        : ref.watch(authControllerProvider).userId != null &&
+                            station.fuels.any((f) => f.reportedAt != null)
+                        ? 'Report change'
+                        : 'Report availability',
+                  ),
                   onPressed:
-                      station.fuels.isEmpty
+                      station.cachedAt != null || station.fuels.isEmpty
                           ? null
                           : () async {
                             if (ref.read(authControllerProvider).userId ==
@@ -175,21 +240,28 @@ class _StationDetailsScreenState extends ConsumerState<StationDetailsScreen> {
                             await showModalBottomSheet<FuelStation>(
                               context: context,
                               isScrollControlled: true,
+                              useSafeArea: true,
                               builder:
                                   (_) =>
                                       ReportAvailabilitySheet(station: station),
                             );
                           },
                 ),
+                FuelSuggestionPanel(station: station),
                 const SizedBox(height: 24),
                 Text(
-                  'Historical reports (${data.reportCount})',
+                  station.cachedAt != null
+                      ? 'History requires a connection'
+                      : 'Historical reports (${data.reportCount})',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const Text(
                   'Report verification describes geographic proximity, separate from station verification.',
                 ),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
+                  isDense: false,
+                  itemHeight: null,
                   initialValue: _fuelId,
                   decoration: const InputDecoration(labelText: 'History fuel'),
                   items: [
@@ -208,7 +280,7 @@ class _StationDetailsScreenState extends ConsumerState<StationDetailsScreen> {
                     child: ListTile(
                       title: Text(reportSummary(r)),
                       subtitle: Text(
-                        '${historyDate(r['reported_at'])} · Report location: ${r['verification_status']}\n${r['evidence_count']} photographs',
+                        '${historyDate(r['reported_at'])} · Verification: ${r['verification_status']}\n${r['evidence_count']} photographs',
                       ),
                       onTap:
                           (r['evidence_count'] as int) > 0
@@ -227,7 +299,9 @@ class _StationDetailsScreenState extends ConsumerState<StationDetailsScreen> {
                   empty: 'No public availability reports for this fuel.',
                 ),
                 Text(
-                  'Photographic evidence (${data.evidenceCount})',
+                  station.cachedAt != null
+                      ? 'Photographs require a connection'
+                      : 'Photographic evidence (${data.evidenceCount})',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 ...evidence.items.map((item) => EvidenceTile(evidence: item)),
@@ -272,4 +346,149 @@ class StationGalleryScreen extends StatelessWidget {
       evidence: true,
     ),
   );
+}
+
+final _eligibility = FutureProvider.autoDispose.family<List<dynamic>, String>((
+  ref,
+  id,
+) async {
+  ref.watch(discoveryRevisionProvider);
+  final user = ref.watch(authControllerProvider).userId;
+  if (user == null) return [];
+  return ref.watch(stationRepositoryProvider).confirmations(id, user);
+});
+
+class _Confirmations extends ConsumerStatefulWidget {
+  const _Confirmations(this.station);
+  final FuelStation station;
+  @override
+  ConsumerState<_Confirmations> createState() => _ConfirmationsState();
+}
+
+class _ConfirmationsState extends ConsumerState<_Confirmations> {
+  bool busy = false;
+  Future<void> confirm(dynamic item) async {
+    if (busy) return;
+    final owner = ref.read(authControllerProvider).userId;
+    if (owner == null) return;
+    setState(() => busy = true);
+    String message = 'Unable to confirm. Check location and connection.';
+    try {
+      if (ref.read(overrideProvider)) {
+        final reason = await moderationReason(
+          context,
+          'availability without GPS',
+        );
+        if (!mounted || reason == null) {
+          message = 'Confirmation cancelled';
+          return;
+        }
+        if (ref.read(authControllerProvider).userId != owner ||
+            !ref.read(overrideProvider)) {
+          return;
+        }
+        await ref
+            .read(apiClientProvider)
+            .post(
+              '/admin/confirmations',
+              userId: owner,
+              options: Options(headers: {'Idempotency-Key': const Uuid().v4()}),
+              data: {
+                'station_id': widget.station.id,
+                'fuel_type_id': item['fuel_type_id'],
+                'report_id': item['report_id'],
+                'reason': reason,
+              },
+            );
+        message = 'Administrative confirmation recorded separately.';
+        return;
+      }
+      final gps = await ref.read(locationServiceProvider).getCurrentLocation();
+      if (!mounted || ref.read(authControllerProvider).userId != owner) return;
+      await ref.read(stationRepositoryProvider).visit('confirmations', owner, {
+        'station_id': widget.station.id,
+        'report_id': item['report_id'],
+        'fuel_type_id': item['fuel_type_id'],
+        'latitude': gps.latitude,
+        'longitude': gps.longitude,
+        'gps_accuracy_meters': gps.accuracyMeters,
+      }, const Uuid().v4());
+      message = 'Community confirmation recorded.';
+    } on DioException catch (e) {
+      final body = e.response?.data;
+      message =
+          body is Map && body['detail'] is String
+              ? body['detail'] as String
+              : 'Check your connection and refresh to verify the outcome.';
+    } catch (_) {
+      message = 'Check location permissions and retry.';
+    } finally {
+      if (mounted) {
+        setState(() => busy = false);
+        if (ref.read(authControllerProvider).userId == owner) {
+          ref.invalidate(_eligibility(widget.station.id));
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(message)));
+        }
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = ref.watch(_eligibility(widget.station.id));
+    return rows.when(
+      loading: () => const LinearProgressIndicator(),
+      error:
+          (_, __) => TextButton(
+            onPressed: () => ref.invalidate(_eligibility(widget.station.id)),
+            child: const Text('Retry community confirmations'),
+          ),
+      data:
+          (items) => Column(
+            children: [
+              if (busy) const LinearProgressIndicator(),
+              for (final f in widget.station.fuels)
+                for (final item in items)
+                  if (item['fuel_type_id'] == f.id &&
+                      item['fuel_status'] ==
+                          f.availability.name.toUpperCase() &&
+                      DateTime.tryParse(
+                            item['reported_at'] as String,
+                          )?.isAtSameMomentAs(f.reportedAt ?? DateTime(0)) ==
+                          true)
+                    Card.filled(
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${f.name} · ${availabilityLabel(f.availability)}',
+                            ),
+                            Text(
+                              '${item['total']} community confirmations · no photo',
+                            ),
+                            if (ref.watch(overrideProvider) &&
+                                item['admin_confirmed'] == true)
+                              const Text('Confirmed administratively by you')
+                            else if (ref.watch(overrideProvider) ||
+                                item['eligible'] == true)
+                              TextButton(
+                                onPressed: busy ? null : () => confirm(item),
+                                child: Text(
+                                  ref.watch(overrideProvider)
+                                      ? 'Admin confirm'
+                                      : 'Confirm',
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+            ],
+          ),
+    );
+  }
 }

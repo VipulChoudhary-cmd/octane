@@ -17,16 +17,16 @@ class DeviceEvidenceImagePicker implements EvidenceImagePicker {
   Future<XFile?> takePhoto() => _picker.pickImage(
     source: ImageSource.camera,
     imageQuality: 88,
-    maxWidth: 2200,
-    maxHeight: 2200,
+    maxWidth: 1920,
+    maxHeight: 1920,
   );
 
   @override
   Future<XFile?> choosePhoto() => _picker.pickImage(
     source: ImageSource.gallery,
     imageQuality: 88,
-    maxWidth: 2200,
-    maxHeight: 2200,
+    maxWidth: 1920,
+    maxHeight: 1920,
   );
 }
 

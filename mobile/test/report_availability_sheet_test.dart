@@ -1,3 +1,4 @@
+import 'package:octane/core/theme/app_theme.dart';
 import 'dart:io';
 import 'dart:async';
 
@@ -21,6 +22,38 @@ import 'helpers/photo_fakes.dart';
 import 'package:octane/features/stations/photo_queue_controller.dart';
 
 void main() {
+  testWidgets(
+    'report choices and GPS remain reachable at 320 dp and double text size',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(
+        _reportApp(_FakeStationRepository(), _FakeImagePicker([])),
+      );
+      await _openReportSheet(tester);
+      await _tapVisible(tester, find.text('Not available'));
+      await tester.pumpAndSettle();
+      final choice = find.ancestor(
+        of: find.text('Not available'),
+        matching: find.byType(Semantics),
+      );
+      expect(
+        choice.evaluate().any(
+          (element) =>
+              (element.widget as Semantics).properties.selected == true,
+        ),
+        isTrue,
+      );
+      await tester.ensureVisible(find.text('Submit report'));
+      expect(find.textContaining('GPS acquired'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   test(
     'client preflight checks image size and supported file signatures',
     () async {
@@ -195,6 +228,7 @@ Widget _reportApp(_FakeStationRepository repository, _FakeImagePicker picker) {
       ),
     ],
     child: MaterialApp(
+      theme: AppTheme.lightTheme,
       home: Scaffold(
         body: Builder(
           builder:

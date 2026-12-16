@@ -47,8 +47,8 @@ class Image(Base):
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     # PostGIS capture location
-    capture_location = mapped_column(Geography(geometry_type="POINT", srid=4326), nullable=False)
-    gps_accuracy_meters: Mapped[float] = mapped_column(Float, nullable=False)
+    capture_location = mapped_column(Geography(geometry_type="POINT", srid=4326), nullable=True)
+    gps_accuracy_meters: Mapped[float | None] = mapped_column(Float, nullable=True)
 
     captured_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     uploaded_at: Mapped[datetime] = mapped_column(

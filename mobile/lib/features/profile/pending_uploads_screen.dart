@@ -1,3 +1,4 @@
+import 'package:octane/core/theme/components.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,7 +45,8 @@ class PendingUploadsScreen extends ConsumerWidget {
                         padding: const EdgeInsets.all(16),
                         children: [
                           if (items.isEmpty)
-                            const Text(
+                            const Notice(
+                              icon: Icons.cloud_done_outlined,
                               'No pending photographs. Reports are already saved on the server.',
                             ),
                           for (final item in items)
@@ -68,7 +70,8 @@ class PendingUploadsScreen extends ConsumerWidget {
                                     Text(
                                       'Created ${historyDate(item.createdAt)} · ${item.status} · Attempts ${item.attemptCount}',
                                     ),
-                                    if (item.error != null) Text(item.error!),
+                                    if (item.error != null)
+                                      Notice(item.error!, error: true),
                                     Wrap(
                                       spacing: 12,
                                       children: [
@@ -117,6 +120,7 @@ class PendingUploadsScreen extends ConsumerWidget {
                                                           (
                                                             context,
                                                           ) => AlertDialog(
+                                                            scrollable: true,
                                                             title: const Text(
                                                               'Discard local photo?',
                                                             ),

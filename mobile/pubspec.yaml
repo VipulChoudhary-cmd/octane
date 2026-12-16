@@ -1,7 +1,7 @@
 name: octane
 description: "Octane - Crowdsourced Fuel Station Mapping & Availability Mobile Application"
 publish_to: "none"
-version: 0.1.0+1
+version: 0.2.0+11
 
 environment:
   sdk: ">=3.7.0 <4.0.0"
@@ -19,6 +19,8 @@ dependencies:
   go_router: ^13.2.0
 
   # Networking & API
+  url_launcher: ^6.3.3
+  shared_preferences: ^2.5.6
   dio: ^5.4.1
   http_parser: ^4.0.2
   supabase_flutter: ^2.18.4
@@ -57,3 +59,18 @@ flutter:
   assets:
     - assets/map_style/
     - assets/icons/
+    - assets/fonts/OFL.txt
+    - assets/fonts/LICENSE.md
+  fonts:
+    - family: Public Sans
+      fonts:
+        - asset: assets/fonts/PublicSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/PublicSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/PublicSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PublicSans-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/PublicSans-ExtraBold.ttf
+          weight: 800

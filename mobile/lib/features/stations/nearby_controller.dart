@@ -1,3 +1,4 @@
+import 'package:octane/features/stations/discovery_tools.dart';
 import 'dart:async';
 
 import 'package:dio/dio.dart';
@@ -22,25 +23,25 @@ final nearbyControllerProvider =
       final controller = NearbyController(
         ref.watch(locationServiceProvider),
         ref.watch(stationRepositoryProvider),
+        initialFuels: ref.watch(initialFuelsProvider),
         initialPolicy: ref.read(discoveryCatalogProvider.future),
       );
-      ref.listen(
-        discoveryRevisionProvider,
-        (_, __) => controller.refreshAfterContribution(),
-      );
+      ref.listen(discoveryRevisionProvider, (_, __) {
+        if (controller.location != null) controller.refreshAfterContribution();
+      });
       ref.listen(discoveryCatalogProvider, (_, next) {
         final catalog = next.valueOrNull;
         if (catalog != null) controller.applyRadiusPolicy(catalog);
       });
-      final map = ref.read(mapControllerProvider).valueOrNull;
-      if (map != null) {
-        controller.location = GpsReading(
-          latitude: map.location.latitude,
-          longitude: map.location.longitude,
-          accuracyMeters: map.location.accuracy,
-          timestamp: map.location.timestamp,
-        );
+      void adopt(MapScreenData? map) {
+        final fix = map?.location.fix;
+        if (fix != null && fix.accuracyMeters > 0) controller.location = fix;
       }
+
+      adopt(ref.read(mapControllerProvider).valueOrNull);
+      ref.listen(mapControllerProvider, (_, next) {
+        if (controller.location == null) adopt(next.valueOrNull);
+      });
       return controller;
     });
 
@@ -62,12 +63,13 @@ class NearbyController extends StateNotifier<NearbyState> {
   NearbyController(
     this._location,
     this._repository, {
+    List<String> initialFuels = const [],
     Future<FuelCatalog>? initialPolicy,
   }) : _initialPolicy = initialPolicy?.then<FuelCatalog?>(
          (value) => value,
          onError: (Object _, StackTrace __) => null,
        ),
-       super(const NearbyState());
+       super(NearbyState(filters: DiscoveryFilters(fuelIds: initialFuels)));
   final LocationService _location;
   final StationRepository _repository;
   final Future<FuelCatalog?>? _initialPolicy;

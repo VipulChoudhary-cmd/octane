@@ -1,3 +1,6 @@
+String _cacheTime(DateTime value) =>
+    value.toLocal().toString().substring(0, 16);
+
 enum FuelAvailability { available, unavailable, limited, unknown }
 
 FuelAvailability fuelAvailabilityFromJson(Object? value) {
@@ -19,6 +22,7 @@ class StationFuel {
     required this.name,
     required this.category,
     required this.availability,
+    this.administrative = false,
     this.freshness,
     this.reportedAt,
   });
@@ -27,6 +31,7 @@ class StationFuel {
   final String name;
   final String category;
   final FuelAvailability availability;
+  final bool administrative;
   final String? freshness;
   final DateTime? reportedAt;
 
@@ -35,6 +40,7 @@ class StationFuel {
     name: json['name'] as String,
     category: json['category'] as String,
     availability: fuelAvailabilityFromJson(json['availability_status']),
+    administrative: json["administrative"] == true,
     freshness: json['freshness'] as String?,
     reportedAt:
         json['reported_at'] == null
@@ -44,6 +50,7 @@ class StationFuel {
 
   StationFuel copyWith({
     FuelAvailability? availability,
+    bool? administrative,
     String? freshness,
     DateTime? reportedAt,
   }) => StationFuel(
@@ -51,6 +58,7 @@ class StationFuel {
     name: name,
     category: category,
     availability: availability ?? this.availability,
+    administrative: administrative ?? this.administrative,
     freshness: freshness ?? this.freshness,
     reportedAt: reportedAt ?? this.reportedAt,
   );
@@ -66,6 +74,7 @@ class FuelStation {
     required this.distanceMeters,
     required this.verificationStatus,
     required this.fuels,
+    this.cachedAt,
     this.isVerified,
     this.source = 'LEGACY',
     this.address = '',
@@ -80,6 +89,11 @@ class FuelStation {
   final double longitude;
   final double distanceMeters;
   final String verificationStatus;
+  final DateTime? cachedAt;
+  String get cacheNotice =>
+      cachedAt == null
+          ? ''
+          : 'Offline · saved ${_cacheTime(cachedAt!)} · availability may have changed';
   final bool? isVerified;
   final String source;
   String get sourceLabel =>
@@ -95,6 +109,10 @@ class FuelStation {
   final List<StationFuel> fuels;
 
   factory FuelStation.fromJson(Map<String, dynamic> json) => FuelStation(
+    cachedAt:
+        json['_cached'] == null
+            ? null
+            : DateTime.fromMillisecondsSinceEpoch(json['_cached'] as int),
     id: json['id'] as String,
     name:
         (json['name'] as String?)?.trim().isNotEmpty == true
@@ -115,19 +133,24 @@ class FuelStation {
         .toList(growable: false),
   );
 
-  FuelStation copyWith({List<StationFuel>? fuels}) => FuelStation(
+  FuelStation copyWith({
+    List<StationFuel>? fuels,
+    double? distanceMeters,
+    bool? hasDistance,
+  }) => FuelStation(
     id: id,
+    cachedAt: cachedAt,
     name: name,
     brand: brand,
     latitude: latitude,
     longitude: longitude,
-    distanceMeters: distanceMeters,
+    distanceMeters: distanceMeters ?? this.distanceMeters,
     verificationStatus: verificationStatus,
     isVerified: isVerified,
     source: source,
     address: address,
     locality: locality,
-    hasDistance: hasDistance,
+    hasDistance: hasDistance ?? this.hasDistance,
     fuels: fuels ?? this.fuels,
   );
 }
@@ -136,6 +159,7 @@ class NearbyStations {
   const NearbyStations({
     required this.radiusMeters,
     required this.stations,
+    this.cached = false,
     this.hasMore = false,
     this.evaluatedAt,
     this.freshMinutes = 30,
@@ -147,6 +171,11 @@ class NearbyStations {
 
   final double radiusMeters;
   final List<FuelStation> stations;
+  final bool cached;
+  String get cacheNotice =>
+      stations.every((s) => s.cachedAt == null)
+          ? 'Offline · no matching cached stations'
+          : 'Offline · partial results · oldest sync ${_cacheTime(stations.map((s) => s.cachedAt).whereType<DateTime>().reduce((a, b) => a.isBefore(b) ? a : b))}';
   final bool hasMore;
   final DateTime? evaluatedAt;
   final int freshMinutes, recentHours, staleHours;
@@ -155,6 +184,7 @@ class NearbyStations {
   NearbyStations withStations(List<FuelStation> value) => NearbyStations(
     radiusMeters: radiusMeters,
     stations: value,
+    cached: cached,
     hasMore: hasMore,
     evaluatedAt: evaluatedAt,
     freshMinutes: freshMinutes,

@@ -17,6 +17,8 @@ async def run(args):
             return
         if args.user_id is None:
             raise ValueError("--user-id UUID explicitly selecting an existing account is required")
+        from app.services.contribution_reliability import transaction_lock
+        await transaction_lock(db, "administrator-roles")
         user = await db.scalar(select(User).where(User.id == args.user_id).with_for_update())
         if user is None:
             raise ValueError("Account not found")
@@ -27,6 +29,13 @@ async def run(args):
             raise ValueError("--reason must contain 5–1000 characters")
         if args.action == "grant" and user.supabase_user_id is None:
             raise ValueError("Only an existing Supabase-linked account can be granted access")
+        if user.suspended and args.action == "grant":
+            raise ValueError("Reactivate account before granting administrator")
+        if args.action == "revoke" and user.role == "ADMIN" and not user.suspended:
+            other = await db.scalar(select(User.id).where(User.role == "ADMIN",
+                User.suspended.is_(False), User.id != user.id, User.supabase_user_id.is_not(None)).limit(1))
+            if other is None:
+                raise ValueError("Cannot revoke the last active administrator")
         previous = user.role
         user.role = "ADMIN" if args.action == "grant" else "USER"
         audit(db, None, "ROLE_CHANGE", "USER", user.id, {"role": previous}, {"role": user.role}, args.reason.strip(), source="LOCAL_CLI")

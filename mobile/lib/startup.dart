@@ -1,3 +1,5 @@
+import 'package:octane/core/theme/app_theme.dart';
+import 'package:octane/core/theme/components.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:octane/core/config/env_config.dart';
@@ -53,31 +55,39 @@ class _StartupState extends State<Startup> {
       if (snapshot.data == Readiness.ready) return widget.child;
       final loading = snapshot.connectionState != ConnectionState.done;
       return MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
         home: Scaffold(
-          body: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (loading) const CircularProgressIndicator(),
-                  const SizedBox(height: 16),
-                  Text(
-                    loading
-                        ? 'Connecting to Octane. The server may take a minute to start.'
-                        : snapshot.data == Readiness.offline
-                        ? 'Cannot connect. Check your internet connection.'
-                        : 'Octane is temporarily unavailable.',
-                  ),
-                  if (!loading)
-                    FilledButton(
-                      onPressed:
-                          () => setState(() {
-                            status = checkReadiness(widget.probe ?? ready);
-                          }),
-                      child: const Text('Retry'),
+          body: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const OctaneBrand(),
+                    const SizedBox(height: 24),
+                    if (loading) const LinearProgressIndicator(),
+                    const SizedBox(height: 16),
+                    Text(
+                      loading
+                          ? 'Connecting to Octane. The server may take a minute to start.'
+                          : snapshot.data == Readiness.offline
+                          ? 'Cannot connect. Check your internet connection.'
+                          : 'Octane is temporarily unavailable.',
                     ),
-                ],
+                    const SizedBox(height: 16),
+                    if (!loading)
+                      FilledButton(
+                        onPressed:
+                            () => setState(() {
+                              status = checkReadiness(widget.probe ?? ready);
+                            }),
+                        child: const Text('Retry'),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

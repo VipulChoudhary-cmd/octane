@@ -15,13 +15,14 @@ from app.services.station_discovery import eligible_availability_join, freshness
 
 def scope():
     return (
+        Station.active.is_(True),
         ST_Y(cast(Station.location, Geometry(srid=4326))).between(settings.STATION_SCOPE_SOUTH, settings.STATION_SCOPE_NORTH),
         ST_X(cast(Station.location, Geometry(srid=4326))).between(settings.STATION_SCOPE_WEST, settings.STATION_SCOPE_EAST),
     )
 
 
 def public_reports():
-    return and_(Report.verification_status.in_(["VERIFIED", "POSSIBLE"]), Report.moderation_state == "VISIBLE")
+    return and_(Report.verification_status.in_(["VERIFIED", "POSSIBLE", "ADMIN"]), Report.moderation_state == "VISIBLE")
 
 
 def public_images():
@@ -44,7 +45,7 @@ async def station_fuels(db, station_ids, now):
         return grouped
     rows = (await db.execute(select(
         Offering.station_id, FuelType.id, FuelType.name, FuelType.category,
-        Current.fuel_status, Current.reported_at,
+        Current.fuel_status, Current.reported_at, Current.report_verification,
         freshness_expression(Current.reported_at, now).label("freshness"),
     ).select_from(Offering).join(FuelType, Offering.fuel_type_id == FuelType.id)
         .outerjoin(Current, eligible_availability_join(Offering, Current))
@@ -54,7 +55,7 @@ async def station_fuels(db, station_ids, now):
         grouped[row.station_id].append(StationFuelAvailability(
             id=row.id, name=row.name, category=row.category,
             availability_status=row.fuel_status or "UNKNOWN",
-            reported_at=row.reported_at, freshness=row.freshness))
+            administrative=getattr(row, "report_verification", None) == "ADMIN", reported_at=row.reported_at, freshness=row.freshness))
     return grouped
 
 
@@ -91,7 +92,7 @@ async def reports_page(db, clauses, limit, offset, fuel_id=None, *, private=Fals
         reported_at=r.reported_at, verification_status=r.verification_status,
         items=fuels[r.id], evidence_count=count, moderation_state=r.moderation_state,
         moderation_reason=r.moderation_reason if private else None,
-        publicly_visible=r.moderation_state == "VISIBLE" and r.verification_status in ("VERIFIED", "POSSIBLE")) for r, name, count in rows],
+        publicly_visible=r.moderation_state == "VISIBLE" and r.verification_status in ("VERIFIED", "POSSIBLE", "ADMIN")) for r, name, count in rows],
         limit=limit, offset=offset, has_more=more)
 
 
@@ -107,9 +108,9 @@ async def evidence_page(db, clauses, limit, offset, *, private=False):
     fuels = await report_items(db, [r.id for _, r, _ in rows])
     return dict(items=[HistoryEvidence(id=i.id, station_id=r.station_id, station_name=name,
         report_id=r.id, uploaded_at=i.uploaded_at,
-        image_url=f"{settings.API_V1_STR}/images/{i.id}" if i.moderation_state == "VISIBLE" and r.moderation_state == "VISIBLE" and r.verification_status in ("VERIFIED", "POSSIBLE") else None,
+        image_url=f"{settings.API_V1_STR}/images/{i.id}" if i.moderation_state == "VISIBLE" and r.moderation_state == "VISIBLE" and r.verification_status in ("VERIFIED", "POSSIBLE", "ADMIN") else None,
         reported_at=r.reported_at, moderation_state=i.moderation_state,
         moderation_reason=(i.moderation_reason or r.moderation_reason) if private else None,
-        publicly_visible=i.moderation_state == "VISIBLE" and r.moderation_state == "VISIBLE" and r.verification_status in ("VERIFIED", "POSSIBLE"),
+        publicly_visible=i.moderation_state == "VISIBLE" and r.moderation_state == "VISIBLE" and r.verification_status in ("VERIFIED", "POSSIBLE", "ADMIN"),
         verification_status=r.verification_status, items=fuels[r.id]) for i, r, name in rows],
         limit=limit, offset=offset, has_more=more)

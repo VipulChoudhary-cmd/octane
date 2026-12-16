@@ -1,3 +1,4 @@
+import 'package:octane/core/theme/components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -105,11 +106,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Icon(Icons.local_gas_station, size: 56),
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: OctaneBrand(),
+                    ),
                     const SizedBox(height: 16),
                     Text(
                       widget.register ? 'Join Octane' : 'Welcome to Octane',
-                      style: Theme.of(context).textTheme.headlineSmall,
+                      style: Theme.of(context).textTheme.titleLarge,
                     ),
                     const SizedBox(height: 8),
                     const Text(
@@ -141,6 +145,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         const SizedBox(height: 12),
                         TextFormField(
                           controller: _name,
+                          textInputAction: TextInputAction.next,
                           enabled: !_busy,
                           maxLength: 255,
                           decoration: const InputDecoration(
@@ -157,11 +162,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       ],
                       TextFormField(
                         controller: _email,
+                        textInputAction: TextInputAction.next,
                         enabled: !_busy,
                         keyboardType: TextInputType.emailAddress,
                         autofillHints: const [AutofillHints.email],
                         autocorrect: false,
-                        decoration: const InputDecoration(labelText: 'Email'),
+                        decoration: const InputDecoration(
+                          prefixIcon: Icon(Icons.mail_outline_rounded),
+                          labelText: 'Email',
+                        ),
                         validator:
                             (value) =>
                                 value == null ||
@@ -174,6 +183,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       const SizedBox(height: 16),
                       TextFormField(
                         controller: _password,
+                        textInputAction:
+                            widget.register
+                                ? TextInputAction.next
+                                : TextInputAction.done,
                         enabled: !_busy,
                         obscureText: !_visible,
                         autofillHints: [
@@ -184,6 +197,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         enableSuggestions: false,
                         autocorrect: false,
                         decoration: InputDecoration(
+                          prefixIcon: const Icon(Icons.lock_outline_rounded),
                           labelText: 'Password',
                           suffixIcon: IconButton(
                             tooltip:
@@ -225,12 +239,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       ],
                       if (_error ?? state.error case final String message) ...[
                         const SizedBox(height: 16),
-                        Text(
-                          message,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.error,
-                          ),
-                        ),
+                        Notice(message, error: true),
                       ],
                       const SizedBox(height: 24),
                       FilledButton(

@@ -1,3 +1,4 @@
+import 'package:octane/core/theme/components.dart';
 import 'dart:async';
 
 import 'package:dio/dio.dart';
@@ -357,11 +358,13 @@ class _AddStationScreenState extends ConsumerState<AddStationScreen> {
       return Scaffold(
         appBar: AppBar(title: const Text('Add Station')),
         body: Center(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                const Icon(Icons.add_location_alt_outlined, size: 40),
+                const SizedBox(height: 16),
                 const Text(
                   'Log in or register to contribute a fuel station. You can browse the map as a guest.',
                 ),
@@ -406,9 +409,10 @@ class _AddStationScreenState extends ConsumerState<AddStationScreen> {
   Widget _buildForm(FuelCatalog catalog) => Form(
     key: _form,
     child: ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.all(16),
       children: [
-        const Text(
+        const Notice(
           'Contribute a station you can see nearby. New stations are unverified until reviewed.',
         ),
         const SizedBox(height: 12),
@@ -452,6 +456,8 @@ class _AddStationScreenState extends ConsumerState<AddStationScreen> {
                   .toList(),
         ),
         const SizedBox(height: 16),
+        Text('Station location', style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 8),
         Text(
           _gps == null
               ? 'GPS fix not available'
@@ -517,7 +523,7 @@ class _AddStationScreenState extends ConsumerState<AddStationScreen> {
               _selected!.latitude,
               _selected!.longitude,
             )!,
-            style: const TextStyle(color: Colors.orange),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
         const SizedBox(height: 12),
         if (_error != null)
@@ -526,7 +532,7 @@ class _AddStationScreenState extends ConsumerState<AddStationScreen> {
             child: Text(
               _error!,
               key: const Key('station-error'),
-              style: const TextStyle(color: Colors.orange),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ),
         if (_reviewed) ...[

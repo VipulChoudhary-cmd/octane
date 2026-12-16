@@ -20,7 +20,13 @@ class GpsReading {
 /// Service managing device location acquisition and permission checks.
 class LocationService {
   /// Request permission and fetch current high-accuracy device position.
-  Future<GpsReading> getCurrentLocation({Duration? timeLimit}) async {
+  Future<GpsReading> getCurrentLocation({Duration? timeLimit}) =>
+      _fix(LocationAccuracy.high, timeLimit);
+  Future<GpsReading> browse() => _fix(LocationAccuracy.medium, null);
+  Future<GpsReading> _fix(
+    LocationAccuracy accuracy,
+    Duration? timeLimit,
+  ) async {
     bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       throw Exception("Location services are disabled on device.");
@@ -41,10 +47,16 @@ class LocationService {
     }
 
     Position position = await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high,
+      desiredAccuracy: accuracy,
       timeLimit: timeLimit ?? const Duration(seconds: 20),
     );
 
+    // A browsing fix must never stand in for a fresh contribution fix.
+    if (accuracy == LocationAccuracy.high &&
+        DateTime.now().difference(position.timestamp).abs() >
+            const Duration(seconds: 20)) {
+      throw Exception('A fresh location is required. Please retry.');
+    }
     return GpsReading(
       latitude: position.latitude,
       longitude: position.longitude,

@@ -1,3 +1,5 @@
+import 'package:octane/features/stations/discovery_tools.dart';
+import 'package:octane/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:octane/startup.dart';
@@ -14,8 +16,11 @@ void main() async {
       (!EnvConfig.releaseUrl(EnvConfig.apiBaseUrl) ||
           !EnvConfig.authConfigured)) {
     runApp(
-      const MaterialApp(
-        home: Scaffold(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        debugShowCheckedModeBanner: false,
+        home: const Scaffold(
           body: Center(
             child: Text(
               'Invalid release configuration. Contact the app administrator.',
@@ -26,6 +31,7 @@ void main() async {
     );
     return;
   }
+  await loadPreferences();
   SupabaseClient? client;
   String? setupError;
   if (EnvConfig.authConfigured) {

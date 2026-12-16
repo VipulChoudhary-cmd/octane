@@ -25,8 +25,8 @@ class AvailabilityReport(Base):
     )
 
     # PostGIS report capture location
-    report_location = mapped_column(Geography(geometry_type="POINT", srid=4326), nullable=False)
-    gps_accuracy_meters: Mapped[float] = mapped_column(Float, nullable=False)
+    report_location = mapped_column(Geography(geometry_type="POINT", srid=4326), nullable=True)
+    gps_accuracy_meters: Mapped[float | None] = mapped_column(Float, nullable=True)
 
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     moderation_state: Mapped[str] = mapped_column(String(16), default="VISIBLE", server_default="VISIBLE", nullable=False)
@@ -36,7 +36,7 @@ class AvailabilityReport(Base):
     verification_status: Mapped[str] = mapped_column(
         String(32), default=VerificationStatus.POSSIBLE.value, nullable=False
     )
-    verification_distance_meters: Mapped[float] = mapped_column(Float, nullable=False)
+    verification_distance_meters: Mapped[float | None] = mapped_column(Float, nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False

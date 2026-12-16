@@ -9,6 +9,7 @@ class UserLocation(BaseModel):
     longitude: float = Field(..., ge=-180, le=180)
 
 class StationFuelAvailability(BaseModel):
+    administrative: bool = False
     id: uuid.UUID
     name: str
     category: str

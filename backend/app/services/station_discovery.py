@@ -29,5 +29,5 @@ def eligible_availability_join(offering, availability):
     return and_(
         offering.station_id == availability.station_id,
         offering.fuel_type_id == availability.fuel_type_id,
-        availability.report_verification.in_(["VERIFIED", "POSSIBLE"]),
+        availability.report_verification.in_(["VERIFIED", "POSSIBLE", "ADMIN"]),
     )

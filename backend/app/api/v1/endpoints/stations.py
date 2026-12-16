@@ -93,7 +93,7 @@ async def get_nearby_stations(
             ST_X(cast(FuelStation.location, Geometry(srid=4326))).label("longitude"),
             ST_Distance(FuelStation.location, user_geography).label("distance_m"),
         )
-        .where(ST_DWithin(FuelStation.location, user_geography, radius_m))
+        .where(FuelStation.active.is_(True), ST_DWithin(FuelStation.location, user_geography, radius_m))
         .where(
             ST_Y(cast(FuelStation.location, Geometry(srid=4326))).between(settings.STATION_SCOPE_SOUTH, settings.STATION_SCOPE_NORTH),
             ST_X(cast(FuelStation.location, Geometry(srid=4326))).between(settings.STATION_SCOPE_WEST, settings.STATION_SCOPE_EAST),

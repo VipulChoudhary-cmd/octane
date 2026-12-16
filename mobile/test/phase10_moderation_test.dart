@@ -173,6 +173,7 @@ Future<void> mount(
     ProviderScope(
       overrides: [
         authControllerProvider.overrideWith((ref) => auth),
+        pendingPhotoStoreProvider.overrideWithValue(MemoryPhotoStore()),
         apiClientProvider.overrideWithValue(api.client(auth)),
         currentProfileProvider.overrideWith(
           (ref) async => {
@@ -333,7 +334,7 @@ void main() {
     (tester) async {
       final api = ReviewApi();
       await mount(tester, const AdminScreen(), api);
-      expect(find.textContaining('Source: OSM'), findsOneWidget);
+      expect(find.textContaining('OpenStreetMap · Unverified'), findsOneWidget);
       await tester.tap(find.text('Verify station'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Confirm'));

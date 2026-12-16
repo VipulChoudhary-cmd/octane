@@ -1,3 +1,4 @@
+import 'package:octane/features/admin/operations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,9 +38,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     navigatorKey: _rootNavigatorKey,
     initialLocation: '/map',
     routes: [
+      GoRoute(path: '/dashboard', builder: (_, __) => const Dashboard()),
       GoRoute(
         path: '/admin',
-        builder: (_, __) => const AdminScreen(),
+        builder:
+            (_, state) => AdminScreen(
+              section: state.uri.queryParameters['section'] ?? 'stations',
+            ),
         routes: [
           GoRoute(
             path: 'stations/:id',
@@ -63,6 +68,32 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               register: true,
               returnTo: state.uri.queryParameters['from'] ?? '/profile',
             ),
+      ),
+      // A station can be pushed above a root-level admin page. Re-entering
+      // the shell there would mount a second navigator with the same key.
+      GoRoute(
+        path: '/stations/:stationId',
+        builder:
+            (_, state) => ScaffoldWithBottomNavBar(
+              child: StationDetailsScreen(
+                stationId: state.pathParameters['stationId']!,
+                preview:
+                    state.extra is FuelStation
+                        ? state.extra as FuelStation
+                        : null,
+              ),
+            ),
+        routes: [
+          GoRoute(
+            path: 'gallery',
+            builder:
+                (_, state) => ScaffoldWithBottomNavBar(
+                  child: StationGalleryScreen(
+                    stationId: state.pathParameters['stationId']!,
+                  ),
+                ),
+          ),
+        ],
       ),
       ShellRoute(
         navigatorKey: _shellNavigatorKey,
@@ -94,26 +125,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 ),
             ],
           ),
-          GoRoute(
-            path: '/stations/:stationId',
-            builder:
-                (_, state) => StationDetailsScreen(
-                  stationId: state.pathParameters['stationId']!,
-                  preview:
-                      state.extra is FuelStation
-                          ? state.extra as FuelStation
-                          : null,
-                ),
-            routes: [
-              GoRoute(
-                path: 'gallery',
-                builder:
-                    (_, state) => StationGalleryScreen(
-                      stationId: state.pathParameters['stationId']!,
-                    ),
-              ),
-            ],
-          ),
         ],
       ),
     ],
@@ -139,28 +150,28 @@ class ScaffoldWithBottomNavBar extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const OsmAttribution(),
-          BottomNavigationBar(
-            currentIndex: _calculateSelectedIndex(context),
-            onTap: (index) => _onItemTapped(index, context),
-            items: const [
-              BottomNavigationBarItem(
+          NavigationBar(
+            selectedIndex: _calculateSelectedIndex(context),
+            onDestinationSelected: (index) => _onItemTapped(index, context),
+            destinations: const [
+              NavigationDestination(
                 icon: Icon(Icons.map_outlined),
-                activeIcon: Icon(Icons.map),
+                selectedIcon: Icon(Icons.map_rounded),
                 label: 'Map',
               ),
-              BottomNavigationBarItem(
+              NavigationDestination(
                 icon: Icon(Icons.near_me_outlined),
-                activeIcon: Icon(Icons.near_me),
+                selectedIcon: Icon(Icons.near_me_rounded),
                 label: 'Nearby',
               ),
-              BottomNavigationBarItem(
+              NavigationDestination(
                 icon: Icon(Icons.add_circle_outline),
-                activeIcon: Icon(Icons.add_circle),
+                selectedIcon: Icon(Icons.add_circle_rounded),
                 label: 'Add',
               ),
-              BottomNavigationBarItem(
+              NavigationDestination(
                 icon: Icon(Icons.person_outline),
-                activeIcon: Icon(Icons.person),
+                selectedIcon: Icon(Icons.person_rounded),
                 label: 'Profile',
               ),
             ],
@@ -194,35 +205,5 @@ class ScaffoldWithBottomNavBar extends StatelessWidget {
         GoRouter.of(context).go('/profile');
         break;
     }
-  }
-}
-
-/// Simple Phase 1 placeholder screen.
-class PlaceholderScreen extends StatelessWidget {
-  final String title;
-  final IconData icon;
-
-  const PlaceholderScreen({super.key, required this.title, required this.icon});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 64, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(height: 16),
-            Text(title, style: Theme.of(context).textTheme.headlineSmall),
-            const SizedBox(height: 8),
-            const Text(
-              "Octane Phase 1 Foundation",
-              style: TextStyle(color: Colors.grey),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
