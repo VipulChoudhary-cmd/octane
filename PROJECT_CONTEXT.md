@@ -1,3 +1,9 @@
+# Phase 15 production release · 16 December 2026
+
+[Deployment and recovery report](docs/PHASE_15_PRODUCTION_DEPLOYMENT_REPORT.md). This status supersedes the historical checkpoints below. GitHub main release 2743734 is live on Render at https://octane-nerul.onrender.com/api/v1. Supabase is at 20261215_07 after encrypted backup and isolated restore. Live reads and health passed with the development stack subsequently stopped and cloud readiness reconfirmed. All three profiles retain their original roles. Production has no administrator yet. An explicit owner-approved grant is needed for dashboard access.
+
+Signed Android 0.2.0+11 is at D:/octane/output/Octane-Production-Phase15.apk. The original production certificate and package match. No phone was attached. Installation, existing-account access, Wi-Fi and cellular checks, favourites, privileged UI, genuine in-range reporting, camera and navigation remain unverified on this release.
+
 # Octane · Phase 14.5 local review · 16 December 2026
 
 See [Phase 14.5 implementation, Android runbook and future release steps](docs/PHASE_14_5_IMPLEMENTATION_REPORT.md). This supersedes the Phase 14 database and device status below. Local Docker development and test PostGIS are at 20261215_07. The USB-only Octane Local 14.5 debug build is installed separately on RMX2001. Keep the private .local/phone14 overlay, local auth and loopback reverse connection together. Existing cloud deployment is unchanged. Manual acceptance and explicit authorization are required before any commit, push or deployment.
