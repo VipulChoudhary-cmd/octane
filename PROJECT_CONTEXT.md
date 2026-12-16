@@ -1,3 +1,7 @@
+# Phase 15.2 · Production coverage live · 16 December 2026
+
+[Deployment, verification, field workflow and rollback](docs/PHASE_15_2_PRODUCTION_EXPANSION_REPORT.md). Production has 11 active stations and one preserved inactive record. Sanpada added three and Seawoods two. Render runs 2743734 with expanded latitude 19.009–19.0685. GitHub implementation d01f75b. Supabase remains at 20261215_07 with one active administrator. Both production dry runs passed, with zero writes proposed on replay. The existing production APK loaded 11 stations on RMX2001 over Wi-Fi with the local backend stopped. Admin editing and offering controls opened. The five new stations require physical verification and admin product assignment before reporting. Cellular and field submissions remain untested. This supersedes earlier release and approval notes.
+
 # Phase 15.1 · Local geographical expansion · 16 December 2026
 
 [Expansion report and production procedure](docs/PHASE_15_1_GEOGRAPHICAL_EXPANSION_REPORT.md). Development now has 13 stations. Sanpada added three and Seawoods added two, with two more already present. The five new OSM sites have no confirmed products or reports. Browse with filters cleared. Verify on site and add confirmed offerings through administration before reporting. Repeat apply made no changes. Phase 15 remains live with the old scope. Production needs approval for a backed-up, insert-only update and Render scope configuration. No migration or new APK required.
