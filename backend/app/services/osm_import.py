@@ -39,13 +39,22 @@ def bounds():
             settings.STATION_SCOPE_NORTH, settings.STATION_SCOPE_EAST]
 
 
-def overpass_query():
+# Operational windows around OSM place nodes, south/west/north/east.
+AREAS = {
+    "sanpada": (19.055, 73.002, 19.0685, 73.018),
+    "seawoods": (19.009, 73.007, 19.027, 73.029),
+}
+
+
+def overpass_query(areas=()):
     south, west, north, east = bounds()
     if not all(math.isfinite(v) for v in bounds()) or not (-90 <= south < north <= 90 and -180 <= west < east <= 180):
         raise OsmImportError("Invalid configured station boundary")
-    bbox = ",".join(f"{v:g}" for v in bounds())
+    boxes = [AREAS[a] for a in areas] or [bounds()]
+    bboxes = [",".join(map(str, box)) for box in boxes]
     return ('[out:json][timeout:25][maxsize:16777216];\n(\n' +
-            "\n".join(f'  {t}["amenity"="fuel"]({bbox});' for t in ELEMENT_TYPES) +
+            "\n".join(f'  {t}["amenity"="{kind}"]({bbox});'
+                      for bbox in bboxes for kind in ("fuel", "charging_station") for t in ELEMENT_TYPES) +
             '\n);\nout meta center;\nout count;')
 
 
@@ -68,9 +77,9 @@ def validate_response(data, *, require_count=False):
     return raw
 
 
-async def fetch_overpass(*, client=None):
+async def fetch_overpass(*, client=None, areas=()):
     """One bounded POST; no retries or endpoint rotation, including on 429/504."""
-    query = overpass_query()
+    query = overpass_query(areas)
     endpoint = settings.OSM_OVERPASS_ENDPOINT
     url = httpx.URL(endpoint)
     if url.scheme != "https" or not url.host or url.username or url.password or url.query:
@@ -98,7 +107,7 @@ async def fetch_overpass(*, client=None):
             raise OsmImportError("Overpass returned invalid JSON; no data imported") from None
         validate_response(data, require_count=True)
         data["octane_retrieval"] = dict(retrieved_at=datetime.now(timezone.utc).isoformat(),
-            endpoint=endpoint, query=query, bbox=bounds(), attribution=ATTRIBUTION, license=LICENSE_URL)
+            endpoint=endpoint, query=query, bbox=bounds(), areas=list(areas), attribution=ATTRIBUTION, license=LICENSE_URL)
         return data
     if client is not None:
         return await request(client)
@@ -124,6 +133,11 @@ def fuel_mapping(tags, catalog):
         else:
             issues[key] = dict(value=value, reason=("unsupported or ambiguous product/grade" if affirmative
                 else "unrecognized affirmative value") if not code else "inactive/missing catalog code or ambiguous value")
+    # A generic charger gives no evidence of its AC/DC product.
+    for socket, code in (("socket:type2_combo", "EV_FAST_DC"), ("socket:type2", "EV_SLOW_AC")):
+        value = tags.get(socket, "").casefold()
+        if code in catalog and (value == "yes" or (value.isdecimal() and value.strip("0"))):
+            codes.add(code)
     return sorted(codes), issues
 
 
@@ -143,6 +157,7 @@ class Candidate:
     fuel_codes: list
     fuel_issues: dict
     warnings: list = field(default_factory=list)
+    localities: list = field(default_factory=list)
 
     @property
     def identity(self):
@@ -158,9 +173,9 @@ def normalize_element(element, catalog):
     tags = element.get("tags")
     if not isinstance(tags, dict) or any(not isinstance(k, str) or not isinstance(v, str) for k, v in tags.items()):
         raise OsmImportError("Invalid/missing OSM tags")
-    tags = {k: clean(v) for k, v in tags.items() if k in TAG_KEYS or k.startswith("fuel:")}
-    if tags.get("amenity") != "fuel":
-        raise OsmImportError("Element is not amenity=fuel")
+    tags = {k: clean(v) for k, v in tags.items() if k in TAG_KEYS or k.startswith(("fuel:", "socket:")) or k in {"name:en", "access", "fee", "branch"}}
+    if tags.get("amenity") not in {"fuel", "charging_station"}:
+        raise OsmImportError("Unsupported station amenity")
     position = element if element["type"] == "node" else element.get("center")
     if not isinstance(position, dict):
         raise OsmImportError("Missing representative coordinates")
@@ -170,9 +185,9 @@ def normalize_element(element, catalog):
     try:
         check_scope(lat, lon)
     except HTTPException:
-        raise OsmImportError("OUT_OF_SCOPE: outside configured Nerul development rectangle") from None
+        raise OsmImportError("OUT_OF_SCOPE: outside configured service envelope") from None
     brand, operator = tags.get("brand", ""), tags.get("operator", "")
-    name = tags.get("name") or brand or operator or "Unnamed fuel station (OpenStreetMap)"
+    name = tags.get("name") or tags.get("name:en") or brand or operator or "Unnamed fuel station (OpenStreetMap)"
     address = ", ".join(dict.fromkeys(tags[k] for k in ADDRESS_KEYS if tags.get(k)))
     warnings = []
     # Retain original tags in provenance, but do not overflow existing columns.
@@ -195,18 +210,23 @@ def normalize_element(element, catalog):
                      lat, lon, version, timestamp, tags, codes, issues, warnings)
 
 
-async def plan_import(db, data):
+async def plan_import(db, data, *, areas=()):
     raw = validate_response(data, require_count=bool(data.get("octane_retrieval")) if isinstance(data, dict) else False)
     catalog = {f.code: f.id for f in (await db.scalars(select(FuelType).where(FuelType.is_active.is_(True)))).all()}
     report = dict(source="OpenStreetMap", attribution=ATTRIBUTION, license=LICENSE_URL,
         generated_at=datetime.now(timezone.utc).isoformat(), retrieval=data.get("octane_retrieval"),
         osm_base=data.get("osm3s", {}).get("timestamp_osm_base") if isinstance(data.get("osm3s"), dict) else None,
-        bbox=bounds(), scope_limitation="Approximate development rectangle, not an administrative boundary",
+        bbox=bounds(), areas={a: AREAS[a] for a in areas}, scope_limitation="Approximate development rectangle, not an administrative boundary",
         raw_elements=len(raw), invalid=[], candidates=[], seed_review=[], status="planned", applied=False)
     candidates = []
     for index, element in enumerate(raw):
         try:
-            candidates.append(normalize_element(element, catalog))
+            candidate = normalize_element(element, catalog)
+            candidate.localities = [a for a in areas for s, w, n, e in [AREAS[a]]
+                                    if s <= candidate.latitude <= n and w <= candidate.longitude <= e]
+            if areas and not candidate.localities:
+                raise OsmImportError(f"OUT_OF_SCOPE: {candidate.identity} outside selected localities")
+            candidates.append(candidate)
         except OsmImportError as error:
             report["invalid"].append(dict(index=index, reason=str(error)))
     identities = Counter(c.identity for c in candidates)
@@ -237,6 +257,10 @@ async def plan_import(db, data):
             station = await db.get(FuelStation, source.station_id)
             entry.update(station_id=str(source.station_id), verification_status=station.verification_status,
                 is_verified=station.is_verified, action="unchanged", reason="Exact OSM identity; station fields protected")
+            if areas:  # Expansion is strictly append-only, including on later reruns.
+                entry["new_fuel_codes"] = []
+                report["candidates"].append(entry)
+                continue
             previous_time = source.modified_at
             incoming_time = datetime.fromisoformat(c.modified_at) if c.modified_at else None
             stale = ((source.version is not None and (c.version is None or c.version < source.version)) or
@@ -284,6 +308,8 @@ async def plan_import(db, data):
 
 def summarize(report):
     actions = Counter(e["action"] for e in report["candidates"])
+    report["locality_counts"] = {a: sum(a in c["localities"] for c in report["candidates"])
+                                 for a in report["areas"]}
     report["summary"] = dict(raw_elements=report["raw_elements"], valid_candidates=len(report["candidates"]),
         malformed_or_invalid=sum(not e["reason"].startswith("OUT_OF_SCOPE") for e in report["invalid"]),
         out_of_scope=sum(e["reason"].startswith("OUT_OF_SCOPE") for e in report["invalid"]),
@@ -330,10 +356,11 @@ async def persist_plan(db, report):
 def markdown_report(report):
     def safe(value):
         return str(value if value is not None else "").replace("|", "\\|").replace("\n", " ").replace("\r", " ")
-    lines = ["# Nerul OpenStreetMap import report", "", f'Status: **{report["status"]}**. Applied: **{report["applied"]}**.', "",
+    lines = ["# Octane OpenStreetMap import report", "", f'Status: **{report["status"]}**. Applied: **{report["applied"]}**.', "",
         f"{ATTRIBUTION}. [Source and license]({LICENSE_URL}).", "",
         f'Generated: {report["generated_at"]}. Retrieval: {json.dumps(report["retrieval"], ensure_ascii=False)}', "",
         f'Configured bbox (south, west, north, east): {report["bbox"]}. {report["scope_limitation"]}.', "",
+        f'Locality windows: {report["areas"]}. Counts: {report["locality_counts"]}.', "",
         "OSM mapping does not establish physical existence, verification or current fuel stock. Way/relation centers may differ from entrances.", "",
         "| Metric | Count |", "|---|---:|", *[f"| {k} | {v} |" for k, v in report["summary"].items()], "",
         "## Candidate decisions", "", "| Identity | Name / brand / operator | Coordinates / address | Fuels | Action / reason |", "|---|---|---|---|---|"]

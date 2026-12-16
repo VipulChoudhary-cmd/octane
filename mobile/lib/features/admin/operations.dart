@@ -273,7 +273,7 @@ class _EditorState extends ConsumerState<_Editor> {
             error =
                 body is Map && body['detail'] is String
                     ? body['detail']
-                    : 'Check required fields and Nerul coordinates. Retry unchanged if disconnected.',
+                    : 'Check required fields and Navi Mumbai coordinates. Retry unchanged if disconnected.',
       );
     } catch (_) {
       if (mounted) setState(() => error = 'Check access and retry.');
@@ -286,7 +286,7 @@ class _EditorState extends ConsumerState<_Editor> {
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(16),
     children: [
-      const Text('Tap the map to set the station location in Nerul.'),
+      const Text('Tap the map to set the station location in Navi Mumbai.'),
       const SizedBox(height: 12),
       ClipRRect(
         borderRadius: BorderRadius.circular(16),

@@ -515,7 +515,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                                 child: Text(
                                   data.location.fix == null
                                       ? 'Nerul · GPS unavailable'
-                                      : 'Nerul · station coverage',
+                                      : 'Station coverage',
                                 ),
                               ),
                               IconButton(
@@ -595,7 +595,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                                           onPressed: _browseCoverage,
                                           icon: const Icon(Icons.map_outlined),
                                           label: const Text(
-                                            'Show Nerul stations',
+                                            'Show station coverage',
                                           ),
                                         ),
                                       if (ref.watch(adminProvider))

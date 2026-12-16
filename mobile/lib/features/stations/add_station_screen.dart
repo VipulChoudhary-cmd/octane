@@ -506,7 +506,7 @@ class _AddStationScreenState extends ConsumerState<AddStationScreen> {
           ),
         Text(
           'Tap the map to position the station. Stay within ${catalog.policy.maxDistance.round()} m effective distance of your GPS fix. '
-          'Nerul development area: ${catalog.policy.south}–${catalog.policy.north} N, ${catalog.policy.west}–${catalog.policy.east} E. '
+          'Navi Mumbai development area: ${catalog.policy.south}–${catalog.policy.north} N, ${catalog.policy.west}–${catalog.policy.east} E. '
           'This approximate boundary is not administrative.',
         ),
         if (_gps != null &&

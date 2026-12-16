@@ -41,7 +41,7 @@ def main():
             if table not in {"fuel_stations", "station_fuel_types"}:
                 assert before[table] == current[table], f"Unexpected mutation in {table}"
         if "osm_station_sources" in before:
-            assert before["osm_station_sources"] == current["osm_station_sources"], "Source rows changed"
+            assert set(before["osm_station_sources"]) <= set(current["osm_station_sources"]), "Source rows changed"
         assert before["view_hash"] == current["view_hash"], "Availability view changed"
         print("Every pre-existing row and current availability view preserved.")
     if args.save:

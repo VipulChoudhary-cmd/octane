@@ -69,10 +69,10 @@ class Settings(BaseSettings):
     STATION_MAX_EFFECTIVE_DISTANCE_M: float = Field(default=150.0, gt=0, allow_inf_nan=False)
     STATION_DUPLICATE_STRONG_M: float = Field(default=30.0, gt=0, allow_inf_nan=False)
     STATION_DUPLICATE_REVIEW_M: float = Field(default=100.0, gt=0, allow_inf_nan=False)
-    # Approximate development rectangle, NOT an administrative Nerul boundary.
+    # Approximate development rectangle, NOT an administrative boundary.
     # The bounded OSM pilot reuses it; review geography before expanding the pilot.
-    STATION_SCOPE_SOUTH: float = Field(default=19.015, ge=-90, le=90, allow_inf_nan=False)
-    STATION_SCOPE_NORTH: float = Field(default=19.055, ge=-90, le=90, allow_inf_nan=False)
+    STATION_SCOPE_SOUTH: float = Field(default=19.009, ge=-90, le=90, allow_inf_nan=False)
+    STATION_SCOPE_NORTH: float = Field(default=19.0685, ge=-90, le=90, allow_inf_nan=False)
     STATION_SCOPE_WEST: float = Field(default=72.995, ge=-180, le=180, allow_inf_nan=False)
     STATION_SCOPE_EAST: float = Field(default=73.035, ge=-180, le=180, allow_inf_nan=False)
 

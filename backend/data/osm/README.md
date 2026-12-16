@@ -1,4 +1,6 @@
-# Local Nerul OSM import artifacts
+# Local OSM import artifacts
+
+For the insert-only Sanpada and Seawoods workflow, see the [Phase 15.1 report](../../../docs/PHASE_15_1_GEOGRAPHICAL_EXPANSION_REPORT.md).
 
 Generated snapshots and machine-readable planning/apply/repeat reports are ignored.
 They may be reproduced with the CLI documented in the root README. Synthetic

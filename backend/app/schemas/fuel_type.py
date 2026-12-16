@@ -23,7 +23,7 @@ class StationCreationPolicy(BaseModel):
     scope_north: float
     scope_west: float
     scope_east: float
-    scope_description: str = "Configurable Nerul development rectangle; not an administrative boundary"
+    scope_description: str = "Configurable Navi Mumbai development rectangle; not an administrative boundary"
 
 
 class FuelCatalogResponse(BaseModel):

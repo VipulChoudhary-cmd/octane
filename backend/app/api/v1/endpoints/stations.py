@@ -56,7 +56,7 @@ async def get_nearby_stations(
     limit: int = Query(default=100, ge=1, le=200),
     db: AsyncSession = Depends(get_db),
 ) -> NearbyStationsResponse:
-    """Public Nerul discovery. Fuel selections use ANY; state must match that fuel.
+    """Public Navi Mumbai discovery. Fuel selections use ANY; state must match that fuel.
 
     AVAILABLE/UNAVAILABLE/LIMITED require a FRESH report. UNKNOWN includes no
     eligible report. STALE preserves the last state older than the legacy 6h window.

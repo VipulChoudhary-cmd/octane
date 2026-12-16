@@ -1,3 +1,7 @@
+# Phase 15.1 · Local geographical expansion · 16 December 2026
+
+[Expansion report and production procedure](docs/PHASE_15_1_GEOGRAPHICAL_EXPANSION_REPORT.md). Development now has 13 stations. Sanpada added three and Seawoods added two, with two more already present. The five new OSM sites have no confirmed products or reports. Browse with filters cleared. Verify on site and add confirmed offerings through administration before reporting. Repeat apply made no changes. Phase 15 remains live with the old scope. Production needs approval for a backed-up, insert-only update and Render scope configuration. No migration or new APK required.
+
 # Phase 15 production release · 16 December 2026
 
 [Deployment and recovery report](docs/PHASE_15_PRODUCTION_DEPLOYMENT_REPORT.md). This status supersedes the historical checkpoints below. GitHub main release 2743734 is live on Render at https://octane-nerul.onrender.com/api/v1. Supabase is at 20261215_07 after encrypted backup and isolated restore. Live reads and health passed with the development stack subsequently stopped and cloud readiness reconfirmed. All three profiles retain their original roles. Production has no administrator yet. An explicit owner-approved grant is needed for dashboard access.

@@ -12,12 +12,14 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from app.core.config import settings
 from app.services.contribution_reliability import station_write_lock
 from app.services.osm_import import (
-    OsmImportError, fetch_overpass, markdown_report, persist_plan, plan_import, validate_response,
+    AREAS, OsmImportError, fetch_overpass, markdown_report, persist_plan, plan_import, validate_response,
 )
 
 
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--area", choices=AREAS, action="append", default=[],
+                   help="Repeat to combine locality windows in one insert-only plan")
     p.add_argument("--input", type=Path, help="Previously saved Overpass JSON; no network request")
     p.add_argument("--snapshot", type=Path, help="Save a successful validated retrieval for reuse")
     mode = p.add_mutually_exclusive_group()
@@ -39,7 +41,7 @@ def target_database(url, *, apply, expected):
     return label
 
 
-async def execute_import(sessions, data, *, apply=False, announce=None):
+async def execute_import(sessions, data, *, apply=False, areas=(), announce=None):
     async with sessions() as db:
         async with db.begin():
             if apply:
@@ -48,7 +50,7 @@ async def execute_import(sessions, data, *, apply=False, announce=None):
                 await db.execute(text("LOCK TABLE fuel_stations IN SHARE ROW EXCLUSIVE MODE"))
             else:
                 await db.execute(text("SET TRANSACTION READ ONLY"))
-            report = await plan_import(db, data)
+            report = await plan_import(db, data, areas=areas)
             if announce:
                 announce(report)
             if apply:
@@ -74,8 +76,10 @@ async def run(args):
         if args.fetch_only and not args.snapshot:
             raise OsmImportError("--fetch-only requires --snapshot PATH")
         label = None if args.fetch_only else target_database(settings.DATABASE_URL, apply=args.apply, expected=args.expect_database)
-        data = json.loads(args.input.read_text(encoding="utf-8-sig")) if args.input else await fetch_overpass()
+        data = json.loads(args.input.read_text(encoding="utf-8-sig")) if args.input else await fetch_overpass(areas=args.area)
         validate_response(data, require_count=bool(data.get("octane_retrieval")) if isinstance(data, dict) else False)
+        if data.get("octane_retrieval") and set(data["octane_retrieval"].get("areas", [])) != set(args.area):
+            raise OsmImportError("Use the same --area selection as the retrieved snapshot")
         if args.snapshot:
             save_json(args.snapshot, data)
         if args.fetch_only:
@@ -84,7 +88,7 @@ async def run(args):
         print(f"Target database: {label}. Mode: {'APPLY' if args.apply else 'DRY RUN (read only)'}. Returns no credentials.", flush=True)
         engine = create_async_engine(settings.DATABASE_URL, echo=False)
         sessions = async_sessionmaker(engine, expire_on_commit=False)
-        report = await execute_import(sessions, data, apply=args.apply,
+        report = await execute_import(sessions, data, apply=args.apply, areas=args.area,
             announce=lambda r: print("Proposed operations before persistence: " + json.dumps(r["summary"], sort_keys=True), flush=True))
         report["target_database"] = label
         save_json(args.report_prefix.with_suffix(".json"), report)

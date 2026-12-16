@@ -40,7 +40,7 @@ async def test_retrieval_query_headers_metadata_and_completion(monkeypatch):
         seen.append(request)
         assert request.headers["user-agent"].startswith("Octane-")
         assert request.method == "POST" and b"out+meta+center" in request.content
-        assert b"19.016%2C72.995%2C19.055%2C73.035" in request.content
+        assert b"19.016%2C72.995%2C19.0685%2C73.035" in request.content
         return httpx.Response(200, json=fixture())
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
         data = await osm.fetch_overpass(client=client)
@@ -98,7 +98,7 @@ def test_nodes_ways_relations_and_stable_namespaces(index):
 
 
 @pytest.mark.parametrize("changes", [dict(lat=None), dict(lat=True), dict(lat="19.03"), dict(lat=float("nan")),
-    dict(lon=float("inf")), dict(lat=91), dict(lon=-181), dict(lat=19.06), dict(lon=72.99),
+    dict(lon=float("inf")), dict(lat=91), dict(lon=-181), dict(lat=19.08), dict(lon=72.99),
     dict(type="way"), dict(type="relation", center={}), dict(type="area"), dict(id=True), dict(id=0),
     dict(tags=None), dict(tags={"amenity": "cafe"}), dict(version=0), dict(timestamp="bad"),
     dict(timestamp="2026-12-01T00:00:00")])
@@ -204,7 +204,7 @@ async def test_real_cli_partial_review_exit_and_geographic_rejections(osm_db, mo
     monkeypatch.setattr(settings, "DATABASE_URL", engine.url.render_as_string(hide_password=False))
     monkeypatch.setattr(settings, "ENVIRONMENT", "development")
     input_file = tmp_path / "review.json"
-    input_file.write_text(json.dumps(dataset(node(lat=19.06), node(lat=None), node(), node())), encoding="utf-8")
+    input_file.write_text(json.dumps(dataset(node(lat=19.08), node(lat=None), node(), node())), encoding="utf-8")
     before = await counts(sessions)
     prefix = tmp_path / "review"
     status = await run(parser().parse_args(["--input", str(input_file), "--apply", "--expect-database", engine.url.database,
@@ -377,3 +377,58 @@ async def test_real_imported_discovery_search_details_filters_history_and_unknow
                 fuel_type_id=PETROL, availability_status="AVAILABLE", latitude=e["latitude"], longitude=e["longitude"], gps_accuracy_meters=5))
             assert invalid.status_code == 422
     assert (await client.get('/api/v1/users/me/stats', headers=headers)).json() == before_stats
+
+
+def test_charger_requires_explicit_socket():
+    catalog = {"EV_FAST_DC": 1, "EV_SLOW_AC": 2}
+    tags = {"amenity": "charging_station", "name:en": "Test charger"}
+    charger = osm.normalize_element(node(tags=tags), catalog)
+    assert charger.name == "Test charger" and not charger.fuel_codes
+    tags.update({"socket:type2_combo": "2", "socket:type2": "no"})
+    assert osm.normalize_element(node(tags=tags), catalog).fuel_codes == ["EV_FAST_DC"]
+    for kind in osm.ELEMENT_TYPES:
+        assert f'{kind}["amenity"="charging_station"]' in osm.overpass_query(["sanpada"])
+
+
+async def test_expansion_windows_and_insert_only_replay(osm_db):
+    client, _, _, sessions = osm_db
+    areas = ["sanpada", "seawoods"]
+    first = node(lat=19.067, lon=73.01, tags={"amenity": "fuel"})
+    second = node(id=first["id"] + 1, lat=19.013, lon=73.013, tags={"amenity": "charging_station"})
+    data = dataset(first, second, node(id=first["id"] + 2, lat=19.04))
+    result = await execute_import(sessions, data, areas=areas, apply=True)
+    assert result["locality_counts"] == {"sanpada": 1, "seawoods": 1}
+    assert result["summary"]["out_of_scope"] == 1 and result["executed"]["inserted"] == 2
+    first["tags"]["fuel:cng"] = "yes"
+    replay = await execute_import(sessions, data, areas=areas, apply=True)
+    assert replay["summary"]["unchanged"] == 2 and not any(replay["executed"].values())
+    for entry in result["candidates"]:
+        response = await client.get("/api/v1/stations/nearby", params={
+            "latitude": entry["latitude"], "longitude": entry["longitude"], "radius_m": 100})
+        assert [(s["id"], s["fuel_types"]) for s in response.json()["stations"]] == [(entry["station_id"], [])]
+
+
+async def test_expansion_admin_can_complete_unknown_offering(osm_db):
+    from sqlalchemy.ext.asyncio import AsyncSession
+    from app.api.v1.endpoints.operations import StationEdit, edit
+    from app.api.v1.endpoints.moderation import FuelAddition, add_fuel
+    from app.models import User
+
+    _, _, engine, _ = osm_db
+    # Keep endpoint commits inside an outer transaction on the isolated test DB.
+    async with engine.connect() as conn, conn.begin() as transaction:
+        async with AsyncSession(conn, expire_on_commit=False, join_transaction_mode="create_savepoint") as db:
+            admin = User(name="Test", email=f"{uuid.uuid4()}@example.invalid", role="ADMIN")
+            db.add(admin)
+            data = dataset(node(lat=19.067, lon=73.01, tags={"amenity": "fuel"}))
+            plan = await osm.plan_import(db, data, areas=["sanpada"])
+            await osm.persist_plan(db, plan)
+            sid = uuid.UUID(plan["candidates"][0]["station_id"])
+            reason = "Isolated station editor test"
+            await edit(sid, StationEdit(name="Test station", brand="", address="", city="Navi Mumbai",
+                       state="Maharashtra", country="India", latitude=19.067, longitude=73.01, reason=reason), admin, db)
+            await add_fuel(sid, FuelAddition(fuel_type_id=PETROL, reason=reason), admin, db)
+            assert (await db.get(FuelStation, sid)).name == "Test station"
+            assert (await db.get(StationFuelType, (sid, uuid.UUID(PETROL)))).is_available_product
+            assert not await db.scalar(text("SELECT count(*) FROM availability_reports WHERE station_id=:sid"), {"sid": sid})
+        await transaction.rollback()

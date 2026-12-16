@@ -20,7 +20,7 @@ def point(latitude: float, longitude: float):
 def check_scope(latitude: float, longitude: float) -> None:
     if not (settings.STATION_SCOPE_SOUTH <= latitude <= settings.STATION_SCOPE_NORTH
             and settings.STATION_SCOPE_WEST <= longitude <= settings.STATION_SCOPE_EAST):
-        raise HTTPException(422, "Station is outside the supported Nerul development boundary")
+        raise HTTPException(422, "Station is outside the supported Navi Mumbai development boundary")
 
 
 def normalized(value: str) -> str:
