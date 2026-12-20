@@ -309,12 +309,12 @@ async def plan_import(db, data, *, areas=()):
         matches = []
         comparisons = []
         distances = {}
-        if candidates:
+        for start in range(0,len(candidates),1000):
             points = values(column('identity', String),column('latitude', Float),column('longitude', Float)).data(
-                [(c.identity,c.latitude,c.longitude) for c in candidates]).alias('incoming_points')
-            distances = dict((await db.execute(select(points.c.identity,
+                [(c.identity,c.latitude,c.longitude) for c in candidates[start:start+1000]]).alias('incoming_points')
+            distances.update(dict((await db.execute(select(points.c.identity,
                 ST_Distance(FuelStation.location,point(points.c.latitude,points.c.longitude)))
-                .select_from(points.join(FuelStation.__table__,true())).where(FuelStation.id==seed.id))).all())
+                .select_from(points.join(FuelStation.__table__,true())).where(FuelStation.id==seed.id))).all()))
         for c in candidates:
             distance = distances[c.identity]
             comparisons.append(dict(identity=c.identity, distance_m=round(distance, 2),

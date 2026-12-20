@@ -1,5 +1,10 @@
 # Local OSM import artifacts
 
+For statewide extraction, bounded map loading and the verified production import,
+see [Maharashtra mapping](../../../docs/MAHARASHTRA_MAPPING.md). The dated Geofabrik
+extract and complete official OSM boundary are reused offline; generated PBFs,
+XML, GeoJSON, snapshots, review SQL and reports remain ignored local evidence.
+
 For Navi Mumbai-wide coverage, use `--area navi-mumbai`; see the
 [regional workflow and local results](../../../docs/NAVI_MUMBAI_COVERAGE.md).
 Named-area imports preserve existing station fields, source records and offerings

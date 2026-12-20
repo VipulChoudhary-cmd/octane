@@ -47,7 +47,7 @@ class MapCluster(BaseModel):
     id: str
     latitude: float
     longitude: float
-    count: int = Field(ge=2)
+    count: int = Field(ge=1)
 
 
 class MapStationsResponse(NearbyStationsResponse):

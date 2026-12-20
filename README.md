@@ -3,9 +3,13 @@
 The map now separates the coverage total from loaded-area results, keeps pins
 while refreshing, discards late requests, and uses bounded server groups for
 statewide browsing. See [implementation and source workflow](docs/MAHARASHTRA_MAPPING.md).
-The existing free map/cloud services are retained. Statewide source extraction
-and production rollout are being verified; the earlier checkpoints below retain
-their historical counts.
+The existing free map/cloud services are retained. Production now has **1,474
+active fuel/charging locations**, including **1,423 new unverified OSM additions**
+across Maharashtra. **271 overlapping source records** remain for review.
+Existing stations, reports and photos were preserved. The backend and dataset
+are live; shipping the new mobile UI needs a matching-key APK update. A debug
+APK has been built and tested; the production signing configuration is still
+needed. Earlier checkpoints below retain their historical counts.
 
 # Octane · Navi Mumbai coverage · 20 December 2026
 

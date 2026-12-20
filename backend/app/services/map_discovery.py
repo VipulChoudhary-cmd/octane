@@ -4,7 +4,6 @@ No full-state station payload is sent to a client. At most 200 station details
 or 81 aligned grid cells are returned, regardless of database size.
 """
 import math
-import uuid
 from datetime import timedelta
 
 from fastapi import HTTPException
@@ -58,8 +57,10 @@ async def map_stations(db, *, south, west, north, east, zoom, fuel_ids=(), hide_
     if not inside:
         return result
     result.area_count = counts.matched
-    single_ids = None
-    if result.area_count > 200 or zoom < 12:
+    if result.area_count == 0:
+        return result
+    grouped = result.area_count > 200 or zoom < 12
+    if grouped:
         span = max(p['east']-p['west'],p['north']-p['south'])
         # A global grid avoids shifting every group when the camera moves. Each
         # axis spans at most eight cells (+ one edge cell), hence <=81 groups.
@@ -68,22 +69,19 @@ async def map_stations(db, *, south, west, north, east, zoom, fuel_ids=(), hide_
         groups = (await db.execute(text(f"""SELECT floor((ST_X(s.location::geometry)+180)/:cell)::bigint AS x,
             floor((ST_Y(s.location::geometry)+90)/:cell)::bigint AS y,
             count(*) AS count,avg(ST_Y(s.location::geometry)) AS latitude,
-            avg(ST_X(s.location::geometry)) AS longitude,min(s.id::text) AS station_id
+            avg(ST_X(s.location::geometry)) AS longitude
             FROM fuel_stations s WHERE {window} GROUP BY x,y ORDER BY x,y"""), p)).mappings().all()
-        single_ids = []
         for g in groups:
-            if g['count'] == 1:
-                single_ids.append(uuid.UUID(g['station_id']))
-            else:
-                result.clusters.append(MapCluster(id=f"{level}:{g['x']}:{g['y']}", latitude=g['latitude'],
-                    longitude=g['longitude'], count=g['count']))
+            # Include one-station cells as groups until street zoom. This keeps
+            # overview reads to two database round trips and avoids loading fuel
+            # details for a scattered singleton hundreds of kilometres away.
+            result.clusters.append(MapCluster(id=f"{level}:{g['x']}:{g['y']}", latitude=g['latitude'],
+                longitude=g['longitude'], count=g['count']))
     rows = []
-    if single_ids is None or single_ids:
-        where = window if single_ids is None else "s.id=ANY(CAST(:single_ids AS uuid[]))"
-        p['single_ids'] = single_ids or []
+    if not grouped:
         rows = (await db.execute(text(f"""SELECT s.id,s.name,s.operator AS brand,s.address,s.city AS locality,
             s.verification_status,s.is_verified,s.source,ST_Y(s.location::geometry) AS latitude,
-            ST_X(s.location::geometry) AS longitude FROM fuel_stations s WHERE {where} ORDER BY s.id LIMIT 200"""),p)).mappings().all()
+            ST_X(s.location::geometry) AS longitude FROM fuel_stations s WHERE {window} ORDER BY s.id LIMIT 200"""),p)).mappings().all()
     offerings = await station_fuels(db, [r['id'] for r in rows], now)
     result.stations = [NearbyStationResponse(**r, distance_m=0, fuel_types=offerings[r['id']]) for r in rows]
     return result

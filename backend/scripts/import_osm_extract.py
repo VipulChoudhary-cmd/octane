@@ -60,6 +60,7 @@ def main():
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--source-url',required=True)
     p.add_argument('--expected-sha256',required=True)
+    p.add_argument('--boundary',type=Path,help='Complete official OSM relation exported as GeoJSON, when regional boundary members are incomplete')
     args=p.parse_args()
     digest=hashlib.sha256()
     with args.input.open('rb') as f:
@@ -72,11 +73,20 @@ def main():
             'nwr/amenity=charging_station','r/ISO3166-2=IN-MH','-t','-o',str(filtered)],check=True)
         subprocess.run(['osmium','export',str(filtered),'-a','type,id,version,timestamp','-o',str(exported)],check=True)
         data=json.loads(exported.read_text(encoding='utf-8'))
+        if args.boundary:
+            state=json.loads(args.boundary.read_text(encoding='utf-8'))
+            data['features']=[f for f in data['features'] if f.get('properties',{}).get('ISO3166-2')!='IN-MH']
+            data['features'].extend(f for f in state['features'] if f.get('properties',{}).get('ISO3166-2')=='IN-MH')
+        matches=[f for f in data['features'] if f.get('properties',{}).get('ISO3166-2')=='IN-MH']
+        print('Extracted features:',len(data['features']),'state geometry features:',len(matches),
+            'boundary metadata:',[(f['properties'].get('@id'),f['properties'].get('admin_level'),f['geometry']['type']) for f in matches],flush=True)
         elements,boundary_id,outside=convert_features(data['features'])
     metadata=dict(retrieved_at=datetime.now(timezone.utc).isoformat(),areas=['maharashtra'],
         source_url=args.source_url,source_sha256=digest.hexdigest(),boundary_relation_id=boundary_id,
         method='Geofabrik PBF; administrative polygon covers node/bounding-box centre',
         outside_state_features_omitted=outside,attribution=ATTRIBUTION,license=LICENSE_URL)
+    if args.boundary:
+        metadata['boundary_geojson_sha256']=hashlib.sha256(args.boundary.read_bytes()).hexdigest()
     result=dict(elements=elements+[dict(type='count',tags=dict(total=str(len(elements))))],octane_retrieval=metadata)
     validate_response(result,require_count=True)
     args.output.parent.mkdir(parents=True,exist_ok=True)
