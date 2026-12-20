@@ -346,7 +346,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
                     Text(
                       filters.restricted
                           ? 'No stations match your search and filters.'
-                          : 'No stations nearby within this radius. Discovery covers Navi Mumbai; outside this area an empty list is expected.',
+                          : 'No stations nearby within this radius. Try a larger radius or explore another area on the map.',
                     ),
                     if (filters.restricted)
                       TextButton(

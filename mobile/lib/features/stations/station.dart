@@ -167,6 +167,9 @@ class NearbyStations {
     this.staleHours = 6,
     this.maxRadiusMeters = 100000,
     this.defaultRadiusMeters = 5000,
+    this.coverageTotal,
+    this.areaCount,
+    this.clusters = const [],
   });
 
   final double radiusMeters;
@@ -180,6 +183,8 @@ class NearbyStations {
   final DateTime? evaluatedAt;
   final int freshMinutes, recentHours, staleHours;
   final double maxRadiusMeters, defaultRadiusMeters;
+  final int? coverageTotal, areaCount;
+  final List<StationCluster> clusters;
 
   NearbyStations withStations(List<FuelStation> value) => NearbyStations(
     radiusMeters: radiusMeters,
@@ -192,6 +197,9 @@ class NearbyStations {
     staleHours: staleHours,
     maxRadiusMeters: maxRadiusMeters,
     defaultRadiusMeters: defaultRadiusMeters,
+    coverageTotal: coverageTotal,
+    areaCount: areaCount,
+    clusters: clusters,
   );
 
   factory NearbyStations.fromJson(Map<String, dynamic> json) => NearbyStations(
@@ -206,8 +214,31 @@ class NearbyStations {
         (json['freshness_policy']?['stale_hours'] as num?)?.toInt() ?? 6,
     maxRadiusMeters: (json['max_radius_m'] as num?)?.toDouble() ?? 100000,
     defaultRadiusMeters: (json['default_radius_m'] as num?)?.toDouble() ?? 5000,
+    coverageTotal: (json['coverage_total'] as num?)?.toInt(),
+    areaCount: (json['area_count'] as num?)?.toInt(),
+    clusters: (json['clusters'] as List<dynamic>? ?? [])
+        .map((v) => StationCluster.fromJson(v as Map<String, dynamic>))
+        .toList(growable: false),
     stations: (json['stations'] as List<dynamic>)
         .map((station) => FuelStation.fromJson(station as Map<String, dynamic>))
         .toList(growable: false),
+  );
+}
+
+class StationCluster {
+  const StationCluster({
+    required this.id,
+    required this.latitude,
+    required this.longitude,
+    required this.count,
+  });
+  final String id;
+  final double latitude, longitude;
+  final int count;
+  factory StationCluster.fromJson(Map<String, dynamic> value) => StationCluster(
+    id: value['id'] as String,
+    latitude: (value['latitude'] as num).toDouble(),
+    longitude: (value['longitude'] as num).toDouble(),
+    count: (value['count'] as num).toInt(),
   );
 }

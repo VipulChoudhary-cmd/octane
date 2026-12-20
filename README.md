@@ -1,3 +1,28 @@
+# Octane · Maharashtra map loading · 20 December 2026
+
+The map now separates the coverage total from loaded-area results, keeps pins
+while refreshing, discards late requests, and uses bounded server groups for
+statewide browsing. See [implementation and source workflow](docs/MAHARASHTRA_MAPPING.md).
+The existing free map/cloud services are retained. Statewide source extraction
+and production rollout are being verified; the earlier checkpoints below retain
+their historical counts.
+
+# Octane · Navi Mumbai coverage · 20 December 2026
+
+Free OpenStreetMap coverage now spans Navi Mumbai from Airoli through Belapur,
+including Kharghar, Kamothe, Kalamboli, Taloja, Ulwe and Panvel. The regional
+import added **45 unverified locations** to the current local database, bringing
+it from **4 to 49 stations**. Twelve potentially overlapping OSM records remain
+for review. Existing stations and history were preserved. The Flutter coverage
+camera now shows the wider region. Production is also updated: **36 additions**,
+**51 active stations**, with all previous public station IDs preserved. See the
+[production rollout and verification](docs/NAVI_MUMBAI_PRODUCTION_ROLLOUT.md).
+
+See [coverage, import commands and validation](docs/NAVI_MUMBAI_COVERAGE.md).
+This is an approximate service envelope with OSM's available data, not a complete
+government register or Google Maps inventory. Earlier checkpoints below retain
+their historical counts and Nerul scope.
+
 # Octane · Phase 14 local implementation · 15 December 2026
 
 See the [implementation and field checklist](docs/PHASE_14_IMPLEMENTATION_REPORT.md). Back up your development database and upgrade to `20261215_06` before using confirmations or batch reports. Earlier checkpoints below are historical.

@@ -3,7 +3,7 @@
 No live stock, station verification, automatic linking, merging or deletion.
 The caller owns the transaction. Planning performs SELECTs only.
 """
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 import json
@@ -14,9 +14,10 @@ import httpx
 from fastapi import HTTPException
 from geoalchemy2.elements import WKTElement
 from geoalchemy2.functions import ST_Distance
-from sqlalchemy import select
+from sqlalchemy import select, values, column, Float, String, true
 
 from app.core.config import settings
+from app.core.geography import OSM_AREAS
 from app.models import FuelStation, FuelType, OsmStationSource, StationFuelType
 from app.services.station_contributions import check_scope, duplicate_candidates, normalized, point
 
@@ -40,17 +41,25 @@ def bounds():
 
 
 # Operational windows around OSM place nodes, south/west/north/east.
-AREAS = {
-    "sanpada": (19.055, 73.002, 19.0685, 73.018),
-    "seawoods": (19.009, 73.007, 19.027, 73.029),
-}
+AREAS = OSM_AREAS
 
 
 def overpass_query(areas=()):
     south, west, north, east = bounds()
     if not all(math.isfinite(v) for v in bounds()) or not (-90 <= south < north <= 90 and -180 <= west < east <= 180):
         raise OsmImportError("Invalid configured station boundary")
-    boxes = [AREAS[a] for a in areas] or [bounds()]
+    if any(a not in AREAS for a in areas):
+        raise OsmImportError("Unknown OSM import area")
+    boxes = list(dict.fromkeys(AREAS[a] for a in areas)) or [bounds()]
+    if any(not (south <= s < n <= north and west <= w < e <= east) for s, w, n, e in boxes):
+        raise OsmImportError("Selected import area exceeds configured service envelope; update STATION_SCOPE_* first")
+    if "maharashtra" in areas:
+        # Select the OSM administrative area, not the rectangular service envelope.
+        return ('[out:json][timeout:90][maxsize:33554432];\n'
+                'area["ISO3166-2"="IN-MH"]["admin_level"="4"]->.state;\n(\n'
+                '  nwr["amenity"="fuel"](area.state);\n'
+                '  nwr["amenity"="charging_station"](area.state);\n'
+                ');\nout meta center;\nout count;')
     bboxes = [",".join(map(str, box)) for box in boxes]
     return ('[out:json][timeout:25][maxsize:16777216];\n(\n' +
             "\n".join(f'  {t}["amenity"="{kind}"]({bbox});'
@@ -89,7 +98,7 @@ async def fetch_overpass(*, client=None, areas=()):
     async def request(http):
         try:
             response = await http.post(endpoint, data={"data": query},
-                headers={"User-Agent": settings.OSM_USER_AGENT}, timeout=httpx.Timeout(45, connect=10))
+                headers={"User-Agent": settings.OSM_USER_AGENT}, timeout=httpx.Timeout(110 if "maharashtra" in areas else 45, connect=10))
             if response.status_code == 429:
                 raise OsmImportError("Overpass rate limited (429); retry later manually, respecting Retry-After")
             if response.status_code != 200:
@@ -233,8 +242,16 @@ async def plan_import(db, data, *, areas=()):
     # Compare *every* valid input before any decision or insert; order independent.
     # PostGIS geography uses the same metres and radii as community duplicates.
     overlaps = {c.identity: [] for c in candidates}
-    for i, candidate in enumerate(candidates):
-        for other in candidates[i + 1:]:
+    # Grid prefilter bounds the number of exact PostGIS comparisons; the former
+    # all-pairs loop issued N*(N-1)/2 database requests for a statewide import.
+    latitude_step = settings.STATION_DUPLICATE_REVIEW_M / 110000
+    max_latitude = max((abs(c.latitude) for c in candidates), default=0)
+    longitude_step = latitude_step / max(math.cos(math.radians(max_latitude)), 0.000001)
+    cells = defaultdict(list)
+    for candidate in candidates:
+        x, y = math.floor(candidate.longitude/longitude_step), math.floor(candidate.latitude/latitude_step)
+        neighbors = [other for dx in (-1,0,1) for dy in (-1,0,1) for other in cells[x+dx,y+dy]]
+        for other in neighbors:
             if candidate.identity == other.identity:
                 continue
             distance = await db.scalar(select(ST_Distance(point(candidate.latitude, candidate.longitude),
@@ -246,6 +263,7 @@ async def plan_import(db, data, *, areas=()):
                         brand_matches=bool(a.brand) and normalized(a.brand) == normalized(b.brand),
                         operator_matches=bool(a.operator) and normalized(a.operator) == normalized(b.operator),
                         address_matches=bool(a.address) and normalized(a.address) == normalized(b.address)))
+        cells[x,y].append(candidate)
     for c in sorted(candidates, key=lambda c: (c.element_type, c.element_id)):
         entry = asdict(c) | dict(identity=c.identity, action="insert", reason="No external identity or spatial conflict",
             station_id=None, verification_status="COMMUNITY_ADDED", is_verified=False,
@@ -290,8 +308,15 @@ async def plan_import(db, data, *, areas=()):
     for seed in seeds:
         matches = []
         comparisons = []
+        distances = {}
+        if candidates:
+            points = values(column('identity', String),column('latitude', Float),column('longitude', Float)).data(
+                [(c.identity,c.latitude,c.longitude) for c in candidates]).alias('incoming_points')
+            distances = dict((await db.execute(select(points.c.identity,
+                ST_Distance(FuelStation.location,point(points.c.latitude,points.c.longitude)))
+                .select_from(points.join(FuelStation.__table__,true())).where(FuelStation.id==seed.id))).all())
         for c in candidates:
-            distance = await db.scalar(select(ST_Distance(FuelStation.location, point(c.latitude, c.longitude))).where(FuelStation.id == seed.id))
+            distance = distances[c.identity]
             comparisons.append(dict(identity=c.identity, distance_m=round(distance, 2),
                 name_matches=normalized(seed.name) == normalized(c.name),
                 brand_or_operator_matches=bool(normalized(seed.operator)) and normalized(seed.operator) in {

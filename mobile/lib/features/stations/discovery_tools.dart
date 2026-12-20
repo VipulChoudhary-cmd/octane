@@ -46,6 +46,7 @@ final _favorites = StateProvider(
 final _hide = StateProvider(
   (ref) => readSetting('hide.${ref.watch(_account)}') == 'on',
 );
+final mapHideUnavailableProvider = _hide;
 void _setHide(WidgetRef ref, bool value) {
   ref.read(_hide.notifier).state = value;
   unawaited(saveSetting('hide.${ref.read(_account)}', value ? 'on' : 'off'));
@@ -554,9 +555,18 @@ class _CacheMessageState extends State<CacheMessage> {
 }
 
 class DiscoveryStrip extends ConsumerWidget {
-  const DiscoveryStrip(this.count, {required this.partial, super.key});
+  const DiscoveryStrip(
+    this.count, {
+    required this.partial,
+    this.mappedTotal,
+    this.areaCount,
+    this.clusterCount = 0,
+    super.key,
+  });
   final int count;
   final bool partial;
+  final int? mappedTotal, areaCount;
+  final int clusterCount;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final filters = ref.watch(nearbyControllerProvider).filters;
@@ -567,11 +577,9 @@ class DiscoveryStrip extends ConsumerWidget {
           children: [
             Expanded(
               child: Text(
-                '${count == 0
-                    ? 'No stations'
-                    : count == 1
-                    ? '1 station'
-                    : '$count stations'}${partial ? ' · partial' : ''}',
+                mappedTotal == null
+                    ? '$count stations loaded${partial ? ' · partial' : ''}'
+                    : '$mappedTotal mapped in Maharashtra',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
@@ -601,6 +609,15 @@ class DiscoveryStrip extends ConsumerWidget {
                   ],
             ),
           ],
+        ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            areaCount == null
+                ? 'Nearby results · move the map to explore'
+                : '$areaCount matching stations in loaded area${clusterCount > 0 ? ' · $clusterCount groups' : ''}',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         ),
         if (catalog != null)
           SingleChildScrollView(

@@ -55,7 +55,7 @@ def test_station_policy_is_separate_and_configuration_is_validated():
     assert policy.DUPLICATE_REPORT_WINDOW_MINUTES == 5
     assert policy.STATION_MAX_EFFECTIVE_DISTANCE_M == 77
     for values in [{"STATION_DUPLICATE_STRONG_M": 101}, {"STATION_MAX_GPS_ACCURACY_M": 0},
-                   {"STATION_SCOPE_NORTH": 19.0}, {"STATION_SCOPE_EAST": 72.0}]:
+                   {"STATION_SCOPE_NORTH": 15.5}, {"STATION_SCOPE_EAST": 72.0}]:
         with pytest.raises(ValidationError):
             Settings(_env_file=None, **values)
     assert normalized("  ＴＥＳＴ—Oil ") == normalized("test oil")
@@ -162,7 +162,7 @@ async def test_guests_invalid_and_expired_tokens_cannot_create(station_api, auth
 @pytest.mark.parametrize("changes", [
     {"latitude": 90.1}, {"longitude": -180.1}, {"reporter_latitude": 100},
     {"gps_accuracy_meters": -1}, {"gps_accuracy_meters": 0}, {"gps_accuracy_meters": 35.1},
-    {"reporter_latitude": LAT - .01}, {"latitude": 19.1, "reporter_latitude": 19.1},
+    {"reporter_latitude": LAT - .01}, {"latitude": 24.3, "reporter_latitude": 24.3},
     {"fuel_type_ids": [str(uuid.uuid4())]}, {"fuel_type_ids": []},
     {"fuel_type_ids": [PETROL, PETROL]}, {"name": " "}, {"brand": ""}, {"address": ""},
     {"verification_status": "VERIFIED"}, {"created_by": str(uuid.uuid4())},

@@ -11,10 +11,9 @@ from app.core.constants import (
     DEFAULT_POSSIBLE_DISTANCE_M,
     DEFAULT_VERIFIED_DISTANCE_M,
     DEFAULT_SEARCH_RADIUS_M,
-    NERUL_LATITUDE,
-    NERUL_LONGITUDE,
     VerificationStatus,
 )
+from app.core.geography import MAHARASHTRA_BOUNDS, MAHARASHTRA_LATITUDE, MAHARASHTRA_LONGITUDE
 
 
 SUPABASE_CA = Path(__file__).with_name("supabase-prod-ca-2021.crt")
@@ -70,14 +69,14 @@ class Settings(BaseSettings):
     STATION_DUPLICATE_STRONG_M: float = Field(default=30.0, gt=0, allow_inf_nan=False)
     STATION_DUPLICATE_REVIEW_M: float = Field(default=100.0, gt=0, allow_inf_nan=False)
     # Approximate development rectangle, NOT an administrative boundary.
-    # The bounded OSM pilot reuses it; review geography before expanding the pilot.
-    STATION_SCOPE_SOUTH: float = Field(default=19.009, ge=-90, le=90, allow_inf_nan=False)
-    STATION_SCOPE_NORTH: float = Field(default=19.0685, ge=-90, le=90, allow_inf_nan=False)
-    STATION_SCOPE_WEST: float = Field(default=72.995, ge=-180, le=180, allow_inf_nan=False)
-    STATION_SCOPE_EAST: float = Field(default=73.035, ge=-180, le=180, allow_inf_nan=False)
+    # Maharashtra service envelope. OSM imports use the state administrative area.
+    STATION_SCOPE_SOUTH: float = Field(default=MAHARASHTRA_BOUNDS[0], ge=-90, le=90, allow_inf_nan=False)
+    STATION_SCOPE_NORTH: float = Field(default=MAHARASHTRA_BOUNDS[2], ge=-90, le=90, allow_inf_nan=False)
+    STATION_SCOPE_WEST: float = Field(default=MAHARASHTRA_BOUNDS[1], ge=-180, le=180, allow_inf_nan=False)
+    STATION_SCOPE_EAST: float = Field(default=MAHARASHTRA_BOUNDS[3], ge=-180, le=180, allow_inf_nan=False)
 
     OSM_OVERPASS_ENDPOINT: str = "https://overpass-api.de/api/interpreter"
-    OSM_USER_AGENT: str = "Octane-Nerul-Student-Pilot/0.1 (local administrative OSM import)"
+    OSM_USER_AGENT: str = "Octane-Navi-Mumbai/0.1 (local administrative OSM import)"
 
     @model_validator(mode="after")
     def validate_station_policy(self):
@@ -128,10 +127,10 @@ class Settings(BaseSettings):
                         server_settings={"search_path": "octane,extensions"})
         return args
 
-    # Initial Map Anchors (Nerul, Navi Mumbai)
-    INITIAL_LATITUDE: float = NERUL_LATITUDE
-    INITIAL_LONGITUDE: float = NERUL_LONGITUDE
-    INITIAL_ZOOM: float = 14.0
+    # Regional overview; GPS and selected-station cameras remain separate.
+    INITIAL_LATITUDE: float = MAHARASHTRA_LATITUDE
+    INITIAL_LONGITUDE: float = MAHARASHTRA_LONGITUDE
+    INITIAL_ZOOM: float = 6.5
 
     # Freshness Decay Time Windows
     FRESHNESS_FRESH_MINUTES: int = Field(default=30, gt=0)

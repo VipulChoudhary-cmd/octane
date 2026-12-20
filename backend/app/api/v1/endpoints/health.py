@@ -6,6 +6,8 @@ from fastapi import APIRouter, Depends, Response
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
+from app.core.constants import NERUL_LATITUDE, NERUL_LONGITUDE
+from app.core.geography import NAVI_MUMBAI_LATITUDE, NAVI_MUMBAI_LONGITUDE
 from app.db.session import get_db
 from app.schemas.health import HealthResponse
 
@@ -59,9 +61,18 @@ async def get_health(
             "duplicate_warning_distance_m": settings.DUPLICATE_WARNING_DISTANCE_M,
             "default_search_radius_m": settings.DEFAULT_SEARCH_RADIUS_M,
             "max_acceptable_gps_accuracy_m": settings.MAX_ACCEPTABLE_GPS_ACCURACY_M,
-            "anchor_nerul": {
+            "anchor_maharashtra": {
                 "latitude": settings.INITIAL_LATITUDE,
                 "longitude": settings.INITIAL_LONGITUDE,
+            },
+            "anchor_navi_mumbai": {
+                "latitude": NAVI_MUMBAI_LATITUDE,
+                "longitude": NAVI_MUMBAI_LONGITUDE,
+            },
+            # Preserve the historical diagnostic key for existing clients.
+            "anchor_nerul": {
+                "latitude": NERUL_LATITUDE,
+                "longitude": NERUL_LONGITUDE,
             },
         },
     )

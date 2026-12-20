@@ -98,7 +98,18 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         final extent = [dist(bounds.northeast), dist(bounds.southwest)]..sort();
         await ref
             .read(mapControllerProvider.notifier)
-            .viewport(center.latitude, center.longitude, extent.last);
+            .viewport(
+              center.latitude,
+              center.longitude,
+              extent.last,
+              south: bounds.southwest.latitude,
+              west: bounds.southwest.longitude,
+              north: bounds.northeast.latitude,
+              east: bounds.northeast.longitude,
+              zoom: map.cameraPosition?.zoom ?? 12,
+              fuelIds: ref.read(nearbyControllerProvider).filters.fuelIds,
+              hideUnavailable: ref.read(mapHideUnavailableProvider),
+            );
       } catch (_) {
         if (mounted) setState(() => _markerError = true);
       }
@@ -122,7 +133,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final controller = _mapController;
     if (controller == null || !_styleReady) return;
     if (!_showingCoverage) setState(() => _showingCoverage = true);
-    await controller.animateCamera(CameraUpdate.newLatLngZoom(_coverage, 12));
+    await controller.animateCamera(
+      CameraUpdate.newLatLngZoom(_coverage, EnvConfig.coverageZoom),
+    );
     if (mounted) _cameraIdle();
   }
 
@@ -179,7 +192,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           CameraUpdate.newLatLngZoom(
             coordinates,
             ((controller.cameraPosition?.zoom ?? 12) + 2)
-                .clamp(0, 15)
+                .clamp(0, 20)
                 .toDouble(),
           ),
         );
@@ -237,7 +250,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final mapKey =
         '$_selected'
         '${data.location.latitude},${data.location.longitude}:${_focusedStation?.id}:'
-        '${stations.map((station) => '${station.id}:${station.latitude}:${station.longitude}:${StationMarker.keyFor(station)}').join(',')}';
+        '${stations.map((station) => '${station.id}:${station.latitude}:${station.longitude}:${StationMarker.keyFor(station)}').join(',')}:'
+        '${data.nearby.clusters.map((c) => '${c.id}:${c.count}:${c.latitude}:${c.longitude}').join(',')}';
     if (_drawnFor == mapKey && _cameraKey != null) return;
     _drawnFor = mapKey;
     final cameraKey = [
@@ -275,13 +289,17 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               _focusedStation?.latitude ?? data.location.latitude,
               _focusedStation?.longitude ?? data.location.longitude,
             ),
-            _focusedStation == null ? 12.0 : EnvConfig.initialZoom,
+            _focusedStation != null
+                ? EnvConfig.initialZoom
+                : data.location.fix == null
+                ? EnvConfig.coverageZoom
+                : 12.0,
           ),
         );
       }
     }
     if (!mounted || _drawnFor != mapKey) return;
-    if (!_layers && stations.isEmpty) return;
+    if (!_layers && stations.isEmpty && data.nearby.clusters.isEmpty) return;
     // Native Android bitmap sizes are physical pixels. Keep the pump
     // symbol close to 38 logical pixels on high-density screens.
     final scale =
@@ -289,6 +307,17 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             ? MediaQuery.devicePixelRatioOf(context).clamp(1.0, 3.5)
             : 1.0;
     final features = <Map<String, dynamic>>[];
+    for (final cluster in data.nearby.clusters) {
+      features.add({
+        'type': 'Feature',
+        'id': 'group:${cluster.id}',
+        'geometry': {
+          'type': 'Point',
+          'coordinates': [cluster.longitude, cluster.latitude],
+        },
+        'properties': {'point_count': cluster.count},
+      });
+    }
     for (final station in stations) {
       final key = StationMarker.keyFor(station);
       if (!_registered.contains(key)) {
@@ -330,7 +359,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         'octane-stations',
         GeojsonSourceProperties(
           data: collection,
-          cluster: true,
+          cluster: false,
           clusterRadius: 48,
           clusterMaxZoom: 13,
         ),
@@ -396,13 +425,18 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(mapControllerProvider);
-    ref.listen(visibleStationsProvider, (_, __) => _syncMap());
+    ref.listen(visibleStationsProvider, (_, __) {
+      _syncMap();
+      _cameraIdle();
+    });
     ref.listen(mapControllerProvider, (_, next) {
       if (next.hasValue) {
         if (next.valueOrNull?.location.fix == null && _focusedStation == null) {
           _showingCoverage = true;
         }
-        if (!_permission && _foreground) _resumeMap();
+        // Permission is checked on lifecycle resume, not on every data update.
+        // Rechecking here scheduled another camera request after every failed
+        // update when GPS permission was denied, creating an automatic loop.
         _syncMap();
       }
     });
@@ -459,6 +493,13 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           ),
           if (data != null && (data.limited || data.nearby.hasMore))
             const Text('Partial results · zoom in or refresh'),
+          if (data?.updating == true)
+            const LinearProgressIndicator(semanticsLabel: 'Updating map area'),
+          if (data?.updateFailed == true)
+            CacheMessage(
+              'Could not update the map. Showing the previous area.',
+              () => ref.read(mapControllerProvider.notifier).refreshArea(),
+            ),
           if (data?.nearby.cached == true)
             CacheMessage(
               data!.nearby.cacheNotice,
@@ -514,7 +555,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                               Flexible(
                                 child: Text(
                                   data.location.fix == null
-                                      ? 'Nerul · GPS unavailable'
+                                      ? 'Maharashtra · GPS unavailable'
                                       : 'Station coverage',
                                 ),
                               ),
@@ -580,11 +621,16 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                                       visible.length,
                                       partial:
                                           data.limited || data.nearby.hasMore,
+                                      mappedTotal: data.totalMapped,
+                                      areaCount: data.nearby.areaCount,
+                                      clusterCount: data.nearby.clusters.length,
                                     ),
                                     if (visible.isEmpty) ...[
                                       const SizedBox(height: 16),
                                       Text(
-                                        data.nearby.cached
+                                        data.nearby.clusters.isNotEmpty
+                                            ? 'Zoom into a group to see individual stations.'
+                                            : data.nearby.cached
                                             ? 'No saved stations here. Check your connection.'
                                             : data.nearby.stations.isEmpty
                                             ? 'No stations in this area. Zoom out or move the map.'

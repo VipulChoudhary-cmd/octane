@@ -1,5 +1,10 @@
 # Local OSM import artifacts
 
+For Navi Mumbai-wide coverage, use `--area navi-mumbai`; see the
+[regional workflow and local results](../../../docs/NAVI_MUMBAI_COVERAGE.md).
+Named-area imports preserve existing station fields, source records and offerings
+on replay. The historical no-area import can update source metadata.
+
 For the insert-only Sanpada and Seawoods workflow, see the [Phase 15.1 report](../../../docs/PHASE_15_1_GEOGRAPHICAL_EXPANSION_REPORT.md).
 
 Generated snapshots and machine-readable planning/apply/repeat reports are ignored.

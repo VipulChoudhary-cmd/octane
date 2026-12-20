@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:octane/core/config/env_config.dart';
 import 'package:octane/core/storage/pending_photo_store.dart';
 import 'package:octane/features/stations/photo_queue_controller.dart';
@@ -37,11 +38,39 @@ class MapScreenData {
     required this.location,
     required this.nearby,
     this.limited = false,
+    this.updating = false,
+    this.updateFailed = false,
+    this.totalMapped,
   });
   final bool limited;
+  final bool updating, updateFailed;
+  final int? totalMapped;
 
   final MapAnchor location;
   final NearbyStations nearby;
+}
+
+class _MapWindow {
+  const _MapWindow(
+    this.south,
+    this.west,
+    this.north,
+    this.east,
+    this.zoom,
+    this.fuels,
+    this.hide,
+  );
+  final double south, west, north, east, zoom;
+  final List<String> fuels;
+  final bool hide;
+  bool contains(_MapWindow other) =>
+      zoom.floor() == other.zoom.floor() &&
+      hide == other.hide &&
+      fuels.join(',') == other.fuels.join(',') &&
+      south <= other.south &&
+      west <= other.west &&
+      north >= other.north &&
+      east >= other.east;
 }
 
 final mapControllerProvider =
@@ -65,7 +94,9 @@ class MapController extends StateNotifier<AsyncValue<MapScreenData>> {
     NearbyStations? discovery,
   }) {
     _generation++;
-    _area = null;
+    _loadedWindow = null;
+    _requestedWindow = null;
+    _locating = false;
     _token?.cancel();
     final previous = state.valueOrNull;
     final source =
@@ -92,23 +123,26 @@ class MapController extends StateNotifier<AsyncValue<MapScreenData>> {
           ...source.stations.where((s) => s.id != station.id),
           station,
         ]),
+        totalMapped: _totalMapped,
       ),
     );
   }
 
   CancelToken? _token;
   int _generation = 0;
-  ({double lat, double lng, double radius})? _area;
+  int? _totalMapped;
+  bool _locating = false;
+  _MapWindow? _loadedWindow, _requestedWindow;
   Future<void> refreshArea() async {
     final data = state.valueOrNull;
     if (data == null) return;
-    final area = _area;
-    _area = null;
-    await viewport(
-      area?.lat ?? data.location.latitude,
-      area?.lng ?? data.location.longitude,
-      (area?.radius ?? data.nearby.radiusMeters) / 1.25,
-    );
+    final area = _requestedWindow ?? _loadedWindow;
+    _loadedWindow = null;
+    if (area == null) {
+      await load();
+      return;
+    }
+    await _fetch(area);
   }
 
   void cancelMovement() {
@@ -116,34 +150,94 @@ class MapController extends StateNotifier<AsyncValue<MapScreenData>> {
     _generation++;
     _token?.cancel();
     _token = null;
-    _area = null;
+    _requestedWindow = null;
+    final current = state.valueOrNull;
+    if (current != null)
+      state = AsyncData(
+        MapScreenData(
+          location: current.location,
+          nearby: current.nearby,
+          totalMapped: _totalMapped,
+          limited: current.limited,
+        ),
+      );
   }
 
-  Future<void> viewport(double lat, double lng, double extent) async {
+  Future<void> viewport(
+    double lat,
+    double lng,
+    double extent, {
+    double? south,
+    double? west,
+    double? north,
+    double? east,
+    double zoom = 14,
+    List<String> fuelIds = const [],
+    bool hideUnavailable = false,
+  }) async {
+    final current = state.valueOrNull;
+    if (current == null || _locating) return;
+    final latSpan = math.max(extent, 100) / 110000;
+    final lonSpan = latSpan / math.max(.01, math.cos(lat * math.pi / 180));
+    final sorted = [...fuelIds]..sort();
+    final view = _MapWindow(
+      south ?? lat - latSpan,
+      west ?? lng - lonSpan,
+      north ?? lat + latSpan,
+      east ?? lng + lonSpan,
+      zoom,
+      sorted,
+      hideUnavailable,
+    );
+    if (!current.nearby.cached && (_loadedWindow?.contains(view) ?? false))
+      return;
+    if (_token != null && (_requestedWindow?.contains(view) ?? false)) return;
+    final dy = (view.north - view.south) * .15,
+        dx = (view.east - view.west) * .15;
+    await _fetch(
+      _MapWindow(
+        (view.south - dy).clamp(-85, 85).toDouble(),
+        (view.west - dx).clamp(-180, 180).toDouble(),
+        (view.north + dy).clamp(-85, 85).toDouble(),
+        (view.east + dx).clamp(-180, 180).toDouble(),
+        zoom,
+        sorted,
+        hideUnavailable,
+      ),
+    );
+  }
+
+  Future<void> _fetch(_MapWindow area) async {
     final current = state.valueOrNull;
     if (current == null) return;
-    // Keep nearby stations in reach even at street zoom. A truncated
-    // response can still drill down to a smaller area to reveal more pins.
-    final floor =
-        current.nearby.hasMore ? 500.0 : current.nearby.defaultRadiusMeters;
-    final radius =
-        (extent * 1.25).clamp(floor, current.nearby.maxRadiusMeters).toDouble();
-    final previous = _area;
-    if (previous != null &&
-        (!current.nearby.hasMore || previous.radius <= radius) &&
-        Geolocator.distanceBetween(lat, lng, previous.lat, previous.lng) +
-                extent.clamp(0, radius) <=
-            previous.radius) {
-      return;
-    }
-    _area = (lat: lat, lng: lng, radius: radius);
     final generation = ++_generation;
     _token?.cancel();
     final token = _token = CancelToken();
+    _requestedWindow = area;
+    state = AsyncData(
+      MapScreenData(
+        location: current.location,
+        nearby: current.nearby,
+        totalMapped: _totalMapped,
+        updating: true,
+        limited: current.limited,
+      ),
+    );
     try {
-      final result = await _stations.viewport(lat, lng, radius, token);
+      final result = await _stations.mapViewport(
+        south: area.south,
+        west: area.west,
+        north: area.north,
+        east: area.east,
+        zoom: area.zoom,
+        fuelIds: area.fuels,
+        hideUnavailable: area.hide,
+        token: token,
+      );
       if (mounted && generation == _generation) {
         _token = null;
+        _loadedWindow = area;
+        _totalMapped = result.coverageTotal ?? _totalMapped;
         state = AsyncData(
           MapScreenData(
             location: current.location,
@@ -159,18 +253,22 @@ class MapController extends StateNotifier<AsyncValue<MapScreenData>> {
                   ),
                 ),
             ]),
-            limited: extent > radius,
+            totalMapped: _totalMapped,
           ),
         );
       }
     } catch (_) {
       if (mounted && generation == _generation) {
-        _area = null;
+        _token = null;
+        // A failed request never replaces good pins with a smaller disk-cache
+        // subset, and the failed window is never marked as successfully loaded.
         state = AsyncData(
           MapScreenData(
             location: current.location,
             nearby: current.nearby,
-            limited: true,
+            totalMapped: _totalMapped,
+            updateFailed: true,
+            limited: current.limited,
           ),
         );
       }
@@ -186,9 +284,22 @@ class MapController extends StateNotifier<AsyncValue<MapScreenData>> {
   Future<void> load() async {
     _token?.cancel();
     _token = null;
-    _area = null;
+    _loadedWindow = null;
+    _requestedWindow = null;
+    _locating = true;
     final generation = ++_generation;
-    state = const AsyncLoading();
+    final previous = state.valueOrNull;
+    state =
+        previous == null
+            ? const AsyncLoading()
+            : AsyncData(
+              MapScreenData(
+                location: previous.location,
+                nearby: previous.nearby,
+                totalMapped: _totalMapped,
+                updating: true,
+              ),
+            );
     final result = await AsyncValue.guard(() async {
       GpsReading? reading;
       try {
@@ -216,18 +327,22 @@ class MapController extends StateNotifier<AsyncValue<MapScreenData>> {
                     station.copyWith(hasDistance: false),
                 ])
                 : nearby,
+        totalMapped: _totalMapped,
       );
     });
     if (mounted && generation == _generation) {
-      final data = result.valueOrNull;
-      if (data != null && !data.nearby.hasMore && !data.nearby.cached) {
-        _area = (
-          lat: data.location.latitude,
-          lng: data.location.longitude,
-          radius: data.nearby.radiusMeters,
-        );
-      }
-      state = result;
+      _locating = false;
+      state =
+          result.hasError && previous != null
+              ? AsyncData(
+                MapScreenData(
+                  location: previous.location,
+                  nearby: previous.nearby,
+                  totalMapped: _totalMapped,
+                  updateFailed: true,
+                ),
+              )
+              : result;
     }
   }
 }

@@ -49,9 +49,10 @@ class EnvConfig {
     defaultValue: 'https://tiles.openfreemap.org/styles/liberty',
   );
 
-  // Focus Coordinates: Nerul, Navi Mumbai, India
-  static const double initialLatitude = 19.0330;
-  static const double initialLongitude = 73.0160;
+  // State overview used only for browsing; never stands in for a GPS fix.
+  static const double initialLatitude = 19.05;
+  static const double initialLongitude = 76.75;
+  static const double coverageZoom = 6.5;
   static const double initialZoom = 14.0;
 
   // Geographic Thresholds (synced with backend defaults, in meters)

@@ -97,7 +97,7 @@ async def test_scope_and_unknown_no_reports(history):
     assert data['report_count'] == data['evidence_count'] == 0
     assert all(f['availability_status'] == 'UNKNOWN' and f['reported_at'] is None for f in data['fuel_types'])
     async with h['engine'].begin() as db:
-        await db.execute(text('UPDATE fuel_stations SET location=ST_SetSRID(ST_MakePoint(73.1,19.1),4326)::geography WHERE id=:id'), dict(id=h['station']))
+        await db.execute(text('UPDATE fuel_stations SET location=ST_SetSRID(ST_MakePoint(73.1,24.3),4326)::geography WHERE id=:id'), dict(id=h['station']))
     for suffix in ['', '/reports', '/evidence']:
         assert (await h['client'].get(f"/api/v1/stations/{h['station']}{suffix}")).status_code == 404
 

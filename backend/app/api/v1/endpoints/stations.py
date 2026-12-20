@@ -34,6 +34,22 @@ from app.schemas.station import (
 router = APIRouter()
 
 
+@router.get("/map", summary="Bounded map window with server clusters and separate coverage/area counts")
+async def get_map_stations(
+    south: float = Query(..., ge=-85, le=85, allow_inf_nan=False),
+    west: float = Query(..., ge=-180, le=180, allow_inf_nan=False),
+    north: float = Query(..., ge=-85, le=85, allow_inf_nan=False),
+    east: float = Query(..., ge=-180, le=180, allow_inf_nan=False),
+    zoom: float = Query(default=12, ge=0, le=24, allow_inf_nan=False),
+    fuel_type_ids: list[uuid.UUID] | None = Query(default=None, max_length=100),
+    hide_unavailable: bool = Query(default=False),
+    db: AsyncSession = Depends(get_db),
+):
+    from app.services.map_discovery import map_stations
+    return await map_stations(db, south=south,west=west,north=north,east=east,zoom=zoom,
+        fuel_ids=fuel_type_ids or (),hide_unavailable=hide_unavailable)
+
+
 @router.get("/nearby", response_model=NearbyStationsResponse, summary="Find nearby fuel stations")
 async def get_nearby_stations(
     latitude: float = Query(..., ge=-90, le=90, allow_inf_nan=False, description="User latitude"),

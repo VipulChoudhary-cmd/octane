@@ -43,6 +43,20 @@ class NearbyStationsResponse(BaseModel):
     default_radius_m: float = 5000
 
 
+class MapCluster(BaseModel):
+    id: str
+    latitude: float
+    longitude: float
+    count: int = Field(ge=2)
+
+
+class MapStationsResponse(NearbyStationsResponse):
+    coverage_total: int
+    area_count: int
+    clusters: list[MapCluster]
+    bounds: list[float]
+
+
 class StationCreate(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, allow_inf_nan=False)
 

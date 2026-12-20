@@ -1,4 +1,7 @@
-"""OSM pilot CLI. Safe default is a database-enforced read-only dry run."""
+"""Bounded OSM import. Safe default is a database-enforced read-only dry run.
+
+Use --area navi-mumbai for a region-wide insert-only expansion.
+"""
 import argparse
 import asyncio
 import json

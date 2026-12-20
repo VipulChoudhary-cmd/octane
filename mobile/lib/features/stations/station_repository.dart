@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 import 'package:drift/drift.dart' show Variable;
 import 'package:geolocator/geolocator.dart';
 import 'package:octane/core/storage/pending_photo_store.dart';
@@ -180,6 +181,46 @@ class StationRepository {
     CancelToken token,
   ) async {
     return _near(lat, lng, DiscoveryFilters(radiusMeters: radius), token);
+  }
+
+  Future<NearbyStations> mapViewport({
+    required double south,
+    required double west,
+    required double north,
+    required double east,
+    required double zoom,
+    required CancelToken token,
+    List<String> fuelIds = const [],
+    bool hideUnavailable = false,
+  }) async {
+    final stamp = DateTime.now().millisecondsSinceEpoch;
+    final response = await _client.readPublic<Map<String, dynamic>>(
+      '/stations/map',
+      cancelToken: token,
+      queryParameters: {
+        'south': south,
+        'west': west,
+        'north': north,
+        'east': east,
+        'zoom': zoom,
+        if (fuelIds.isNotEmpty) 'fuel_type_ids': fuelIds,
+        'hide_unavailable': hideUnavailable,
+      },
+      options: Options(listFormat: ListFormat.multi),
+    );
+    final result = NearbyStations.fromJson(response.data!);
+    // Show a successful response immediately; disk cache work is independent.
+    if (!token.isCancelled)
+      unawaited(
+        _save([
+          for (final row in response.data!['stations'])
+            {
+              ...row as Map<String, dynamic>,
+              'freshness_policy': response.data!['freshness_policy'],
+            },
+        ], stamp),
+      );
+    return result;
   }
 
   Future<NearbyStations> getNearby({

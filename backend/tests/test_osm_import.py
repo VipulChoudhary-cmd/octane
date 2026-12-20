@@ -40,7 +40,8 @@ async def test_retrieval_query_headers_metadata_and_completion(monkeypatch):
         seen.append(request)
         assert request.headers["user-agent"].startswith("Octane-")
         assert request.method == "POST" and b"out+meta+center" in request.content
-        assert b"19.016%2C72.995%2C19.0685%2C73.035" in request.content
+        expected = ",".join(map(str, osm.bounds())).replace(",", "%2C").encode()
+        assert expected in request.content
         return httpx.Response(200, json=fixture())
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
         data = await osm.fetch_overpass(client=client)
@@ -98,7 +99,7 @@ def test_nodes_ways_relations_and_stable_namespaces(index):
 
 
 @pytest.mark.parametrize("changes", [dict(lat=None), dict(lat=True), dict(lat="19.03"), dict(lat=float("nan")),
-    dict(lon=float("inf")), dict(lat=91), dict(lon=-181), dict(lat=19.08), dict(lon=72.99),
+    dict(lon=float("inf")), dict(lat=91), dict(lon=-181), dict(lat=24.3), dict(lon=72.0),
     dict(type="way"), dict(type="relation", center={}), dict(type="area"), dict(id=True), dict(id=0),
     dict(tags=None), dict(tags={"amenity": "cafe"}), dict(version=0), dict(timestamp="bad"),
     dict(timestamp="2026-12-01T00:00:00")])
@@ -204,7 +205,7 @@ async def test_real_cli_partial_review_exit_and_geographic_rejections(osm_db, mo
     monkeypatch.setattr(settings, "DATABASE_URL", engine.url.render_as_string(hide_password=False))
     monkeypatch.setattr(settings, "ENVIRONMENT", "development")
     input_file = tmp_path / "review.json"
-    input_file.write_text(json.dumps(dataset(node(lat=19.08), node(lat=None), node(), node())), encoding="utf-8")
+    input_file.write_text(json.dumps(dataset(node(lat=24.3), node(lat=None), node(), node())), encoding="utf-8")
     before = await counts(sessions)
     prefix = tmp_path / "review"
     status = await run(parser().parse_args(["--input", str(input_file), "--apply", "--expect-database", engine.url.database,
@@ -388,6 +389,58 @@ def test_charger_requires_explicit_socket():
     assert osm.normalize_element(node(tags=tags), catalog).fuel_codes == ["EV_FAST_DC"]
     for kind in osm.ELEMENT_TYPES:
         assert f'{kind}["amenity"="charging_station"]' in osm.overpass_query(["sanpada"])
+
+
+@pytest.mark.parametrize("locality,lat,lon", [
+    ("airoli", 19.1586, 72.9994), ("ghansoli", 19.123, 73.00),
+    ("vashi", 19.077, 72.998), ("belapur", 19.018, 73.04),
+    ("kharghar", 19.045, 73.07), ("kamothe", 19.018, 73.095),
+    ("kalamboli", 19.033, 73.105), ("taloja", 19.08, 73.10),
+    ("ulwe", 18.975, 73.025), ("panvel", 18.9944, 73.1139),
+])
+def test_regional_scope_accepts_expanded_localities(locality, lat, lon):
+    from app.services.station_contributions import check_scope
+    check_scope(lat, lon)
+    candidate = osm.normalize_element(node(lat=lat, lon=lon), CATALOG)
+    assert candidate.latitude == lat and candidate.longitude == lon
+    s, w, n, e = osm.AREAS[locality]
+    assert s <= lat <= n and w <= lon <= e
+    assert parser().parse_args(["--area", locality]).area == [locality]
+
+
+def test_regional_query_is_bounded_and_rejects_old_configuration(monkeypatch):
+    query = osm.overpass_query(["navi-mumbai"])
+    assert query.count('["amenity"=') == 6
+    assert "18.93,72.97,19.19,73.18" in query
+    with pytest.raises(osm.OsmImportError, match="Unknown"):
+        osm.overpass_query(["unknown"])
+    monkeypatch.setattr(settings, "STATION_SCOPE_NORTH", 19.0685)
+    with pytest.raises(osm.OsmImportError, match="exceeds configured"):
+        osm.overpass_query(["navi-mumbai"])
+
+
+async def test_region_expansion_discovery_and_insert_only_replay(osm_db):
+    client, _, _, sessions = osm_db
+    data = dataset(*[node(id=800000000 + i, lat=lat, lon=lon,
+        tags={"amenity": "fuel", "name": "Synthetic regional station"})
+        for i, (lat, lon) in enumerate([(19.1586, 72.9994), (19.045, 73.07),
+            (19.018, 73.095), (19.033, 73.105), (19.08, 73.10),
+            (18.975, 73.025), (18.9944, 73.1139)])])
+    result = await execute_import(sessions, data, areas=["navi-mumbai"], apply=True)
+    assert result["executed"]["inserted"] == 7
+    assert result["summary"]["updates"] == result["summary"]["skipped"] == 0
+    for entry in result["candidates"]:
+        detail = await client.get(f'/api/v1/stations/{entry["station_id"]}')
+        assert detail.status_code == 200
+        assert not detail.json()["is_verified"] and not detail.json()["fuel_types"]
+        nearby = await client.get('/api/v1/stations/nearby', params={
+            "latitude": entry["latitude"], "longitude": entry["longitude"], "radius_m": 100})
+        assert entry["station_id"] in {s["id"] for s in nearby.json()["stations"]}
+    for element in data["elements"]:
+        element["tags"]["fuel:cng"] = "yes"
+    replay = await execute_import(sessions, data, areas=["navi-mumbai"], apply=True)
+    assert replay["summary"]["unchanged"] == 7
+    assert not any(replay["executed"].values())
 
 
 async def test_expansion_windows_and_insert_only_replay(osm_db):

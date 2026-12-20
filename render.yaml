@@ -15,6 +15,14 @@ services:
         value: "false"
       - key: CORS_ORIGINS
         value: "[]"
+      - key: STATION_SCOPE_SOUTH
+        value: "15.60"
+      - key: STATION_SCOPE_NORTH
+        value: "22.10"
+      - key: STATION_SCOPE_WEST
+        value: "72.60"
+      - key: STATION_SCOPE_EAST
+        value: "80.95"
       - key: IMAGE_MAX_PIXELS
         value: "16000000"
       - key: STORAGE_PROVIDER

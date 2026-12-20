@@ -45,7 +45,7 @@ async def discovery(station_api, monkeypatch):
     b, c, outside = [str(uuid.uuid4()) for _ in range(3)]
     reports = {}
     async with engine.begin() as db:
-        for id_, suffix, lat in [(b, "Beta", LAT), (c, "Gamma", LAT + .001), (outside, "Outside", 19.08)]:
+        for id_, suffix, lat in [(b, "Beta", LAT), (c, "Gamma", LAT + .001), (outside, "Outside", 24.3)]:
             await db.execute(text("""INSERT INTO fuel_stations
                 (id,name,operator,address,location,created_by,is_verified,verification_status)
                 VALUES (:id,:name,'Discovery Operator','Nerul locality',
