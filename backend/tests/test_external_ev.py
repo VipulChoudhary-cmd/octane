@@ -51,11 +51,11 @@ def test_ocm_rejects_unselected_provider_and_decommissioned_records():
 def test_published_reference_is_bounded_attributed_and_has_consistent_ids():
     from app.services.external_ev import excluded_ids
     data=directory(); details=metadata()
-    assert len(data)==3150 and len(linked_ids())==18
-    assert sum(not entry['existing'] for entry in data.values())==3132
+    assert len(data)==2877 and len(linked_ids())==16
+    assert sum(not entry['existing'] for entry in data.values())==2861
     assert len(details)==len(data)
     assert not set(data).intersection(excluded_ids())
-    assert sum(bool(info['connectors']) for info in details.values())==1737
+    assert sum(bool(info['connectors']) for info in details.values())==1583
     for sid,entry in data.items():
         uuid.UUID(sid)
         info=charging_metadata([],station_id=sid)
@@ -98,6 +98,8 @@ def test_restricted_access_is_excluded_including_conflicting_nearby_venues():
     for access in ['private','Private - Staff','Public - Membership Required','customers',[20],[10,20]]:
         assert restricted_access(access)
         with pytest.raises(ValueError): reclaim_record(dict(name='Restricted fixture',lat=19,lng=73,access=access),'2026-12-01')
+    for name in ['RBI Staff Quarters','firodia hostel','Police welfare','Employee Campus','Industrial Company Ltd']:
+        with pytest.raises(ValueError): reclaim_record(dict(name=name,lat=19,lng=73,access=[10]),'2026-12-01')
     public=record()
     plan=plan_records([public],[],box(72,18,74,20),[dict(latitude=19.0301,longitude=73.02)])
     assert not plan['inserts'] and plan['summary']['restricted_venue_excluded']==1

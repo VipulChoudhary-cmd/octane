@@ -56,7 +56,10 @@ def restricted_access(value):
 
 
 def restricted_site(name,address=''):
-    pattern=r'private|restric|residen|society|housing|apartment|bungalow|personal|\bflat\b|\bvilla\b|\bchs[l]?\b|\bhsg\b|\bhome\b|staff.only|residents.only'
+    pattern=(r'private|restric|residen|society|housing|apartment|bungalow|personal|\bflat\b|\bvilla\b|\bchs[l]?\b|\bhsg\b|\bhome\b'
+        r'|staff|hostel|quarter|welfare|police|\barmy\b|military|naval|\bnavy\b|defen[cs]e|cantonment|barrack|campus|employee'
+        r'|factory|industrial|industries|manufactur|corporat|workplace|institution|college|school|university|institute'
+        r'|secretariat|collector|\brbi\b|reserve bank|colony|co.?operat|company|limited|\bltd\b|\bpvt\b|government|govt')
     return bool(re.search(pattern,str(name)+' '+str(address),re.I))
 
 
