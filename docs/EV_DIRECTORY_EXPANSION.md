@@ -33,16 +33,17 @@ The complete Maharashtra boundary SHA-256 is
 Public ingestion excludes explicit private, staff/customer-only and membership
 restrictions, and unrecognised access-code combinations. Conflicting restricted
 venues within 50 m are held out even when another directory calls them public.
-The final plan excludes 44 such merged-directory records, 30 restricted OCM
-records and seven nearby conflicting records. Missing access information is
+The final plan excludes 625 private/residential name or address records, 44
+restricted merged-directory access records, 29 restricted OCM access records,
+three private/residential OCM records and seven nearby conflicting records. Missing access information is
 not advertised as unrestricted access.
 
-Eight rows from the early import batches are retained internally after the
+Eighty-seven rows from the early import batches are retained internally after the
 database tool declined cleanup deletion. They are excluded from public map and
 nearby counts, station details, directions and duplicate endpoints. Their
 identifiers are in `excluded_ev_ids.json`; the public dataset omits them and
 the APK also excludes old cached copies. No user content or original station
-row is deleted. Public totals intentionally omit these eight internal rows.
+row is deleted. Public totals intentionally omit these 87 internal rows.
 
 ## Reconciliation and provenance
 
@@ -54,18 +55,18 @@ operators and distances against the existing station baseline and the input.
 Inactive or ambiguous nearby EV/unknown records remain for review. Proximity
 alone does not establish an operator match or authorise overwriting a site.
 
-The reviewed plan has **3,731 new locations** (3,728 from the merged India
-directory and three additional OCM sites), **20 existing sites enriched**,
-63 repeated/coincident input records reconciled, 40 records outside the state
-polygon, 27 rejected test/unnamed records and 202 ambiguous records held for
+The reviewed plan has **3,132 new locations** (3,129 from the merged India
+directory and three additional OCM sites), **18 existing sites enriched**,
+59 repeated/coincident input records reconciled, 39 records outside the state
+polygon, 27 rejected test/unnamed records and 181 ambiguous records held for
 review. Existing UUIDs, names, positions, verification, owners, source rows,
 reports and photographs are preserved. One existing fuel site gains EV
 classification through its matched directory record, without editing its row.
 
 The adapted public dataset is versioned as
-`backend/app/reference_data/ev_directory.json.gz` (555,051 bytes), SHA-256
-`86a7dcb25d443fdc8896ff600bff4047c8eddd036c55e4ab3815a24d53259b36`.
-It has 3,751 bindings, retaining source keys, credits, licences and snapshot
+`backend/app/reference_data/ev_directory.json.gz` (458,015 bytes), SHA-256
+`a48068a506a51a20a8a36f2b1aa82f801e12801bbfc197f7ba50c1a1784fc79d`.
+It has 3,150 bindings, retaining source keys, credits, licences and snapshot
 dates. It excludes contributor profiles, comments, phone numbers and account
 data. New station UUIDs are deterministic; future matching/replay retains old
 UUIDs rather than treating changed source fields as permission to replace them.
@@ -95,7 +96,7 @@ neither price, compatibility, physical existence nor charging availability is
 guaranteed current. Directory agreement does not mark a station physically verified.
 
 New station rows are active, unverified and ownerless, with `EV_INDIA` or `OCM`
-provenance. The 1,937 new electric-product associations are limited to explicit
+provenance. The 1,458 new electric-product associations are limited to explicit
 CCS2/Type 2 evidence on new rows. They describe supported products, not stock or
 available chargers; the existing report-based availability remains UNKNOWN.
 No existing product association is edited.
@@ -115,11 +116,10 @@ identity/content checks and live proximity checks. They can resume exact matchin
 rows but never overwrite divergent identities. Source manifests and review SQL
 are private local operational artifacts.
 
-**428 backend tests passed.** Flutter's full suite and release checks are recorded
-below after completion. Tests cover source selection, normalization, conflicts,
+**428 backend tests passed.** 189 Flutter tests passed. Final release checks are recorded below after completion. Tests cover source selection, normalization, conflicts,
 boundary/duplicate handling, repeatability, attribution, bounded reference loading,
 two-query nearby enrichment and existing station/navigation behavior.
-The local scale rehearsal represented all 5,221 locations and 3,798 EV locations
+The local scale rehearsal represented the larger pre-filter candidate set (5,221 locations and 3,798 EV locations)
 using nine map groups each, in approximately 1.2 KB per overview. This is a local
 query benchmark, not an Android or production latency guarantee.
 

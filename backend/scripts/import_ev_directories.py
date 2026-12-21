@@ -55,6 +55,11 @@ def restricted_access(value):
     return False
 
 
+def restricted_site(name,address=''):
+    pattern=r'private|restric|residen|society|housing|apartment|bungalow|personal|\bflat\b|\bvilla\b|\bchs[l]?\b|\bhsg\b|\bhome\b|staff.only|residents.only'
+    return bool(re.search(pattern,str(name)+' '+str(address),re.I))
+
+
 def distance(a,b):
     lat1,lat2=math.radians(a['latitude']),math.radians(b['latitude'])
     h=math.sin((lat2-lat1)/2)**2+math.cos(lat1)*math.cos(lat2)*math.sin(math.radians(b['longitude']-a['longitude'])/2)**2
@@ -70,6 +75,7 @@ def coordinates(lat,lon):
 
 def reclaim_record(row, snapshot_date):
     if restricted_access(row.get('access')): raise ValueError('Private/restricted or unrecognised access code excluded')
+    if restricted_site(row.get('name'),row.get('address')): raise ValueError('Private/residential venue excluded')
     point=coordinates(row.get('lat'),row.get('lng'))
     name=clean(row.get('name'),255)
     if not name or re.search(r'\b(test|dummy|coming soon)\b',name,re.I): raise ValueError('Test/planned/unnamed record')
@@ -93,6 +99,8 @@ def ocm_record(row, reference, snapshot_date):
     if statuses.get(row.get('StatusTypeID'),{}).get('IsOperational') is False: raise ValueError('Nonoperational/planned OCM record')
     if row.get('SubmissionStatusTypeID')!=200: raise ValueError('OCM record not published')
     address=row.get('AddressInfo') or {}
+    if restricted_site(address.get('Title'),' '.join(str(address.get(k) or '') for k in ('AddressLine1','AddressLine2'))):
+        raise ValueError('Private/residential OCM venue excluded')
     point=coordinates(address.get('Latitude'),address.get('Longitude'))
     types={t['ID']:t for t in reference['ConnectionTypes']}
     operators={t['ID']:t for t in reference['Operators']}
@@ -186,13 +194,13 @@ def main():
     if not boundary.is_valid or not boundary.covers(Point(79.09,21.15)): raise ValueError('Incomplete Maharashtra boundary')
     records=[]; rejected=Counter(); restricted_points=[]
     for raw in data['reclaim']:
-        if restricted_access(raw.get('access')):
+        if restricted_access(raw.get('access')) or restricted_site(raw.get('name'),raw.get('address')):
             try: restricted_points.append(coordinates(raw.get('lat'),raw.get('lng')))
             except ValueError: pass
     usages={t['ID']:t for t in data['reference']['UsageTypes']}
     for raw in data['ocm']:
-        if restricted_access(usages.get(raw.get('UsageTypeID'),{}).get('Title')):
-            a=raw.get('AddressInfo') or {}
+        a=raw.get('AddressInfo') or {}
+        if restricted_access(usages.get(raw.get('UsageTypeID'),{}).get('Title')) or restricted_site(a.get('Title'),' '.join(str(a.get(k) or '') for k in ('AddressLine1','AddressLine2'))):
             try: restricted_points.append(coordinates(a.get('Latitude'),a.get('Longitude')))
             except ValueError: pass
     for raw in data['reclaim']:
