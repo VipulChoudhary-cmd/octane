@@ -1,3 +1,23 @@
+# Octane · Android v0.3.2
+
+[Download the signed Android APK](https://github.com/VipulChoudhary-cmd/octane/releases/download/v0.3.2/Octane-Maharashtra-0.3.2-14.apk)
+· [Release notes and checksum](https://github.com/VipulChoudhary-cmd/octane/releases/tag/v0.3.2)
+
+Octane maps **1,474 active fuel/charging locations across Maharashtra** using
+OpenStreetMap and the existing free backend services. The latest Android client
+shows a neutral **Facilities to check** list with eight categories for every
+station, without individual unknown labels. The list does not claim every
+facility is available; existing mapped access/fee qualifications are retained.
+See [facility behavior, validation and release details](docs/STATION_FACILITIES.md).
+
+This repository contains the project source and history. Signing keys, passwords,
+environment files, database backups and other private local artifacts are not
+included. The APK and its SHA-256 checksum are published as release assets.
+The existing Render service still uses `synkline/octane` as its deployment source;
+publishing this repository does not migrate that service configuration.
+
+Earlier development milestones follow below with their historical scope/counts.
+
 # Octane · Maharashtra map loading · 20 December 2026
 
 The map now separates the coverage total from loaded-area results, keeps pins
@@ -7,9 +27,9 @@ The existing free map/cloud services are retained. Production now has **1,474
 active fuel/charging locations**, including **1,423 new unverified OSM additions**
 across Maharashtra. **271 overlapping source records** remain for review.
 Existing stations, reports and photos were preserved. The backend and dataset
-are live; shipping the new mobile UI needs a matching-key APK update. A debug
-APK has been built and tested; the production signing configuration is still
-needed. Earlier checkpoints below retain their historical counts.
+are live. The signed v0.3.2 Android update is available above and uses the new
+release signing identity documented in the facility release notes. Earlier
+checkpoints below retain their historical counts.
 
 # Octane · Navi Mumbai coverage · 20 December 2026
 
