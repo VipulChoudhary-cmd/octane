@@ -1,5 +1,9 @@
 # Maharashtra EV charging — Android v0.3.5+17
 
+Android v0.3.6 expands coverage using additional directories and source credits.
+See [directory expansion and current data](EV_DIRECTORY_EXPANSION.md). The 66-site
+rollout below is retained as the historical first EV release.
+
 Map and Nearby now have separate **All stations / EV charging** chips. EV
 charging sites use an EV marker and the same station details, favourites,
 in-app route, foreground voice navigation and automatic rerouting as fuel

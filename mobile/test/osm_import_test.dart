@@ -181,7 +181,7 @@ void main() {
         const MaterialApp(home: Scaffold(body: OsmAttribution())),
       );
       expect(
-        find.text('Station data © OpenStreetMap contributors · ODbL'),
+        find.text('Station data: OpenStreetMap + EV directories · licences'),
         findsOneWidget,
       );
       await tester.tap(find.byType(TextButton));

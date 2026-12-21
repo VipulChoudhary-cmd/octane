@@ -45,7 +45,7 @@ async def station_details(station_id: uuid.UUID, db: AsyncSession = Depends(get_
         freshness_policy=dict(fresh_minutes=settings.FRESHNESS_FRESH_MINUTES,
             recent_hours=settings.FRESHNESS_RECENT_HOURS, stale_hours=settings.FRESHNESS_STALE_HOURS),
         report_count=counts[0], evidence_count=counts[1], facilities=facility_checklist_for_sources(counts[2] or []),
-        **charging_metadata(counts[2] or [], any(f.category=='ELECTRIC' for f in fuels[station_id])))
+        **charging_metadata(counts[2] or [], any(f.category=='ELECTRIC' for f in fuels[station_id]),station_id))
 
 
 @router.get("/stations/{station_id}/reports", response_model=ReportPage)

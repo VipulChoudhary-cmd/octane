@@ -67,6 +67,47 @@ class FilterRepository extends StationRepository {
 }
 
 void main() {
+  testWidgets(
+    'directory ratings, dated prices and source licences remain visible',
+    (tester) async {
+      final json = chargerJson();
+      json['source'] = 'EV_INDIA';
+      (json['charging'] as Map).addAll(<String,Object>{
+        'pricing': '₹18/kWh',
+        'snapshot_date': '2026-12-01',
+        'source_updated_at': '2026-11-15T10:00:00Z',
+        'listed_by': ['Example network'],
+        'source': 'EV Charge India',
+        'attributions': [
+          {
+            'attribution': 'EV Charge India — Reclaim Chennai',
+            'license': 'ODbL 1.0',
+            'source_url':
+                'https://github.com/reclaimchennai/india-ev-charging-dataset',
+            'license_url': 'https://opendatacommons.org/licenses/odbl/1-0/',
+          },
+        ],
+      });
+      final station = FuelStation.fromJson(json);
+      expect(station.sourceLabel, 'EV Charge India');
+      expect(station.copyWith().charging!.snapshotDate, '2026-12-01');
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: EvChargingDetails(station: station),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Listed price (snapshot): ₹18/kWh'), findsOneWidget);
+      expect(find.text('Directory snapshot: 2026-12-01'), findsOneWidget);
+      await tester.ensureVisible(find.text('Sources & data licences'));
+      await tester.tap(find.text('Sources & data licences'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('ODbL 1.0'), findsOneWidget);
+    },
+  );
   test(
     'generic EV survives parsing/copy/cache data without any known fuel or connector',
     () {

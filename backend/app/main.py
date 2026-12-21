@@ -60,7 +60,7 @@ async def readiness(db: AsyncSession = Depends(get_db)):
     from sqlalchemy import text
     try:
         ok = await asyncio.wait_for(db.scalar(text(
-            "SELECT PostGIS_Version() IS NOT NULL AND version_num='20261215_07' FROM alembic_version"
+            "SELECT PostGIS_Version() IS NOT NULL AND version_num IN ('20261215_07','20261221_08') FROM alembic_version"
         )), timeout=8)
     except Exception:
         ok = False

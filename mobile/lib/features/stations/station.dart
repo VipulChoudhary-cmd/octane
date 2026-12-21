@@ -92,9 +92,17 @@ class ChargingInfo {
     this.fee,
     this.network,
     this.source,
+    this.pricing,
+    this.snapshotDate,
+    this.sourceUpdatedAt,
+    this.listedBy = const [],
+    this.attributions = const [],
   });
   final List<ChargingConnector> connectors;
   final String? openingHours, access, fee, network, source;
+  final String? pricing, snapshotDate, sourceUpdatedAt;
+  final List<String> listedBy;
+  final List<Map<String, String>> attributions;
   factory ChargingInfo.fromJson(Map<String, dynamic> json) => ChargingInfo(
     connectors: (json['connectors'] as List<dynamic>? ?? [])
         .take(32)
@@ -112,6 +120,20 @@ class ChargingInfo {
     fee: json['fee'] as String?,
     network: json['network'] as String?,
     source: json['source'] as String?,
+    pricing: json['pricing'] as String?,
+    snapshotDate: json['snapshot_date'] as String?,
+    sourceUpdatedAt: json['source_updated_at'] as String?,
+    listedBy:
+        (json['listed_by'] as List<dynamic>? ?? [])
+            .whereType<String>()
+            .take(20)
+            .toList(),
+    attributions:
+        (json['attributions'] as List<dynamic>? ?? [])
+            .whereType<Map>()
+            .take(8)
+            .map((item) => Map<String, String>.from(item))
+            .toList(),
   );
 }
 
@@ -149,8 +171,12 @@ class FuelStation {
           : 'Offline · saved ${_cacheTime(cachedAt!)} · availability may have changed';
   final bool? isVerified;
   final String source;
-  String get sourceLabel =>
-      source == 'OSM' ? 'OpenStreetMap' : source.toLowerCase();
+  String get sourceLabel => switch (source) {
+    'OSM' => 'OpenStreetMap',
+    'EV_INDIA' => 'EV Charge India',
+    'OCM' => 'Open Charge Map',
+    _ => source.toLowerCase(),
+  };
   final String address;
   final String locality;
   final bool hasDistance;

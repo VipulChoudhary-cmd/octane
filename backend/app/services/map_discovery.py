@@ -90,5 +90,5 @@ async def map_stations(db, *, south, west, north, east, zoom, fuel_ids=(), hide_
     offerings = await station_fuels(db, [r['id'] for r in rows], now)
     result.stations = [NearbyStationResponse(**{k:v for k,v in r.items() if k!='charging_tags'}, distance_m=0,
         fuel_types=offerings[r['id']], **charging_metadata([dict(tags=t) for t in r['charging_tags'] or []],
-            any(f.category=='ELECTRIC' for f in offerings[r['id']]))) for r in rows]
+            any(f.category=='ELECTRIC' for f in offerings[r['id']]),r['id'])) for r in rows]
     return result

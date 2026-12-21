@@ -31,6 +31,11 @@ class ChargingDetails(BaseModel):
     fee: str | None = None
     network: str | None = None
     source: str | None = None
+    pricing: str | None = None
+    snapshot_date: str | None = None
+    source_updated_at: str | None = None
+    listed_by: list[str] = Field(default_factory=list)
+    attributions: list[dict[str,str]] = Field(default_factory=list)
 
 
 class NearbyStationResponse(BaseModel):

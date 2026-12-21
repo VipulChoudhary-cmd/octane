@@ -918,7 +918,7 @@ class _StationDetailsState extends ConsumerState<_StationDetails> {
                 _station.address.isEmpty ? _station.locality : _station.address,
               ),
             StationVerificationLabel(station: _station),
-            if (_station.source == 'OSM') const Text('Source: OpenStreetMap'),
+            Text('Source: ${_station.sourceLabel}'),
             Wrap(
               spacing: 8,
               children: [

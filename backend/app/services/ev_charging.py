@@ -3,6 +3,7 @@
 Mapping establishes neither live availability, compatibility nor booking slots.
 """
 import re
+from app.services.external_ev import linked_ids, metadata, merge_connectors
 
 CONNECTORS = {
     'type2_combo': 'CCS2', 'type2': 'Type 2', 'type2_cable': 'Type 2 (cable)',
@@ -27,7 +28,8 @@ def positive(value):
 def ev_sql(alias):
     # Only internal constant SQL aliases are supplied; no user text enters SQL.
     keys = ','.join("'socket:" + key + "'" for key in CONNECTORS)
-    return f"""(EXISTS (SELECT 1 FROM osm_station_sources evs
+    linked=','.join("'"+sid+"'::uuid" for sid in linked_ids()) or 'NULL::uuid'
+    return f"""({alias}.source IN ('EV_INDIA','OCM') OR {alias}.id IN ({linked}) OR EXISTS (SELECT 1 FROM osm_station_sources evs
       WHERE evs.station_id={alias}.id AND (evs.tags->>'amenity'='charging_station'
       OR EXISTS (SELECT 1 FROM jsonb_each_text(evs.tags) kv
         WHERE kv.key IN ({keys}) AND (lower(trim(kv.value))='yes' OR trim(kv.value) ~ '^0*[1-9][0-9]*$'))))
@@ -47,9 +49,10 @@ def output_kw(value):
     return result if 0 < result <= 2000 else None
 
 
-def charging_metadata(sources, electric=False):
+def charging_metadata(sources, electric=False, station_id=None):
+    external=metadata().get(str(station_id)) if station_id is not None else None
     tags = [source.tags if hasattr(source, 'tags') else source['tags'] for source in sources]
-    is_ev = electric or any(t.get('amenity') == 'charging_station' or
+    is_ev = bool(external) or electric or any(t.get('amenity') == 'charging_station' or
         any(positive(t.get('socket:'+key)) for key in CONNECTORS) for t in tags)
     if not is_ev: return dict(is_ev=False, charging=None)
     connectors = []
@@ -63,5 +66,15 @@ def charging_metadata(sources, electric=False):
     def single(key):
         values = {clean(t.get(key)) for t in tags} - {None, ''}
         return next(iter(values)) if len(values)==1 else None
-    return dict(is_ev=True, charging=dict(connectors=connectors, opening_hours=single('opening_hours'),
-        access=single('access'), fee=single('fee'), network=single('network'), source='OpenStreetMap' if sources else None))
+    charging=dict(connectors=connectors, opening_hours=single('opening_hours'),access=single('access'),
+        fee=single('fee'),network=single('network'),source='OpenStreetMap' if sources else None)
+    if external:
+        charging.update({k:v for k,v in external.items() if k not in {'connectors','access','network','source'}})
+        charging['connectors']=merge_connectors(connectors+external['connectors'])
+        for key in ('access','network'):
+            charging[key]=charging.get(key) or external.get(key)
+        charging['source']=external['source']+(' + OpenStreetMap' if sources else '')
+        if sources:
+            charging['attributions']=[*charging['attributions'],dict(attribution='© OpenStreetMap contributors',
+                source_url='https://www.openstreetmap.org/copyright',license='ODbL 1.0',license_url='https://opendatacommons.org/licenses/odbl/1-0/')]
+    return dict(is_ev=True,charging=charging)

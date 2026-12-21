@@ -184,7 +184,7 @@ async def get_nearby_stations(
                 source=row.source,
                 fuel_types=station_fuels,
                 **charging_metadata([dict(tags=t) for t in row.charging_tags or []],
-                    any(f.category=='ELECTRIC' for f in station_fuels)),
+                    any(f.category=='ELECTRIC' for f in station_fuels),row.id),
             )
         )
 

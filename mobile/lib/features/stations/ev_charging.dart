@@ -79,6 +79,16 @@ class EvChargingDetails extends StatelessWidget {
             if (info?.access != null) Text('Access: ${_access(info!.access!)}'),
             if (info?.fee != null) Text('Charging fee: ${_fee(info!.fee!)}'),
             if (info?.network != null) Text('Network: ${info!.network}'),
+            if (info?.pricing != null)
+              Text('Listed price (snapshot): ${info!.pricing}'),
+            if (info?.snapshotDate != null)
+              Text('Directory snapshot: ${info!.snapshotDate}'),
+            if (info?.sourceUpdatedAt != null)
+              Text(
+                'Latest source update: ${info!.sourceUpdatedAt!.split('T').first}',
+              ),
+            if (info != null && info.listedBy.isNotEmpty)
+              Text('Listed by: ${info.listedBy.join(', ')}'),
             const SizedBox(height: 8),
             const Text(
               'Mapped connector details are not live availability. Check your vehicle’s connector and the operator before charging.',
@@ -87,6 +97,34 @@ class EvChargingDetails extends StatelessWidget {
               Text(
                 'Source: ${info!.source}',
                 style: Theme.of(context).textTheme.bodySmall,
+              ),
+            if (info != null && info.attributions.isNotEmpty)
+              TextButton(
+                onPressed:
+                    () => showDialog<void>(
+                      context: context,
+                      builder:
+                          (dialog) => AlertDialog(
+                            title: const Text('Sources & data licences'),
+                            content: SingleChildScrollView(
+                              child: SelectableText(
+                                info.attributions
+                                    .map(
+                                      (a) =>
+                                          '${a['attribution']}\n${a['license']}\n${a['source_url']}\n${a['license_url']}',
+                                    )
+                                    .join('\n\n'),
+                              ),
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(dialog),
+                                child: const Text('Close'),
+                              ),
+                            ],
+                          ),
+                    ),
+                child: const Text('Sources & data licences'),
               ),
           ],
         ),
