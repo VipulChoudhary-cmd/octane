@@ -12,7 +12,7 @@ abstract final class StationMarker {
   static Signal? _signal(FuelStation station) =>
       station.fuels.length == 1 ? fuelSignal(station.fuels.single) : null;
   static String keyFor(FuelStation station) =>
-      'octane-${station.verified}-${_signal(station)?.name ?? "station"}';
+      'octane-${station.isEv ? "ev-" : ""}${station.verified}-${_signal(station)?.name ?? "station"}';
 
   static Future<Uint8List> image(FuelStation station) async {
     final recorder = ui.PictureRecorder();
@@ -42,7 +42,9 @@ abstract final class StationMarker {
     disc(center, 16, AppColors.primary);
     if (!station.verified) disc(center, 14, AppColors.paper);
     glyph(
-      station.verified
+      station.isEv
+          ? Icons.ev_station_rounded
+          : station.verified
           ? Icons.local_gas_station_rounded
           : Icons.local_gas_station_outlined,
       center,

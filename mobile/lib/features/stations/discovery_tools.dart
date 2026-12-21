@@ -122,12 +122,21 @@ List<FuelStation> visibleStations(
 }
 
 final visibleStationsProvider = Provider((ref) {
+  final evOnly = ref.watch(
+    nearbyControllerProvider.select((s) => s.filters.evOnly),
+  );
   final ids = ref.watch(
     nearbyControllerProvider.select((s) => s.filters.fuelIds),
   );
   final hide = ref.watch(_hide);
   final order = ref.watch(_order);
-  return (NearbyStations? data) => visibleStations(data, ids, hide, order);
+  return (NearbyStations? data) =>
+      visibleStations(
+        data,
+        ids,
+        hide,
+        order,
+      ).where((s) => !evOnly || s.isEv).toList();
 });
 
 class DiscoveryTools extends ConsumerWidget {

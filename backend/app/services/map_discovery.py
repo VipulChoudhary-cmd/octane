@@ -13,9 +13,10 @@ from app.core.config import settings
 from app.schemas.station import MapCluster, MapStationsResponse, NearbyStationResponse, UserLocation
 from app.services.contribution_history import station_fuels
 from app.services.station_discovery import utc_now
+from app.services.ev_charging import ev_sql, charging_metadata
 
 
-async def map_stations(db, *, south, west, north, east, zoom, fuel_ids=(), hide_unavailable=False):
+async def map_stations(db, *, south, west, north, east, zoom, fuel_ids=(), hide_unavailable=False, ev_only=False):
     if south >= north or west >= east:
         raise HTTPException(422, "Map bounds must have ordered south/north and west/east values")
     now = utc_now()
@@ -36,6 +37,8 @@ async def map_stations(db, *, south, west, north, east, zoom, fuel_ids=(), hide_
               " AND ST_Y(s.location::geometry) BETWEEN :south AND :north"
               " AND ST_X(s.location::geometry) BETWEEN :west AND :east")
     fuels = "o.station_id=s.id AND o.is_available_product" + (" AND o.fuel_type_id=ANY(CAST(:ids AS uuid[]))" if ids else "")
+    if ev_only:
+        window += ' AND ' + ev_sql('s')
     if ids:
         window += f" AND EXISTS(SELECT 1 FROM station_fuel_types o WHERE {fuels})"
     if hide_unavailable:
@@ -47,10 +50,10 @@ async def map_stations(db, *, south, west, north, east, zoom, fuel_ids=(), hide_
                    "OR c.reported_at IS NULL OR c.reported_at>:now OR c.reported_at<:oldest)))")
     inside = p['south'] < p['north'] and p['west'] < p['east']
     area_sql = f"(SELECT count(*) FROM fuel_stations s WHERE {window})" if inside else '0'
-    counts = (await db.execute(text(f"SELECT (SELECT count(*) FROM fuel_stations s WHERE {scope}) AS total, {area_sql} AS matched"),p)).one()
+    counts = (await db.execute(text(f"SELECT (SELECT count(*) FROM fuel_stations s WHERE {scope}) AS total, {area_sql} AS matched, (SELECT count(*) FROM fuel_stations s WHERE {scope} AND {ev_sql('s')}) AS ev_total"),p)).one()
     total = counts.total
     result = MapStationsResponse(user_location=UserLocation(latitude=(south+north)/2, longitude=(west+east)/2),
-        radius_m=0, stations=[], coverage_total=total, area_count=0, clusters=[], bounds=[south,west,north,east],
+        radius_m=0, stations=[], coverage_total=total, ev_coverage_total=counts.ev_total, area_count=0, clusters=[], bounds=[south,west,north,east],
         evaluated_at=now, freshness_policy={"fresh_minutes":settings.FRESHNESS_FRESH_MINUTES,
         "recent_hours":settings.FRESHNESS_RECENT_HOURS,"stale_hours":settings.FRESHNESS_STALE_HOURS},
         max_radius_m=settings.MAX_SEARCH_RADIUS_M, default_radius_m=settings.DEFAULT_SEARCH_RADIUS_M)
@@ -80,8 +83,12 @@ async def map_stations(db, *, south, west, north, east, zoom, fuel_ids=(), hide_
     rows = []
     if not grouped:
         rows = (await db.execute(text(f"""SELECT s.id,s.name,s.operator AS brand,s.address,s.city AS locality,
-            s.verification_status,s.is_verified,s.source,ST_Y(s.location::geometry) AS latitude,
+            s.verification_status,s.is_verified,s.source,
+            (SELECT jsonb_agg(ecs.tags) FROM osm_station_sources ecs WHERE ecs.station_id=s.id) AS charging_tags,
+            ST_Y(s.location::geometry) AS latitude,
             ST_X(s.location::geometry) AS longitude FROM fuel_stations s WHERE {window} ORDER BY s.id LIMIT 200"""),p)).mappings().all()
     offerings = await station_fuels(db, [r['id'] for r in rows], now)
-    result.stations = [NearbyStationResponse(**r, distance_m=0, fuel_types=offerings[r['id']]) for r in rows]
+    result.stations = [NearbyStationResponse(**{k:v for k,v in r.items() if k!='charging_tags'}, distance_m=0,
+        fuel_types=offerings[r['id']], **charging_metadata([dict(tags=t) for t in r['charging_tags'] or []],
+            any(f.category=='ELECTRIC' for f in offerings[r['id']]))) for r in rows]
     return result

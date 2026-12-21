@@ -59,13 +59,16 @@ class _MapWindow {
     this.zoom,
     this.fuels,
     this.hide,
+    this.evOnly,
   );
   final double south, west, north, east, zoom;
   final List<String> fuels;
   final bool hide;
+  final bool evOnly;
   bool contains(_MapWindow other) =>
       zoom.floor() == other.zoom.floor() &&
       hide == other.hide &&
+      evOnly == other.evOnly &&
       fuels.join(',') == other.fuels.join(',') &&
       south <= other.south &&
       west <= other.west &&
@@ -174,6 +177,7 @@ class MapController extends StateNotifier<AsyncValue<MapScreenData>> {
     double zoom = 14,
     List<String> fuelIds = const [],
     bool hideUnavailable = false,
+    bool evOnly = false,
   }) async {
     final current = state.valueOrNull;
     if (current == null || _locating) return;
@@ -188,6 +192,7 @@ class MapController extends StateNotifier<AsyncValue<MapScreenData>> {
       zoom,
       sorted,
       hideUnavailable,
+      evOnly,
     );
     if (!current.nearby.cached && (_loadedWindow?.contains(view) ?? false))
       return;
@@ -203,6 +208,7 @@ class MapController extends StateNotifier<AsyncValue<MapScreenData>> {
         zoom,
         sorted,
         hideUnavailable,
+        evOnly,
       ),
     );
   }
@@ -232,6 +238,7 @@ class MapController extends StateNotifier<AsyncValue<MapScreenData>> {
         zoom: area.zoom,
         fuelIds: area.fuels,
         hideUnavailable: area.hide,
+        evOnly: area.evOnly,
         token: token,
       );
       if (mounted && generation == _generation) {

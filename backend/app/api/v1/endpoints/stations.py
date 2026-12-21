@@ -30,6 +30,9 @@ from app.schemas.station import (
     StationCreate,
     StationCreated,
 )
+from app.services.ev_charging import ev_sql, charging_metadata
+from app.models import OsmStationSource
+from sqlalchemy import text
 
 router = APIRouter()
 
@@ -43,11 +46,12 @@ async def get_map_stations(
     zoom: float = Query(default=12, ge=0, le=24, allow_inf_nan=False),
     fuel_type_ids: list[uuid.UUID] | None = Query(default=None, max_length=100),
     hide_unavailable: bool = Query(default=False),
+    ev_only: bool = Query(default=False),
     db: AsyncSession = Depends(get_db),
 ):
     from app.services.map_discovery import map_stations
     return await map_stations(db, south=south,west=west,north=north,east=east,zoom=zoom,
-        fuel_ids=fuel_type_ids or (),hide_unavailable=hide_unavailable)
+        fuel_ids=fuel_type_ids or (),hide_unavailable=hide_unavailable, ev_only=ev_only)
 
 
 @router.get("/nearby", response_model=NearbyStationsResponse, summary="Find nearby fuel stations")
@@ -70,6 +74,7 @@ async def get_nearby_stations(
     verification: Literal["ALL", "VERIFIED", "UNVERIFIED"] = Query(default="ALL"),
     sort: Literal["distance"] = Query(default="distance"),
     limit: int = Query(default=100, ge=1, le=200),
+    ev_only: bool = Query(default=False),
     db: AsyncSession = Depends(get_db),
 ) -> NearbyStationsResponse:
     """Public Navi Mumbai discovery. Fuel selections use ANY; state must match that fuel.
@@ -105,6 +110,8 @@ async def get_nearby_stations(
             FuelStation.verification_status,
             FuelStation.is_verified,
             FuelStation.source,
+            select(func.jsonb_agg(OsmStationSource.tags)).where(
+                OsmStationSource.station_id==FuelStation.id).scalar_subquery().label('charging_tags'),
             ST_Y(cast(FuelStation.location, Geometry(srid=4326))).label("latitude"),
             ST_X(cast(FuelStation.location, Geometry(srid=4326))).label("longitude"),
             ST_Distance(FuelStation.location, user_geography).label("distance_m"),
@@ -117,6 +124,8 @@ async def get_nearby_stations(
         .order_by("distance_m", FuelStation.id)
     )
     query = q.strip()
+    if ev_only:
+        station_stmt = station_stmt.where(text(ev_sql('fuel_stations')))
     if query:
         # Escape SQL LIKE metacharacters so user input is literal partial text.
         pattern = "%" + query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
@@ -174,6 +183,8 @@ async def get_nearby_stations(
                 is_verified=row.is_verified,
                 source=row.source,
                 fuel_types=station_fuels,
+                **charging_metadata([dict(tags=t) for t in row.charging_tags or []],
+                    any(f.category=='ELECTRIC' for f in station_fuels)),
             )
         )
 

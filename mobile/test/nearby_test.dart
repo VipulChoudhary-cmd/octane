@@ -582,8 +582,14 @@ void main() {
         find.textContaining('Fuel catalog could not be loaded'),
         findsOneWidget,
       );
+      await tester.scrollUntilVisible(
+        find.text('Nerul fuel stop'),
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Nerul fuel stop'), findsOneWidget);
       repo.catalogFuture = null;
+      await tester.ensureVisible(find.text('Retry fuels'));
       await tester.tap(find.text('Retry fuels'));
       await tester.pumpAndSettle();
       expect(find.widgetWithText(FilterChip, 'Catalog CNG'), findsOneWidget);

@@ -23,6 +23,7 @@ import 'package:octane/features/stations/nearby_controller.dart';
 import 'package:octane/features/stations/discovery_format.dart';
 import 'package:octane/features/stations/history.dart';
 import 'package:octane/features/stations/station_facilities.dart';
+import 'package:octane/features/stations/ev_charging.dart';
 
 Future<void> showStationDetails(
   BuildContext context,
@@ -111,6 +112,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               zoom: map.cameraPosition?.zoom ?? 12,
               fuelIds: ref.read(nearbyControllerProvider).filters.fuelIds,
               hideUnavailable: ref.read(mapHideUnavailableProvider),
+              evOnly: ref.read(nearbyControllerProvider).filters.evOnly,
             );
       } catch (_) {
         if (mounted) setState(() => _markerError = true);
@@ -249,11 +251,16 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final data = ref.read(mapControllerProvider).valueOrNull;
     if (controller == null || !_styleReady || data == null) return;
     final stations = ref.read(visibleStationsProvider)(data.nearby);
+    final evOnly = ref.read(nearbyControllerProvider).filters.evOnly;
+    final clusters =
+        data.nearby.evOnly == evOnly
+            ? data.nearby.clusters
+            : <StationCluster>[];
     final mapKey =
         '$_selected'
         '${data.location.latitude},${data.location.longitude}:${_focusedStation?.id}:'
         '${stations.map((station) => '${station.id}:${station.latitude}:${station.longitude}:${StationMarker.keyFor(station)}').join(',')}:'
-        '${data.nearby.clusters.map((c) => '${c.id}:${c.count}:${c.latitude}:${c.longitude}').join(',')}';
+        '${clusters.map((c) => '${c.id}:${c.count}:${c.latitude}:${c.longitude}').join(',')}';
     if (_drawnFor == mapKey && _cameraKey != null) return;
     _drawnFor = mapKey;
     final cameraKey = [
@@ -301,7 +308,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       }
     }
     if (!mounted || _drawnFor != mapKey) return;
-    if (!_layers && stations.isEmpty && data.nearby.clusters.isEmpty) return;
+    if (!_layers && stations.isEmpty && clusters.isEmpty) return;
     // Native Android bitmap sizes are physical pixels. Keep the pump
     // symbol close to 38 logical pixels on high-density screens.
     final scale =
@@ -309,7 +316,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             ? MediaQuery.devicePixelRatioOf(context).clamp(1.0, 3.5)
             : 1.0;
     final features = <Map<String, dynamic>>[];
-    for (final cluster in data.nearby.clusters) {
+    for (final cluster in clusters) {
       features.add({
         'type': 'Feature',
         'id': 'group:${cluster.id}',
@@ -444,6 +451,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     });
     final data = state.valueOrNull;
     final visible = ref.watch(visibleStationsProvider)(data?.nearby);
+    final evOnly = ref.watch(nearbyControllerProvider).filters.evOnly;
+    final matchingType = data?.nearby.evOnly == evOnly;
     final cameraTarget =
         data == null
             ? const LatLng(
@@ -493,6 +502,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               ),
             ),
           ),
+          const StationTypeFilter(),
+          if (evOnly && data?.nearby.evCoverageTotal != null)
+            Text(
+              '${data!.nearby.evCoverageTotal} mapped EV locations across Maharashtra',
+            ),
           if (data != null && (data.limited || data.nearby.hasMore))
             const Text('Partial results · zoom in or refresh'),
           if (data?.updating == true)
@@ -624,13 +638,21 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                                       partial:
                                           data.limited || data.nearby.hasMore,
                                       mappedTotal: data.totalMapped,
-                                      areaCount: data.nearby.areaCount,
-                                      clusterCount: data.nearby.clusters.length,
+                                      areaCount:
+                                          matchingType
+                                              ? data.nearby.areaCount
+                                              : null,
+                                      clusterCount:
+                                          matchingType
+                                              ? data.nearby.clusters.length
+                                              : 0,
                                     ),
                                     if (visible.isEmpty) ...[
                                       const SizedBox(height: 16),
                                       Text(
-                                        data.nearby.clusters.isNotEmpty
+                                        !matchingType
+                                            ? 'Updating station type…'
+                                            : data.nearby.clusters.isNotEmpty
                                             ? 'Zoom into a group to see individual stations.'
                                             : data.nearby.cached
                                             ? 'No saved stations here. Check your connection.'
@@ -920,6 +942,12 @@ class _StationDetailsState extends ConsumerState<_StationDetails> {
                   ),
               ],
             ),
+            ref
+                .watch(stationDetailsProvider(_station.id))
+                .maybeWhen(
+                  data: (data) => EvChargingDetails(station: data.station),
+                  orElse: () => EvChargingDetails(station: _station),
+                ),
             ref
                 .watch(stationDetailsProvider(_station.id))
                 .when(

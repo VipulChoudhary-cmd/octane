@@ -24,6 +24,7 @@ def parser():
     p.add_argument("--area", choices=AREAS, action="append", default=[],
                    help="Repeat to combine locality windows in one insert-only plan")
     p.add_argument("--input", type=Path, help="Previously saved Overpass JSON; no network request")
+    p.add_argument('--ev-only', action='store_true', help='Append charging amenities only; retain EV/unknown duplicate review')
     p.add_argument("--snapshot", type=Path, help="Save a successful validated retrieval for reuse")
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="Default: plan only; no DB writes")
@@ -44,7 +45,7 @@ def target_database(url, *, apply, expected):
     return label
 
 
-async def execute_import(sessions, data, *, apply=False, areas=(), announce=None):
+async def execute_import(sessions, data, *, apply=False, areas=(), announce=None, ev_only=False):
     async with sessions() as db:
         async with db.begin():
             if apply:
@@ -53,7 +54,7 @@ async def execute_import(sessions, data, *, apply=False, areas=(), announce=None
                 await db.execute(text("LOCK TABLE fuel_stations IN SHARE ROW EXCLUSIVE MODE"))
             else:
                 await db.execute(text("SET TRANSACTION READ ONLY"))
-            report = await plan_import(db, data, areas=areas)
+            report = await plan_import(db, data, areas=areas, ev_only=ev_only)
             if announce:
                 announce(report)
             if apply:
@@ -91,7 +92,7 @@ async def run(args):
         print(f"Target database: {label}. Mode: {'APPLY' if args.apply else 'DRY RUN (read only)'}. Returns no credentials.", flush=True)
         engine = create_async_engine(settings.DATABASE_URL, echo=False)
         sessions = async_sessionmaker(engine, expire_on_commit=False)
-        report = await execute_import(sessions, data, apply=args.apply, areas=args.area,
+        report = await execute_import(sessions, data, apply=args.apply, areas=args.area, ev_only=args.ev_only,
             announce=lambda r: print("Proposed operations before persistence: " + json.dumps(r["summary"], sort_keys=True), flush=True))
         report["target_database"] = label
         save_json(args.report_prefix.with_suffix(".json"), report)

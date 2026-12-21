@@ -21,6 +21,7 @@ import 'package:octane/features/stations/station.dart';
 import 'package:octane/features/stations/station_verification_label.dart';
 import 'package:octane/features/stations/fuel_suggestion.dart';
 import 'package:octane/features/stations/station_facilities.dart';
+import 'package:octane/features/stations/ev_charging.dart';
 
 class StationDetailsScreen extends ConsumerStatefulWidget {
   const StationDetailsScreen({
@@ -173,6 +174,7 @@ class _StationDetailsScreenState extends ConsumerState<StationDetailsScreen> {
                     ),
                   ),
                 ),
+                EvChargingDetails(station: station),
                 StationFacilities(facilities: data.facilities),
                 const SizedBox(height: 16),
                 Text(

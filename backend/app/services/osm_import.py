@@ -29,7 +29,7 @@ ELEMENT_TYPES = ("node", "way", "relation")
 # products, so a generic octane grade cannot identify XP95/POWER95/etc.
 FUEL_MAP = {"fuel:diesel": "DIESEL", "fuel:cng": "CNG", "fuel:octane_91": "PETROL"}
 ADDRESS_KEYS = ("addr:housenumber", "addr:street", "addr:place", "addr:suburb", "addr:city", "addr:postcode")
-TAG_KEYS = {"amenity", "name", "brand", "operator", "opening_hours", *ADDRESS_KEYS, *FACILITY_TAG_KEYS}
+TAG_KEYS = {"amenity", "name", "brand", "operator", "opening_hours", "network", "capacity", "motorcar", "bicycle", "motorcycle", *ADDRESS_KEYS, *FACILITY_TAG_KEYS}
 
 
 class OsmImportError(ValueError):
@@ -197,7 +197,8 @@ def normalize_element(element, catalog):
     except HTTPException:
         raise OsmImportError("OUT_OF_SCOPE: outside configured service envelope") from None
     brand, operator = tags.get("brand", ""), tags.get("operator", "")
-    name = tags.get("name") or tags.get("name:en") or brand or operator or "Unnamed fuel station (OpenStreetMap)"
+    name = tags.get("name") or tags.get("name:en") or brand or operator or (
+        "Unnamed EV charging station (OpenStreetMap)" if tags.get('amenity')=='charging_station' else "Unnamed fuel station (OpenStreetMap)")
     address = ", ".join(dict.fromkeys(tags[k] for k in ADDRESS_KEYS if tags.get(k)))
     warnings = []
     # Retain original tags in provenance, but do not overflow existing columns.
@@ -220,8 +221,11 @@ def normalize_element(element, catalog):
                      lat, lon, version, timestamp, tags, codes, issues, warnings)
 
 
-async def plan_import(db, data, *, areas=()):
+async def plan_import(db, data, *, areas=(), ev_only=False):
     raw = validate_response(data, require_count=bool(data.get("octane_retrieval")) if isinstance(data, dict) else False)
+    if ev_only:
+        raw = [e for e in raw if isinstance(e, dict) and isinstance(e.get('tags'), dict)
+               and e['tags'].get('amenity') == 'charging_station']
     catalog = {f.code: f.id for f in (await db.scalars(select(FuelType).where(FuelType.is_active.is_(True)))).all()}
     report = dict(source="OpenStreetMap", attribution=ATTRIBUTION, license=LICENSE_URL,
         generated_at=datetime.now(timezone.utc).isoformat(), retrieval=data.get("octane_retrieval"),
@@ -299,6 +303,21 @@ async def plan_import(db, data, *, areas=()):
                 entry["reason"] = "Update selected source provenance/add missing fuels only; station fields protected"
         else:
             nearby = await duplicate_candidates(db, c.latitude, c.longitude, c.name, c.operator or c.brand)
+            if ev_only and nearby:
+                # An explicitly mapped charger next to an OSM fuel station is a
+                # separate amenity, not evidence that either record is duplicate.
+                # Unknown/community/verified rows and any existing EV still block.
+                from app.services.ev_charging import ev_sql
+                from sqlalchemy import text
+                fuel_query = select(FuelStation.id).join(OsmStationSource,
+                    OsmStationSource.station_id == FuelStation.id).where(
+                    FuelStation.id.in_([n.id for n in nearby]), FuelStation.source=='OSM',
+                    FuelStation.created_by.is_(None), FuelStation.is_verified.is_(False),
+                    OsmStationSource.tags['amenity'].astext=='fuel',
+                    text('NOT ' + ev_sql('fuel_stations')))
+                known_fuel = set((await db.scalars(fuel_query)).all())
+                entry['separate_fuel_neighbors'] = [str(n.id) for n in nearby if n.id in known_fuel]
+                nearby = [n for n in nearby if n.id not in known_fuel]
             entry["nearby"] = [n.model_dump(mode="json") | dict(
                 address_matches=bool(c.address) and normalized(c.address) == normalized(n.address),
                 proposed_association=n.blocks_creation) for n in nearby]

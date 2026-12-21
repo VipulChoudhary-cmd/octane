@@ -1,6 +1,19 @@
 String _cacheTime(DateTime value) =>
     value.toLocal().toString().substring(0, 16);
 
+String _stationName(Map<String, dynamic> json) {
+  final name = (json['name'] as String?)?.trim() ?? '';
+  final ev =
+      json['is_ev'] == true ||
+      (json['fuel_types'] as List<dynamic>? ?? []).any(
+        (f) => f['category'] == 'ELECTRIC',
+      );
+  if (name.isEmpty || (ev && name == 'Unnamed fuel station (OpenStreetMap)')) {
+    return ev ? 'Unnamed EV charging station' : 'Unnamed fuel station';
+  }
+  return name;
+}
+
 enum FuelAvailability { available, unavailable, limited, unknown }
 
 FuelAvailability fuelAvailabilityFromJson(Object? value) {
@@ -64,6 +77,44 @@ class StationFuel {
   );
 }
 
+class ChargingConnector {
+  const ChargingConnector({required this.label, this.count, this.outputKw});
+  final String label;
+  final int? count;
+  final double? outputKw;
+}
+
+class ChargingInfo {
+  const ChargingInfo({
+    this.connectors = const [],
+    this.openingHours,
+    this.access,
+    this.fee,
+    this.network,
+    this.source,
+  });
+  final List<ChargingConnector> connectors;
+  final String? openingHours, access, fee, network, source;
+  factory ChargingInfo.fromJson(Map<String, dynamic> json) => ChargingInfo(
+    connectors: (json['connectors'] as List<dynamic>? ?? [])
+        .take(32)
+        .whereType<Map>()
+        .map(
+          (v) => ChargingConnector(
+            label: v['label'] as String,
+            count: (v['count'] as num?)?.toInt(),
+            outputKw: (v['output_kw'] as num?)?.toDouble(),
+          ),
+        )
+        .toList(growable: false),
+    openingHours: json['opening_hours'] as String?,
+    access: json['access'] as String?,
+    fee: json['fee'] as String?,
+    network: json['network'] as String?,
+    source: json['source'] as String?,
+  );
+}
+
 class FuelStation {
   const FuelStation({
     required this.id,
@@ -80,6 +131,8 @@ class FuelStation {
     this.address = '',
     this.locality = '',
     this.hasDistance = true,
+    this.isEv = false,
+    this.charging,
   });
 
   final String id;
@@ -101,6 +154,8 @@ class FuelStation {
   final String address;
   final String locality;
   final bool hasDistance;
+  final bool isEv;
+  final ChargingInfo? charging;
   bool get verified =>
       (isVerified ?? true) &&
       (verificationStatus == 'VERIFIED' || verificationStatus == 'OFFICIAL');
@@ -114,10 +169,7 @@ class FuelStation {
             ? null
             : DateTime.fromMillisecondsSinceEpoch(json['_cached'] as int),
     id: json['id'] as String,
-    name:
-        (json['name'] as String?)?.trim().isNotEmpty == true
-            ? json['name'] as String
-            : 'Unnamed fuel station',
+    name: _stationName(json),
     brand: json['brand'] as String? ?? '',
     latitude: (json['latitude'] as num).toDouble(),
     longitude: (json['longitude'] as num).toDouble(),
@@ -126,6 +178,17 @@ class FuelStation {
     verificationStatus: json['verification_status'] as String,
     isVerified: json['is_verified'] as bool?,
     source: json['source'] as String? ?? 'LEGACY',
+    isEv:
+        json['is_ev'] == true ||
+        (json['fuel_types'] as List<dynamic>).any(
+          (f) => f['category'] == 'ELECTRIC',
+        ),
+    charging:
+        json['charging'] is Map
+            ? ChargingInfo.fromJson(
+              Map<String, dynamic>.from(json['charging'] as Map),
+            )
+            : null,
     address: json['address'] as String? ?? '',
     locality: json['locality'] as String? ?? '',
     fuels: (json['fuel_types'] as List<dynamic>)
@@ -151,6 +214,8 @@ class FuelStation {
     address: address,
     locality: locality,
     hasDistance: hasDistance ?? this.hasDistance,
+    isEv: isEv,
+    charging: charging,
     fuels: fuels ?? this.fuels,
   );
 }
@@ -170,6 +235,8 @@ class NearbyStations {
     this.coverageTotal,
     this.areaCount,
     this.clusters = const [],
+    this.evCoverageTotal,
+    this.evOnly = false,
   });
 
   final double radiusMeters;
@@ -184,6 +251,8 @@ class NearbyStations {
   final int freshMinutes, recentHours, staleHours;
   final double maxRadiusMeters, defaultRadiusMeters;
   final int? coverageTotal, areaCount;
+  final int? evCoverageTotal;
+  final bool evOnly;
   final List<StationCluster> clusters;
 
   NearbyStations withStations(List<FuelStation> value) => NearbyStations(
@@ -200,6 +269,8 @@ class NearbyStations {
     coverageTotal: coverageTotal,
     areaCount: areaCount,
     clusters: clusters,
+    evCoverageTotal: evCoverageTotal,
+    evOnly: evOnly,
   );
 
   factory NearbyStations.fromJson(Map<String, dynamic> json) => NearbyStations(
@@ -216,6 +287,8 @@ class NearbyStations {
     defaultRadiusMeters: (json['default_radius_m'] as num?)?.toDouble() ?? 5000,
     coverageTotal: (json['coverage_total'] as num?)?.toInt(),
     areaCount: (json['area_count'] as num?)?.toInt(),
+    evCoverageTotal: (json['ev_coverage_total'] as num?)?.toInt(),
+    evOnly: json['_ev_only'] == true,
     clusters: (json['clusters'] as List<dynamic>? ?? [])
         .map((v) => StationCluster.fromJson(v as Map<String, dynamic>))
         .toList(growable: false),

@@ -1,7 +1,7 @@
 name: octane
 description: "Octane - Crowdsourced Fuel Station Mapping & Availability Mobile Application"
 publish_to: "none"
-version: 0.3.4+16
+version: 0.3.5+17
 
 environment:
   sdk: ">=3.7.0 <4.0.0"

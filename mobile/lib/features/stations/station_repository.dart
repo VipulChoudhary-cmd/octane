@@ -192,6 +192,7 @@ class StationRepository {
     required CancelToken token,
     List<String> fuelIds = const [],
     bool hideUnavailable = false,
+    bool evOnly = false,
   }) async {
     final stamp = DateTime.now().millisecondsSinceEpoch;
     final response = await _client.readPublic<Map<String, dynamic>>(
@@ -205,10 +206,14 @@ class StationRepository {
         'zoom': zoom,
         if (fuelIds.isNotEmpty) 'fuel_type_ids': fuelIds,
         'hide_unavailable': hideUnavailable,
+        'ev_only': evOnly,
       },
       options: Options(listFormat: ListFormat.multi),
     );
-    final result = NearbyStations.fromJson(response.data!);
+    final result = NearbyStations.fromJson({
+      ...response.data!,
+      '_ev_only': evOnly,
+    });
     // Show a successful response immediately; disk cache work is independent.
     if (!token.isCancelled)
       unawaited(
@@ -258,7 +263,10 @@ class StationRepository {
         },
         options: Options(listFormat: ListFormat.multi),
       );
-      final result = NearbyStations.fromJson(response.data!);
+      final result = NearbyStations.fromJson({
+        ...response.data!,
+        '_ev_only': filters.evOnly,
+      });
       if (token?.isCancelled != true) {
         await _save([
           for (final row in response.data!['stations'])
@@ -282,6 +290,7 @@ class StationRepository {
             .contains(filters.query.trim().toLowerCase())) {
           continue;
         }
+        if (filters.evOnly && !s.isEv) continue;
         if (filters.verification != 'ALL' &&
             s.verified != (filters.verification == 'VERIFIED')) {
           continue;
@@ -307,6 +316,7 @@ class StationRepository {
         radiusMeters: filters.radiusMeters,
         stations: matches,
         cached: true,
+        evOnly: filters.evOnly,
       );
     }
   }

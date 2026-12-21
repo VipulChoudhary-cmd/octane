@@ -13,6 +13,7 @@ from app.schemas.history import ContributionStats, EvidencePage, HistoryStation,
 from app.services.contribution_history import evidence_page, public_images, public_reports, reports_page, require_station, station_fuels, scope
 from app.services.station_discovery import utc_now
 from app.services.station_facilities import facility_checklist_for_sources
+from app.services.ev_charging import charging_metadata
 
 router = APIRouter()
 
@@ -43,7 +44,8 @@ async def station_details(station_id: uuid.UUID, db: AsyncSession = Depends(get_
         fuel_types=fuels[station_id], evaluated_at=now,
         freshness_policy=dict(fresh_minutes=settings.FRESHNESS_FRESH_MINUTES,
             recent_hours=settings.FRESHNESS_RECENT_HOURS, stale_hours=settings.FRESHNESS_STALE_HOURS),
-        report_count=counts[0], evidence_count=counts[1], facilities=facility_checklist_for_sources(counts[2] or []))
+        report_count=counts[0], evidence_count=counts[1], facilities=facility_checklist_for_sources(counts[2] or []),
+        **charging_metadata(counts[2] or [], any(f.category=='ELECTRIC' for f in fuels[station_id])))
 
 
 @router.get("/stations/{station_id}/reports", response_model=ReportPage)

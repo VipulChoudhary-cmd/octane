@@ -41,6 +41,7 @@ class Repository extends StationRepository {
   Repository() : super(ApiClient());
   final pending = <Completer<NearbyStations>>[];
   final tokens = <CancelToken>[];
+  final evSelections = <bool>[];
   @override
   Future<NearbyStations> mapViewport({
     required double south,
@@ -51,8 +52,10 @@ class Repository extends StationRepository {
     required CancelToken token,
     List<String> fuelIds = const [],
     bool hideUnavailable = false,
+    bool evOnly = false,
   }) {
     tokens.add(token);
+    evSelections.add(evOnly);
     final next = Completer<NearbyStations>();
     pending.add(next);
     return next.future;
@@ -60,6 +63,34 @@ class Repository extends StationRepository {
 }
 
 void main() {
+  test(
+    'changing EV filter invalidates the loaded window and cancels late all-station results',
+    () async {
+      final repo = Repository();
+      final controller = MapController(LocationService(), repo)
+        ..adoptSelection(station, null);
+      final all = controller.viewport(19.03, 73.02, 1000);
+      final ev = controller.viewport(19.03, 73.02, 1000, evOnly: true);
+      expect(repo.tokens.first.isCancelled, isTrue);
+      expect(repo.evSelections, [false, true]);
+      repo.pending[1].complete(
+        const NearbyStations(
+          radiusMeters: 0,
+          stations: [],
+          coverageTotal: 4000,
+          areaCount: 70,
+          evOnly: true,
+        ),
+      );
+      await ev;
+      repo.pending[0].complete(result(500));
+      await all;
+      expect(controller.state.requireValue.nearby.evOnly, isTrue);
+      expect(controller.state.requireValue.nearby.areaCount, 70);
+      expect(controller.state.requireValue.totalMapped, 4000);
+      controller.dispose();
+    },
+  );
   test(
     'area count changes without changing coverage total; requests retain existing pins',
     () async {

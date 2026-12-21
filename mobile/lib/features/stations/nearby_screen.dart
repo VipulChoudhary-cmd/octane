@@ -9,6 +9,7 @@ import 'package:octane/features/stations/discovery_format.dart';
 import 'package:octane/features/stations/nearby_controller.dart';
 import 'package:octane/features/stations/station.dart';
 import 'package:octane/features/stations/station_verification_label.dart';
+import 'package:octane/features/stations/ev_charging.dart';
 
 class NearbyScreen extends ConsumerStatefulWidget {
   const NearbyScreen({super.key, this.onViewOnMap});
@@ -109,6 +110,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
             ),
             const SizedBox(height: 8),
             TextField(
+              // Station type is selected independently of fuel/connector products.
               controller: _search,
               textInputAction: TextInputAction.search,
               maxLength: 200,
@@ -128,6 +130,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
               ),
             ),
             const SizedBox(height: 8),
+            const StationTypeFilter(),
             ExpansionTile(
               tilePadding: EdgeInsets.zero,
               leading: const Icon(Icons.tune_rounded),

@@ -17,6 +17,22 @@ class StationFuelAvailability(BaseModel):
     freshness: Optional[str] = None
     reported_at: Optional[datetime] = None
 
+class ChargingConnector(BaseModel):
+    code: str
+    label: str
+    count: int | None = None
+    output_kw: float | None = None
+
+
+class ChargingDetails(BaseModel):
+    connectors: list[ChargingConnector] = Field(default_factory=list)
+    opening_hours: str | None = None
+    access: str | None = None
+    fee: str | None = None
+    network: str | None = None
+    source: str | None = None
+
+
 class NearbyStationResponse(BaseModel):
     id: uuid.UUID
     name: str
@@ -29,6 +45,8 @@ class NearbyStationResponse(BaseModel):
     verification_status: StationVerificationStatus
     is_verified: bool = False
     source: str = "LEGACY"
+    is_ev: bool = False
+    charging: ChargingDetails | None = None
     fuel_types: List[StationFuelAvailability]
 
 class NearbyStationsResponse(BaseModel):
@@ -51,6 +69,7 @@ class MapCluster(BaseModel):
 
 
 class MapStationsResponse(NearbyStationsResponse):
+    ev_coverage_total: int = 0
     coverage_total: int
     area_count: int
     clusters: list[MapCluster]
