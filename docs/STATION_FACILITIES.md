@@ -154,3 +154,12 @@ API metadata is ignored safely. Reopening details online, or using the existing
 refresh action, fetches the checklist. This rollout does not change mobile
 application code, the app version or APK artifacts, and performs no additional
 amenity research or data verification.
+
+The checklist rollout is live as commit
+`7a1f0233bc28aff7b3f0ccb8f86c069eb553db71`, deploy
+`dep-dckbsdc0916s73dctocg` (05:51:22 UTC on 21 December 2026). All 134 affected
+backend tests and 34 existing-client widget tests passed. Live functional checks
+covered sourced, unsourced and community station details: each returns eight
+categories with explicit qualifications, retaining existing sourced entries.
+The overview remains 1,474 locations and 1,143 bytes. No new application errors
+were returned in the deployment log window.
