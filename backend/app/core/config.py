@@ -77,6 +77,8 @@ class Settings(BaseSettings):
 
     OSM_OVERPASS_ENDPOINT: str = "https://overpass-api.de/api/interpreter"
     OSM_USER_AGENT: str = "Octane-Navi-Mumbai/0.1 (local administrative OSM import)"
+    # Public non-commercial service; all workers share a database rate gate.
+    DIRECTIONS_OSRM_BASE_URL: str = 'https://routing.openstreetmap.de/routed-car/route/v1/driving'
 
     @model_validator(mode="after")
     def validate_station_policy(self):

@@ -1,15 +1,14 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:octane/features/auth/auth_controller.dart';
 import 'package:octane/features/stations/fuel_status.dart';
 import 'package:octane/features/stations/nearby_controller.dart';
 import 'package:octane/features/stations/history.dart';
 import 'package:octane/features/stations/station.dart';
+import 'package:octane/features/directions/directions_screen.dart';
 
 SharedPreferences? _store;
 String? readSetting(String key) => _store?.getString(key);
@@ -432,66 +431,19 @@ class _Favourites extends ConsumerWidget {
   }
 }
 
-Uri directionsUrl(FuelStation station, String mode) =>
-    Uri.https('www.google.com', '/maps/dir/', {
-      'api': '1',
-      'destination': [station.latitude, station.longitude].join(','),
-      'travelmode': mode,
-    });
-Future<void> directions(BuildContext context, FuelStation s) async {
-  void message(String text) {
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
-    }
-  }
-
-  if (!s.latitude.isFinite ||
-      !s.longitude.isFinite ||
-      s.latitude.abs() > 90 ||
-      s.longitude.abs() > 180) {
-    message('Invalid station coordinates');
+Future<void> directions(BuildContext context, FuelStation station) async {
+  if (!station.latitude.isFinite ||
+      !station.longitude.isFinite ||
+      station.latitude.abs() > 90 ||
+      station.longitude.abs() > 180) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Invalid station coordinates')),
+    );
     return;
   }
-  final point = [s.latitude, s.longitude].join(',');
-  final geo = Uri.parse('geo:0,0?q=$point');
-  bool other = false;
-  try {
-    other = await canLaunchUrl(geo);
-  } catch (_) {}
-  if (!context.mounted) return;
-  final mode = await showModalBottomSheet<String>(
-    context: context,
-    builder:
-        (ctx) => SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final entry
-                  in {
-                    'driving': 'Driving',
-                    'two-wheeler': 'Two-wheeler where available',
-                    if (other) 'geo': 'Open in maps',
-                    'copy': 'Copy coordinates',
-                  }.entries)
-                ListTile(
-                  title: Text(entry.value),
-                  onTap: () => Navigator.pop(ctx, entry.key),
-                ),
-            ],
-          ),
-        ),
+  await Navigator.of(context, rootNavigator: true).push<void>(
+    MaterialPageRoute(builder: (_) => DirectionsScreen(station: station)),
   );
-  if (mode == null) return;
-  try {
-    if (mode == 'copy') {
-      await Clipboard.setData(ClipboardData(text: point));
-      message('Coordinates copied');
-      return;
-    }
-    final url = mode == 'geo' ? geo : directionsUrl(s, mode);
-    if (await launchUrl(url, mode: LaunchMode.externalApplication)) return;
-  } catch (_) {}
-  message('Could not open maps. Try copying coordinates.');
 }
 
 /// Retry only the currently visible public read, never a contribution.
@@ -708,7 +660,7 @@ class PreferencePanel extends ConsumerWidget {
         leading: Icon(Icons.info_outline_rounded),
         title: Text('About Octane · 0.1.0'),
         subtitle: Text(
-          'Directions share the destination with your maps app. Favourites stay on this device.',
+          'Directions send your starting point and destination to the routing service. Favourites stay on this device.',
         ),
       ),
     ],
