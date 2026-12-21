@@ -73,3 +73,23 @@ created for `0.3.0+12`; it is configured in ignored `mobile/android/key.properti
 The private key and password stay outside version control. This version can
 update the newly signed v0.3.0 APK. It cannot update the old Phase15 APK signed
 with the lost original key; that installation still requires a one-time uninstall.
+
+## Completed production rollout
+
+Source commit `3960be9f5254c02dc68cf16653b4cde840795529` is live on the existing
+Render Free service as deploy `dep-dckbhmjl550s739239j0`, finished at
+05:28:27 UTC on 21 December 2026. No plan, environment or resource change was
+needed. Readiness and all 65 affected public station responses passed live
+verification: 49 nonempty facility lists, 16 empty lists, each exactly matching
+the saved source projection. The Maharashtra overview still returns 1,474 in
+a 1,143-byte payload. The local development database received the same guarded
+65-row restoration.
+
+The signed release artifact is
+`.local/release-handoff/Octane-Maharashtra-0.3.1-13.apk`, 94,924,586 bytes, SHA-256
+`e3bcecbc152361cc270e3702e7e58bdcebb02fedc234d06db37f61acd54458b1`.
+Android signature verification (v2), 16 KB ZIP alignment, package/version and
+non-debuggable checks pass. Its certificate SHA-256 is
+`49c0752b2fe2853e7ddcf5311d512c87aad1be4545468333b18eb9ac3ec888ab`, matching
+the newly signed v0.3.0 APK. Build and signature checks do not replace an actual
+device installation test, which has not been performed.
