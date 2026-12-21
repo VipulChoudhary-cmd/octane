@@ -11,8 +11,11 @@ Navigation works while this screen is open and Octane is in the foreground.
 Leaving the foreground pauses GPS, speech and pending requests; resuming is
 explicit and acquires a new fix/route. Closing the screen disposes navigation.
 Active navigation keeps the display awake. Pause, stop, arrival, app background
-and disposal release that flag. There is no background location permission,
-foreground service, microphone permission or paid speech/navigation SDK.
+and disposal release that flag. Navigation adds no background location permission,
+foreground service, microphone permission or paid speech/navigation SDK. The
+existing camera dependency contributes `RECORD_AUDIO` in both the old and new
+APK; navigation never requests or uses microphone access. APK permissions are
+unchanged from v0.3.3.
 
 ## Route instructions and progress
 
@@ -100,3 +103,25 @@ locally for repeat parsing without extra routing calls: 5,400.6 m, 503.8 s,
 The APK uses the existing production configuration, package `com.example.octane`
 and existing release key, version **0.3.4+16**. It updates newly signed
 v0.3.0–v0.3.3 APKs. The original Phase15 certificate remains different.
+
+## Production rollout and artifact
+
+Feature commit `6cd467a59ddffcfc19e085e8f88c467524717ecf` was published to
+`VipulChoudhary-cmd/octane` and the existing `synkline/octane` Render source.
+Render Free deploy `dep-dcklstcipgvc73ca9q30` became live on 21 December 2026;
+automatic deployment remains disabled. The readiness check passed and recent
+deployment error logs were empty. No schema migration or station data changes
+were made.
+
+A live route request using public test coordinates returned 2,145.6 m, 199.8 s,
+44 vertices and five maneuvers. Indices, departure/arrival and instructions
+validated, and the identical cached repeat matched. The statewide overview
+still returned 1,474 active locations, with nine groups summing to that total.
+
+Signed artifact: `Octane-Maharashtra-0.3.4-16.apk`, 95,351,374 bytes.
+SHA-256: `e4b8180b7c74915bbb1d79c74a3ac70a5a0b01735c91738019e1d18cb3e0a79e`.
+Signature Scheme v2, matching release certificate, package/version,
+non-debuggable status and 16 KB ZIP alignment verified. The artifact contains
+the new navigation UI and native Android TextToSpeech bridge. Its permissions
+exactly match v0.3.3. Signing keys/passwords remain outside Git and release assets.
+No Android device was connected for installation or audible guidance testing.
