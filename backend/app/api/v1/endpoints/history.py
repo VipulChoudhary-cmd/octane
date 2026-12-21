@@ -12,7 +12,7 @@ from app.models import AvailabilityReport as Report, FuelStation as Station, Ima
 from app.schemas.history import ContributionStats, EvidencePage, HistoryStation, ReportPage, StationDetails, StationPage
 from app.services.contribution_history import evidence_page, public_images, public_reports, reports_page, require_station, station_fuels, scope
 from app.services.station_discovery import utc_now
-from app.services.station_facilities import facilities_from_tags
+from app.services.station_facilities import facilities_for_sources
 
 router = APIRouter()
 
@@ -31,7 +31,9 @@ async def station_details(station_id: uuid.UUID, db: AsyncSession = Depends(get_
         select(func.count(Report.id)).where(Report.station_id == station_id, public_reports()).scalar_subquery(),
         select(func.count(Image.id)).join(Report, Report.id == Image.report_id)
             .where(Image.station_id == station_id, Report.station_id == station_id, public_images()).scalar_subquery(),
-        select(func.jsonb_agg(OsmStationSource.tags, type_=JSONB))
+        select(func.jsonb_agg(func.jsonb_build_object(
+            'element_type', OsmStationSource.element_type, 'element_id', OsmStationSource.element_id,
+            'version', OsmStationSource.version, 'tags', OsmStationSource.tags), type_=JSONB))
             .where(OsmStationSource.station_id == station_id).scalar_subquery(),
     ))).one()
     return StationDetails(id=station.id, name=station.name, brand=station.operator,
@@ -41,7 +43,7 @@ async def station_details(station_id: uuid.UUID, db: AsyncSession = Depends(get_
         fuel_types=fuels[station_id], evaluated_at=now,
         freshness_policy=dict(fresh_minutes=settings.FRESHNESS_FRESH_MINUTES,
             recent_hours=settings.FRESHNESS_RECENT_HOURS, stale_hours=settings.FRESHNESS_STALE_HOURS),
-        report_count=counts[0], evidence_count=counts[1], facilities=facilities_from_tags(counts[2] or []))
+        report_count=counts[0], evidence_count=counts[1], facilities=facilities_for_sources(counts[2] or []))
 
 
 @router.get("/stations/{station_id}/reports", response_model=ReportPage)

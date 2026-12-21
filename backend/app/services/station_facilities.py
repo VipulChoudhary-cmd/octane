@@ -1,8 +1,12 @@
 """Facilities require explicit OSM tags; missing/negative/ambiguous is unknown.
 
 Read only on the station details endpoint, never on statewide map queries.
-No proximity matching: a nearby toilet or air pump is not necessarily on site.
+Separate amenities require reviewed containment evidence, never proximity alone.
 """
+from functools import lru_cache
+import json
+from pathlib import Path
+
 from app.schemas.facility import StationFacility
 
 FACILITY_TAG_KEYS = frozenset({
@@ -23,6 +27,28 @@ RULES = (
     ('convenience_store', 'shop', 'Convenience shop', {'convenience', 'kiosk'}),
     ('atm', 'atm', 'ATM', {'yes'}),
 )
+
+
+@lru_cache(maxsize=1)
+def onsite_evidence():
+    """Small reviewed offline snapshot, indexed by station OSM identity/version."""
+    data = json.loads((Path(__file__).resolve().parents[1]
+                       / 'reference_data/onsite_facilities.json').read_text(encoding='utf-8'))
+    result = {}
+    for entry in data['records']:
+        key = (*entry['station_osm'], entry['station_version'])
+        result.setdefault(key, []).append(entry['facility_tags'])
+    return result
+
+
+def facilities_for_sources(sources: list[dict]) -> list[StationFacility]:
+    tags = [source['tags'] for source in sources]
+    evidence = onsite_evidence()
+    for source in sources:
+        # A later station revision invalidates an old polygon association.
+        key = (source['element_type'], source['element_id'], source.get('version'))
+        tags.extend(evidence.get(key, []))
+    return facilities_from_tags(tags)
 
 
 def facilities_from_tags(sources: list[dict]) -> list[StationFacility]:

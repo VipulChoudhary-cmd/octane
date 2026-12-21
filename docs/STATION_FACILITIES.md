@@ -21,9 +21,11 @@ Private/no-access sites or facilities are omitted. Accessible toilets also
 require a recorded toilet. Customer-only access and explicitly recorded fees are
 displayed as qualifiers; no free-air assumption is made.
 
-Only tags on the station's already-linked OSM source identity are considered.
-Nearby amenities are not joined by distance. The UI labels the source and notes
-that facilities may have changed. No new paid API, dependency or service is used.
+Station tags and reviewed on-site amenity evidence are considered. A separately
+mapped amenity must lie entirely inside exactly one valid station polygon,
+matched to an already-linked OSM station identity and revision. Nearby amenities
+are not joined by distance. The UI labels the source and notes that facilities
+may have changed. No new paid API, dependency or service is used.
 
 Facilities are fetched only after opening a station, through the existing details
 provider/cache. The station-ID source index and an aggregate in the existing
@@ -93,3 +95,30 @@ non-debuggable checks pass. Its certificate SHA-256 is
 `49c0752b2fe2853e7ddcf5311d512c87aad1be4545468333b18eb9ac3ec888ab`, matching
 the newly signed v0.3.0 APK. Build and signature checks do not replace an actual
 device installation test, which has not been performed.
+
+## More coverage without another APK
+
+Station and facility data come from the server. Opening station details online
+reads current data; the refresh action reloads an already-open screen. The
+facilities-enabled client (`0.3.1+13`) needs no new APK for data-only expansion.
+Older clients that have no facilities UI need that UI once; backend data cannot
+create a missing native screen. This follow-up changes no mobile code or version
+and builds no APK.
+
+The offline `scripts.audit_onsite_facilities` tool checked the existing verified
+regional PBF: **527 valid Maharashtra station polygons** and **3,129 separate
+amenity features**. Strict unique containment found 13 useful amenity records
+across seven linked station sites: six previously had no supported facilities.
+They add ATMs, toilets, car wash, drinking water and air-filling evidence. This
+supports **55 stations** with facility information; it does not substantiate
+600–800 stations with facilities. Unknown data is not treated as availability.
+
+The reviewed 13-record OSM snapshot is stored in
+`backend/app/reference_data/onsite_facilities.json`, including source URL, source
+checksum, station/amenity identities, revisions and association method. It is
+loaded once per backend process and indexed by exact station identity/version.
+Later station revisions suppress old polygon evidence until it is reviewed again.
+Explicit negative/restricted station tags still take precedence. Original OSM
+tags are not overwritten; no database schema, source rows or station records
+change. The indexed source projection remains in the existing details query,
+so the endpoint still uses three database round trips.

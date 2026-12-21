@@ -1,0 +1,226 @@
+{
+  "schema_version": 1,
+  "regional_source_url": "https://download.geofabrik.de/asia/india/western-zone/western-zone-261219.osm.pbf",
+  "regional_source_sha256": "b786e5f81a87aa7f45e67670b793b91b37f4e7fd600d54b078320116a2c61994",
+  "source_date": "2026-12-19",
+  "boundary_relation_id": 1950884,
+  "attribution": "OpenStreetMap contributors",
+  "license_url": "https://www.openstreetmap.org/copyright",
+  "method": "Entire facility geometry strictly inside exactly one valid fuel/charging station polygon; exact linked station identity and revision required",
+  "records": [
+    {
+      "station_osm": [
+        "way",
+        72547767
+      ],
+      "station_version": 4,
+      "amenity_osm": [
+        "node",
+        861184746
+      ],
+      "amenity_version": 2,
+      "facility_tags": {
+        "atm": "yes"
+      },
+      "method": "strict containment in one same-revision station polygon"
+    },
+    {
+      "station_osm": [
+        "way",
+        262803654
+      ],
+      "station_version": 3,
+      "amenity_osm": [
+        "node",
+        2684626595
+      ],
+      "amenity_version": 1,
+      "facility_tags": {
+        "atm": "yes"
+      },
+      "method": "strict containment in one same-revision station polygon"
+    },
+    {
+      "station_osm": [
+        "way",
+        262803654
+      ],
+      "station_version": 3,
+      "amenity_osm": [
+        "node",
+        2684626597
+      ],
+      "amenity_version": 1,
+      "facility_tags": {
+        "toilets": "yes"
+      },
+      "method": "strict containment in one same-revision station polygon"
+    },
+    {
+      "station_osm": [
+        "way",
+        262803649
+      ],
+      "station_version": 6,
+      "amenity_osm": [
+        "node",
+        6128594983
+      ],
+      "amenity_version": 1,
+      "facility_tags": {
+        "car_wash": "yes"
+      },
+      "method": "strict containment in one same-revision station polygon"
+    },
+    {
+      "station_osm": [
+        "way",
+        262803649
+      ],
+      "station_version": 6,
+      "amenity_osm": [
+        "node",
+        6128594984
+      ],
+      "amenity_version": 1,
+      "facility_tags": {
+        "toilets": "yes",
+        "toilets:access": "yes"
+      },
+      "method": "strict containment in one same-revision station polygon"
+    },
+    {
+      "station_osm": [
+        "way",
+        262803649
+      ],
+      "station_version": 6,
+      "amenity_osm": [
+        "node",
+        6128598685
+      ],
+      "amenity_version": 1,
+      "facility_tags": {
+        "drinking_water": "yes"
+      },
+      "method": "strict containment in one same-revision station polygon"
+    },
+    {
+      "station_osm": [
+        "way",
+        262803649
+      ],
+      "station_version": 6,
+      "amenity_osm": [
+        "node",
+        6128598686
+      ],
+      "amenity_version": 2,
+      "facility_tags": {
+        "atm": "yes"
+      },
+      "method": "strict containment in one same-revision station polygon"
+    },
+    {
+      "station_osm": [
+        "way",
+        262803649
+      ],
+      "station_version": 6,
+      "amenity_osm": [
+        "node",
+        6128598687
+      ],
+      "amenity_version": 1,
+      "facility_tags": {
+        "atm": "yes"
+      },
+      "method": "strict containment in one same-revision station polygon"
+    },
+    {
+      "station_osm": [
+        "way",
+        662180798
+      ],
+      "station_version": 1,
+      "amenity_osm": [
+        "node",
+        6199355641
+      ],
+      "amenity_version": 1,
+      "facility_tags": {
+        "atm": "yes"
+      },
+      "method": "strict containment in one same-revision station polygon"
+    },
+    {
+      "station_osm": [
+        "way",
+        1092601208
+      ],
+      "station_version": 4,
+      "amenity_osm": [
+        "node",
+        10006351521
+      ],
+      "amenity_version": 2,
+      "facility_tags": {
+        "toilets": "yes",
+        "toilets:fee": "no"
+      },
+      "method": "strict containment in one same-revision station polygon"
+    },
+    {
+      "station_osm": [
+        "way",
+        619198981
+      ],
+      "station_version": 3,
+      "amenity_osm": [
+        "node",
+        12458893150
+      ],
+      "amenity_version": 1,
+      "facility_tags": {
+        "compressed_air": "yes"
+      },
+      "method": "strict containment in one same-revision station polygon"
+    },
+    {
+      "station_osm": [
+        "way",
+        289375522
+      ],
+      "station_version": 3,
+      "amenity_osm": [
+        "node",
+        13392139823
+      ],
+      "amenity_version": 2,
+      "facility_tags": {
+        "toilets": "yes",
+        "toilets:access": "permissive",
+        "toilets:fee": "no"
+      },
+      "method": "strict containment in one same-revision station polygon"
+    },
+    {
+      "station_osm": [
+        "way",
+        289375522
+      ],
+      "station_version": 3,
+      "amenity_osm": [
+        "node",
+        13392936178
+      ],
+      "amenity_version": 2,
+      "facility_tags": {
+        "toilets": "yes",
+        "toilets:access": "yes",
+        "toilets:fee": "no"
+      },
+      "method": "strict containment in one same-revision station polygon"
+    }
+  ]
+}
