@@ -63,7 +63,7 @@ the stale-row guard and was rolled back before using the current fixture.
 
 ## Validation and mobile release
 
-The 128 affected backend tests and all 154 Flutter tests pass. They cover missing
+The 133 affected backend tests and all 154 Flutter tests pass. They cover missing
 and negative data, conflicts, limited access, customer/fee qualifiers, selective
 tag retention, backfill revision checks, idempotent replay, API projection and
 both station details entry points. The bounded details query-count test remains
@@ -122,3 +122,14 @@ Explicit negative/restricted station tags still take precedence. Original OSM
 tags are not overwritten; no database schema, source rows or station records
 change. The indexed source projection remains in the existing details query,
 so the endpoint still uses three database round trips.
+
+The backend-only expansion is live as source commit
+`e1e4c15b048b92516e9992dbfbfa696a512c2e30`, Render deploy
+`dep-dckbogl6e07s73fh63f0` (05:42:59 UTC on 21 December 2026). The production
+Docker image was built and its seven-site evidence index read successfully as
+the non-root application user. All 133 affected backend tests pass; mobile source,
+version and APK artifacts are unchanged. No database write, schema change,
+paid resource or environment update was required for this expansion.
+Live readiness and all 71 affected station responses match the expected public
+projection (55 with facilities, 16 empty). The overview remains 1,474 locations
+in 1,143 bytes. No new application errors appeared in the deployment log window.
