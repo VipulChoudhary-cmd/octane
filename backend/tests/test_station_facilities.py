@@ -6,7 +6,7 @@ from sqlalchemy import text
 
 from app.models import OsmStationSource
 from app.services.osm_import import normalize_element
-from app.services.station_facilities import facilities_from_tags
+from app.services.station_facilities import facilities_from_tags, facility_checklist_for_sources
 from scripts.enrich_station_facilities import prepare_updates, transaction
 from .test_station_contributions import station_api, payload
 
@@ -62,7 +62,10 @@ async def test_details_facilities_are_indexed_station_specific_and_not_in_map(st
     response = await client.post('/api/v1/stations', headers=headers, json=payload())
     station_id = response.json()['id']
     endpoint = f'/api/v1/stations/{station_id}'
-    assert (await client.get(endpoint)).json()['facilities'] == []
+    checklist = (await client.get(endpoint)).json()['facilities']
+    assert len(checklist) == 8
+    assert all(f['availability'] == 'UNKNOWN' and f['source'] is None
+               and f['details'] == 'Not confirmed' for f in checklist)
     source_id = uuid.uuid4().int % 1000000000000
     try:
         async with sessions() as db:
@@ -72,11 +75,26 @@ async def test_details_facilities_are_indexed_station_specific_and_not_in_map(st
                       'toilets:access': 'customers', 'editor': 'must remain private'}))
             await db.commit()
         data = (await client.get(endpoint)).json()
-        assert [f['code'] for f in data['facilities']] == ['air_filling', 'toilets']
-        assert data['facilities'][1]['details'] == 'Customers only'
+        assert len(data['facilities']) == 8
+        mapped = [f for f in data['facilities'] if f['availability'] == 'MAPPED_AVAILABLE']
+        assert [f['code'] for f in mapped] == ['air_filling', 'toilets']
+        assert mapped[1]['details'] == 'Customers only'
         assert 'must remain private' not in str(data)
         nearby = (await client.get('/api/v1/stations/nearby', params=dict(latitude=19.049, longitude=73.027))).json()
         assert all('facilities' not in s for s in nearby['stations'])
     finally:
         async with engine.begin() as db:
             await db.execute(text('DELETE FROM osm_station_sources WHERE element_type=\'node\' AND element_id=:id'), {'id': source_id})
+
+
+def test_checklist_always_lists_every_category_without_claiming_availability():
+    empty = facility_checklist_for_sources([])
+    assert len(empty) == len({f.code for f in empty}) == 8
+    assert all(f.availability == 'UNKNOWN' and f.source is None for f in empty)
+    assert empty[0].label == 'Wheelchair access'
+    sources = [dict(element_type='node', element_id=1, version=1,
+                    tags={'wheelchair': 'no', 'compressed_air': 'yes', 'toilets': 'unknown'})]
+    checklist = facility_checklist_for_sources(sources)
+    assert len(checklist) == 8
+    assert [f.code for f in checklist if f.availability == 'MAPPED_AVAILABLE'] == ['air_filling']
+    assert all(f.details == 'Not confirmed' for f in checklist if f.availability == 'UNKNOWN')

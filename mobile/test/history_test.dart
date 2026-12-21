@@ -226,6 +226,48 @@ Future<void> _visible(
 void main() {
   WidgetController.hitTestWarningShouldBeFatal = true;
   testWidgets(
+    'existing client displays a complete unconfirmed facility checklist',
+    (tester) async {
+      final repo =
+          _Repository()
+            ..detailsFuture = Future.value(
+              StationDetailsData.fromJson({
+                ...stationJson(),
+                'facilities': [
+                  for (final entry
+                      in {
+                        'wheelchair': 'Wheelchair access',
+                        'air_filling': 'Air filling',
+                        'toilets': 'Toilets',
+                        'accessible_toilets': 'Wheelchair-accessible toilets',
+                        'drinking_water': 'Drinking water',
+                        'car_wash': 'Car wash',
+                        'convenience_store': 'Convenience shop',
+                        'atm': 'ATM',
+                      }.entries)
+                    {
+                      'code': entry.key,
+                      'label': entry.value,
+                      'details': 'Not confirmed',
+                      'source': null,
+                      'availability': 'UNKNOWN',
+                    },
+                ],
+              }),
+            );
+      await _mount(
+        tester,
+        const StationDetailsScreen(stationId: 'station-a'),
+        repo,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Facilities'), findsOneWidget);
+      expect(find.textContaining('Not confirmed'), findsNWidgets(8));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
     'details show only mapped facilities and hide an unknown section',
     (tester) async {
       final repo = _Repository();

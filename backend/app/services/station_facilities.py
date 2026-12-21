@@ -51,6 +51,20 @@ def facilities_for_sources(sources: list[dict]) -> list[StationFacility]:
     return facilities_from_tags(tags)
 
 
+def facility_checklist_for_sources(sources: list[dict]) -> list[StationFacility]:
+    """Show every facility category without manufacturing availability evidence.
+
+    Labels/details are understood by the already-installed facilities client.
+    Unknown includes absent, negative, conflicting and restricted source data:
+    none of these confirms that a visitor can use the facility.
+    """
+    mapped = {facility.code: facility for facility in facilities_for_sources(sources)}
+    return [mapped[code] if code in mapped else StationFacility(
+        code=code, label='Wheelchair access' if code == 'wheelchair' else label,
+        details='Not confirmed', source=None, availability='UNKNOWN')
+        for code, _, label, _ in RULES]
+
+
 def facilities_from_tags(sources: list[dict]) -> list[StationFacility]:
     sources = [{k: v.strip().casefold() for k, v in tags.items() if isinstance(v, str)}
                for tags in sources if isinstance(tags, dict)]

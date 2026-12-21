@@ -1,14 +1,18 @@
 # Station facilities
 
-Selecting a station opens facilities in the map/list preview sheet and the full
-station details page. The section is omitted when no supported facility is
-explicitly mapped. This is free OpenStreetMap data, not a real-time service or
-an assertion that every station has been surveyed.
+Selecting any station opens a complete eight-category facilities checklist in
+the map/list preview sheet and the full station details page. Entries without
+supporting availability data say **Not confirmed**. Existing source-backed
+entries retain their labels and qualifications. The checklist does not assert
+that every listed facility exists at every station. Source-backed information
+comes from free OpenStreetMap data and is not a real-time service.
 
 ## Public API and display rules
 
 `GET /api/v1/stations/{id}` adds `facilities`, an array of small objects with
-`code`, `label`, optional `details`, and `source: "OpenStreetMap"`. Older clients
+`code`, `label`, optional `details`, `availability`, and a nullable `source`.
+`MAPPED_AVAILABLE` entries use `source: "OpenStreetMap"`; `UNKNOWN` entries use
+`source: null` and `details: "Not confirmed"`. Older clients
 ignore the field; updated clients tolerate old API responses and cached records
 without it. The existing raw OSM source tags remain administrative data.
 
@@ -16,8 +20,9 @@ Supported tags are wheelchair access (`yes` or explicitly labelled `limited`),
 compressed air, toilets, wheelchair-accessible toilets, drinking water, car wash,
 convenience shops/kiosks and ATMs. Most require an exact affirmative `yes`;
 `shop=yes` and `atm=ICICI`, for example, remain ambiguous and produce no badge.
-Missing, negative, unknown or conflicting negative values produce no badge.
-Private/no-access sites or facilities are omitted. Accessible toilets also
+Missing, negative, unknown or conflicting negative values produce an unconfirmed
+checklist entry, never an availability claim. Private/no-access facilities are
+also unconfirmed for visitor availability. Accessible toilets also
 require a recorded toilet. Customer-only access and explicitly recorded fees are
 displayed as qualifiers; no free-air assumption is made.
 
@@ -63,7 +68,7 @@ the stale-row guard and was rolled back before using the current fixture.
 
 ## Validation and mobile release
 
-The 133 affected backend tests and all 154 Flutter tests pass. They cover missing
+The 134 affected backend tests and the existing client compatibility tests pass. They cover missing
 and negative data, conflicts, limited access, customer/fee qualifiers, selective
 tag retention, backfill revision checks, idempotent replay, API projection and
 both station details entry points. The bounded details query-count test remains
@@ -133,3 +138,19 @@ paid resource or environment update was required for this expansion.
 Live readiness and all 71 affected station responses match the expected public
 projection (55 with facilities, 16 empty). The overview remains 1,474 locations
 in 1,143 bytes. No new application errors appeared in the deployment log window.
+
+## Checklist for every station
+
+The details endpoint now returns the eight facility categories for every active
+station, including community stations with no OSM source and future new stations.
+This is an API projection with no per-station database updates or manufactured
+source tags. The source-only functions used by import/audit tools still return
+only supported amenities, so checklist presence does not inflate mapped facility
+coverage. There are still 55 stations with sourced positive facility information.
+
+The current `0.3.1+13` client already displays each API-provided label and detail.
+It renders the new `Not confirmed` qualification without an APK change; additional
+API metadata is ignored safely. Reopening details online, or using the existing
+refresh action, fetches the checklist. This rollout does not change mobile
+application code, the app version or APK artifacts, and performs no additional
+amenity research or data verification.

@@ -79,12 +79,16 @@ async def test_details_serve_extra_facilities_without_client_changes_and_invalid
             await db.commit()
         response = await client.get(f'/api/v1/stations/{station_id}')
         assert response.status_code == 200, response.text
-        assert [f['code'] for f in response.json()['facilities']] == ['air_filling', 'atm']
+        assert len(response.json()['facilities']) == 8
+        assert [f['code'] for f in response.json()['facilities']
+                if f['availability'] == 'MAPPED_AVAILABLE'] == ['air_filling', 'atm']
         assert 'station_osm' not in response.text and 'amenity_osm' not in response.text
         async with engine.begin() as db:
             await db.execute(text('UPDATE osm_station_sources SET version=2 WHERE element_type=\'way\' AND element_id=:id'), {'id': osm_id})
         response = await client.get(f'/api/v1/stations/{station_id}')
-        assert [f['code'] for f in response.json()['facilities']] == ['air_filling']
+        assert [f['code'] for f in response.json()['facilities']
+                if f['availability'] == 'MAPPED_AVAILABLE'] == ['air_filling']
+        assert next(f for f in response.json()['facilities'] if f['code'] == 'atm')['details'] == 'Not confirmed'
     finally:
         async with engine.begin() as db:
             await db.execute(text('DELETE FROM osm_station_sources WHERE element_type=\'way\' AND element_id=:id'), {'id': osm_id})
