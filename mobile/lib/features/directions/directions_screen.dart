@@ -8,6 +8,7 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:octane/core/config/env_config.dart';
 import 'package:octane/features/directions/directions_controller.dart';
+import 'package:octane/features/directions/navigation_controller.dart';
 import 'package:octane/features/stations/station.dart';
 
 typedef DirectionsMapBuilder = Widget Function(DrivingRoute route);
@@ -15,14 +16,59 @@ final directionsMapBuilderProvider = Provider<DirectionsMapBuilder>(
   (ref) => (route) => _RouteMap(route: route),
 );
 
-class DirectionsScreen extends ConsumerWidget {
+class DirectionsScreen extends ConsumerStatefulWidget {
   const DirectionsScreen({required this.station, super.key});
   final FuelStation station;
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DirectionsScreen> createState() => _DirectionsScreenState();
+}
+
+class _DirectionsScreenState extends ConsumerState<DirectionsScreen>
+    with WidgetsBindingObserver {
+  final _scroll = ScrollController();
+  FuelStation get station => widget.station;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) {
+      ref.read(navigationProvider(station.id).notifier).pause();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(directionsProvider(station.id));
     final controller = ref.read(directionsProvider(station.id).notifier);
-    final route = state.route;
+    final navigation = ref.watch(navigationProvider(station.id));
+    final navigating = navigation.phase != NavigationPhase.idle;
+    final route = navigation.route ?? state.route;
+    ref.listen(navigationProvider(station.id), (previous, next) {
+      if (previous?.phase != next.phase && next.phase != NavigationPhase.idle) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _scroll.hasClients) {
+            unawaited(
+              _scroll.animateTo(
+                0,
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOut,
+              ),
+            );
+          }
+        });
+      }
+    });
     return Scaffold(
       appBar: AppBar(
         title: const Text('Directions'),
@@ -35,17 +81,22 @@ class DirectionsScreen extends ConsumerWidget {
           IconButton(
             tooltip: 'Refresh from my location',
             icon: const Icon(Icons.my_location),
-            onPressed: state.busy || state.waiting ? null : controller.refresh,
+            onPressed:
+                state.busy || state.waiting || navigating
+                    ? null
+                    : controller.refresh,
           ),
         ],
       ),
       body: LayoutBuilder(
         builder:
             (context, constraints) => SingleChildScrollView(
+              controller: _scroll,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (state.busy) const LinearProgressIndicator(),
+                  if (navigating) _NavigationPanel(stationId: station.id),
                   if (route != null)
                     SizedBox(
                       height:
@@ -64,7 +115,30 @@ class DirectionsScreen extends ConsumerWidget {
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                         const SizedBox(height: 8),
-                        const Text('Driving route preview'),
+                        Text(
+                          navigating
+                              ? 'Driving navigation'
+                              : 'Driving route preview',
+                        ),
+                        if (!navigating &&
+                            route != null &&
+                            route.steps.isNotEmpty)
+                          FilledButton.icon(
+                            onPressed:
+                                state.busy || state.waiting
+                                    ? null
+                                    : () {
+                                      ref
+                                          .read(
+                                            navigationProvider(
+                                              station.id,
+                                            ).notifier,
+                                          )
+                                          .start();
+                                    },
+                            icon: const Icon(Icons.navigation),
+                            label: const Text('Start navigation'),
+                          ),
                         if (state.busy)
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 16),
@@ -74,7 +148,7 @@ class DirectionsScreen extends ConsumerWidget {
                                   : 'Calculating the road route…',
                             ),
                           ),
-                        if (state.error != null) ...[
+                        if (!navigating && state.error != null) ...[
                           const SizedBox(height: 12),
                           if (route != null)
                             const Text(
@@ -103,7 +177,7 @@ class DirectionsScreen extends ConsumerWidget {
                             ],
                           ),
                         ],
-                        if (route != null) ...[
+                        if (route != null && !navigating) ...[
                           const SizedBox(height: 12),
                           Wrap(
                             spacing: 28,
@@ -121,11 +195,11 @@ class DirectionsScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 12),
                           const Text(
-                            'Time estimate without live traffic. This preview does not provide turn-by-turn navigation.',
+                            'Time estimate without live traffic. Start navigation for spoken turns and automatic rerouting while this screen is open.',
                           ),
                           const SizedBox(height: 8),
                           const Text(
-                            'Blue: starting point · Red: station. The route ends on the nearest mapped road; check the station entrance on arrival.',
+                            'Blue: starting point · Green: current GPS position during navigation · Red: station. The route ends on a mapped road; check the station entrance on arrival.',
                           ),
                         ],
                         const SizedBox(height: 16),
@@ -135,7 +209,7 @@ class DirectionsScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Your starting point and station coordinates are sent to the routing service to calculate this route.',
+                          'Your starting point and station coordinates are sent to the routing service when calculating or recalculating a route. Live progress stays on your phone.',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                         TextButton(
@@ -188,6 +262,123 @@ class DirectionsScreen extends ConsumerWidget {
   }
 }
 
+class _NavigationPanel extends ConsumerWidget {
+  const _NavigationPanel({required this.stationId});
+  final String stationId;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(navigationProvider(stationId));
+    final controller = ref.read(navigationProvider(stationId).notifier);
+    final next =
+        state.route == null ? null : state.route!.steps[state.nextStep];
+    final eta = DateTime.now().add(
+      Duration(seconds: state.remainingSeconds.ceil()),
+    );
+    return Material(
+      color: Theme.of(context).colorScheme.primaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (state.phase == NavigationPhase.starting || state.rerouting)
+              const LinearProgressIndicator(),
+            if (state.running && !state.guidanceHeld && next != null)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(_turnIcon(next), size: 36),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      '${routeDistance(state.turnMeters)} · ${next.type == 'arrive' ? 'Approach the end of the route' : next.instruction}',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                ],
+              ),
+            if (state.message != null) Text(state.message!),
+            if (state.running) ...[
+              const SizedBox(height: 8),
+              Text(
+                '${routeDistance(state.remainingMeters)} remaining · ${routeDuration(state.remainingSeconds)}${state.guidanceHeld ? ' (last route estimate)' : ''}',
+              ),
+              if (!state.guidanceHeld)
+                Text(
+                  'Estimated arrival ${TimeOfDay.fromDateTime(eta).format(context)} · No live traffic',
+                ),
+              if (!state.voiceAvailable)
+                const Text(
+                  'Voice unavailable. Install an offline English voice in Android text-to-speech settings; visual guidance remains available.',
+                ),
+            ],
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                if (state.running) ...[
+                  IconButton(
+                    tooltip: state.muted ? 'Unmute guidance' : 'Mute guidance',
+                    onPressed: controller.toggleMute,
+                    icon: Icon(
+                      state.muted ? Icons.volume_off : Icons.volume_up,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Repeat instruction',
+                    onPressed:
+                        state.guidanceHeld ||
+                                state.muted ||
+                                !state.voiceAvailable
+                            ? null
+                            : controller.repeatInstruction,
+                    icon: const Icon(Icons.replay),
+                  ),
+                  TextButton(
+                    onPressed:
+                        () => controller.pause(
+                          'Navigation paused. Tap Resume navigation when ready.',
+                        ),
+                    child: const Text('Pause'),
+                  ),
+                ],
+                if (state.phase == NavigationPhase.paused)
+                  FilledButton(
+                    onPressed: controller.start,
+                    child: const Text('Resume navigation'),
+                  ),
+                TextButton(
+                  onPressed: controller.stop,
+                  child: Text(
+                    state.phase == NavigationPhase.arrived
+                        ? 'Done'
+                        : 'Stop navigation',
+                  ),
+                ),
+              ],
+            ),
+            const Text(
+              'Navigation pauses when Octane leaves the foreground. Keep this screen open.',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  IconData _turnIcon(NavigationStep step) {
+    if (step.type == 'arrive') return Icons.flag;
+    if (step.modifier == 'uturn') return Icons.u_turn_left;
+    if (step.type.contains('roundabout') || step.type.contains('rotary')) {
+      return Icons.roundabout_left;
+    }
+    if (step.modifier.contains('left')) return Icons.turn_left;
+    if (step.modifier.contains('right')) return Icons.turn_right;
+    return Icons.straight;
+  }
+}
+
 class _Measurement extends StatelessWidget {
   const _Measurement({required this.label, required this.value});
   final String label, value;
@@ -201,15 +392,17 @@ class _Measurement extends StatelessWidget {
   );
 }
 
-class _RouteMap extends StatefulWidget {
+class _RouteMap extends ConsumerStatefulWidget {
   const _RouteMap({required this.route});
   final DrivingRoute route;
   @override
-  State<_RouteMap> createState() => _RouteMapState();
+  ConsumerState<_RouteMap> createState() => _RouteMapState();
 }
 
-class _RouteMapState extends State<_RouteMap> {
+class _RouteMapState extends ConsumerState<_RouteMap> {
   MapLibreMapController? _map;
+  Circle? _liveMarker;
+  bool _updatingMarker = false, _pendingMarker = false, _follow = true;
   bool _ready = false, _drawing = false, _pending = false, _failed = false;
   @override
   void didUpdateWidget(covariant _RouteMap oldWidget) {
@@ -218,7 +411,7 @@ class _RouteMapState extends State<_RouteMap> {
   }
 
   Future<void> _draw() async {
-    if (_drawing) {
+    if (_drawing || _updatingMarker) {
       _pending = true;
       return;
     }
@@ -232,6 +425,7 @@ class _RouteMapState extends State<_RouteMap> {
         await map.clearLines();
         if (!mounted || map != _map) return;
         await map.clearCircles();
+        _liveMarker = null;
         await map.addLine(
           LineOptions(
             geometry: route.points,
@@ -294,55 +488,129 @@ class _RouteMapState extends State<_RouteMap> {
       if (mounted) setState(() => _failed = true);
     } finally {
       _drawing = false;
+      if (mounted) unawaited(_updatePosition());
+    }
+  }
+
+  Future<void> _updatePosition() async {
+    if (_updatingMarker || _drawing) {
+      _pendingMarker = true;
+      return;
+    }
+    if (!mounted || !_ready || _map == null) return;
+    _updatingMarker = true;
+    try {
+      do {
+        _pendingMarker = false;
+        final state = ref.read(navigationProvider(widget.route.stationId));
+        final position = state.position;
+        if (position == null || !state.running) {
+          if (_liveMarker != null) {
+            await _map!.removeCircle(_liveMarker!);
+            _liveMarker = null;
+          }
+          break;
+        }
+        final options = CircleOptions(
+          geometry: position,
+          circleColor: '#008A38',
+          circleRadius: 8,
+          circleStrokeWidth: 3,
+          circleStrokeColor: '#FFFFFF',
+        );
+        if (_liveMarker == null) {
+          _liveMarker = await _map!.addCircle(options);
+        } else {
+          await _map!.updateCircle(_liveMarker!, options);
+        }
+        if (!mounted) return;
+        if (_follow && !state.guidanceHeld) {
+          await _map!.moveCamera(CameraUpdate.newLatLngZoom(position, 16));
+        }
+      } while (_pendingMarker && mounted);
+    } catch (_) {
+      /* Route measurements and guidance remain usable. */
+    } finally {
+      _updatingMarker = false;
+      if (_pending && mounted) unawaited(_draw());
     }
   }
 
   @override
-  Widget build(BuildContext context) => Stack(
-    fit: StackFit.expand,
-    children: [
-      MapLibreMap(
-        styleString: EnvConfig.mapStyleUrl,
-        initialCameraPosition: CameraPosition(
-          target: widget.route.destination,
-          zoom: 12,
+  Widget build(BuildContext context) {
+    final navigation = ref.watch(navigationProvider(widget.route.stationId));
+    ref.listen(navigationProvider(widget.route.stationId), (previous, next) {
+      if (previous?.position != next.position ||
+          previous?.phase != next.phase) {
+        unawaited(_updatePosition());
+      }
+    });
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        MapLibreMap(
+          styleString: EnvConfig.mapStyleUrl,
+          initialCameraPosition: CameraPosition(
+            target: widget.route.destination,
+            zoom: 12,
+          ),
+          onMapCreated: (map) {
+            _map = map;
+            _ready = false;
+          },
+          onStyleLoadedCallback: () {
+            _ready = true;
+            unawaited(_draw());
+          },
+          compassEnabled: true,
+          attributionButtonPosition: AttributionButtonPosition.bottomRight,
         ),
-        onMapCreated: (map) {
-          _map = map;
-          _ready = false;
-        },
-        onStyleLoadedCallback: () {
-          _ready = true;
-          unawaited(_draw());
-        },
-        compassEnabled: true,
-        attributionButtonPosition: AttributionButtonPosition.bottomRight,
-      ),
-      Positioned(
-        top: 8,
-        right: 8,
-        child: FloatingActionButton.small(
-          heroTag: null,
-          tooltip: 'Fit route',
-          onPressed: _ready ? _draw : null,
-          child: const Icon(Icons.fit_screen),
-        ),
-      ),
-      if (_failed)
         Positioned(
-          left: 8,
+          top: 8,
           right: 8,
-          bottom: 36,
-          child: Material(
-            color: Theme.of(context).colorScheme.errorContainer,
-            child: const Padding(
-              padding: EdgeInsets.all(8),
-              child: Text(
-                'Map could not be drawn. Distance and time remain available.',
+          child: FloatingActionButton.small(
+            heroTag: null,
+            tooltip: 'Fit route',
+            onPressed:
+                _ready
+                    ? () {
+                      setState(() => _follow = false);
+                      unawaited(_draw());
+                    }
+                    : null,
+            child: const Icon(Icons.fit_screen),
+          ),
+        ),
+        if (navigation.running)
+          Positioned(
+            top: 64,
+            right: 8,
+            child: FloatingActionButton.small(
+              heroTag: null,
+              tooltip: 'Follow my position',
+              onPressed: () {
+                setState(() => _follow = true);
+                unawaited(_updatePosition());
+              },
+              child: const Icon(Icons.my_location),
+            ),
+          ),
+        if (_failed)
+          Positioned(
+            left: 8,
+            right: 8,
+            bottom: 36,
+            child: Material(
+              color: Theme.of(context).colorScheme.errorContainer,
+              child: const Padding(
+                padding: EdgeInsets.all(8),
+                child: Text(
+                  'Map could not be drawn. Distance and time remain available.',
+                ),
               ),
             ),
           ),
-        ),
-    ],
-  );
+      ],
+    );
+  }
 }

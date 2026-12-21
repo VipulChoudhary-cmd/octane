@@ -19,6 +19,35 @@ class GpsReading {
 
 /// Service managing device location acquisition and permission checks.
 class LocationService {
+  /// Foreground navigation only. No background service or notification is used.
+  Stream<GpsReading> watchNavigation() async* {
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      throw Exception('Location services are disabled.');
+    }
+    var permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      throw Exception('Precise location permission is required.');
+    }
+    await for (final position in Geolocator.getPositionStream(
+      locationSettings: AndroidSettings(
+        accuracy: LocationAccuracy.bestForNavigation,
+        distanceFilter: 5,
+        intervalDuration: const Duration(seconds: 2),
+      ),
+    )) {
+      yield GpsReading(
+        latitude: position.latitude,
+        longitude: position.longitude,
+        accuracyMeters: position.accuracy,
+        timestamp: position.timestamp,
+      );
+    }
+  }
+
   /// Request permission and fetch current high-accuracy device position.
   Future<GpsReading> getCurrentLocation({Duration? timeLimit}) =>
       _fix(LocationAccuracy.high, timeLimit);

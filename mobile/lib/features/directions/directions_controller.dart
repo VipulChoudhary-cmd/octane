@@ -13,11 +13,37 @@ class DrivingRoute {
       durationSeconds = _number(json['duration_s'], 172800),
       points = _geometry(json['coordinates']),
       origin = _point(json['origin']),
-      destination = _point(json['destination']);
+      destination = _point(json['destination']) {
+    final raw = json['steps'];
+    if (raw == null) {
+      steps = const [];
+      return;
+    }
+    if (raw is! List || raw.length > 2000) {
+      throw const FormatException('Invalid steps');
+    }
+    steps = List.unmodifiable(
+      raw.map((dynamic item) => NavigationStep.fromJson(item, points.length)),
+    );
+    if (steps.isNotEmpty &&
+        (steps.length < 2 ||
+            steps.first.type != 'depart' ||
+            steps.last.type != 'arrive' ||
+            steps.first.pointIndex != 0 ||
+            steps.last.pointIndex != points.length - 1)) {
+      throw const FormatException('Incomplete navigation steps');
+    }
+    for (var i = 1; i < steps.length; i++) {
+      if (steps[i].pointIndex < steps[i - 1].pointIndex) {
+        throw const FormatException('Unordered navigation steps');
+      }
+    }
+  }
   final String stationId;
   final double distanceMeters, durationSeconds;
   final List<LatLng> points;
   final LatLng origin, destination;
+  late final List<NavigationStep> steps;
 
   static double _number(Object? value, double maximum) {
     if (value is! num || !value.isFinite || value < 0 || value > maximum) {
@@ -51,6 +77,31 @@ class DrivingRoute {
       }),
     );
   }
+}
+
+class NavigationStep {
+  NavigationStep.fromJson(dynamic json, int pointCount) {
+    if (json is! Map ||
+        json['instruction'] is! String ||
+        (json['instruction'] as String).isEmpty ||
+        (json['instruction'] as String).length > 320 ||
+        json['maneuver_type'] is! String ||
+        json['modifier'] is! String ||
+        json['point_index'] is! int ||
+        json['point_index'] < 0 ||
+        json['point_index'] >= pointCount) {
+      throw const FormatException('Invalid navigation step');
+    }
+    instruction = json['instruction'] as String;
+    type = json['maneuver_type'] as String;
+    modifier = json['modifier'] as String;
+    pointIndex = json['point_index'] as int;
+    distanceMeters = DrivingRoute._number(json['distance_m'], 3000000);
+    durationSeconds = DrivingRoute._number(json['duration_s'], 172800);
+  }
+  late final String instruction, type, modifier;
+  late final int pointIndex;
+  late final double distanceMeters, durationSeconds;
 }
 
 String routeDistance(double meters) =>

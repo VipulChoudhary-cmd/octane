@@ -1,5 +1,10 @@
 # In-app directions
 
+Android v0.3.4 adds [foreground turn-by-turn navigation, voice and automatic
+rerouting](FOREGROUND_NAVIGATION.md). The v0.3.3 preview rollout below is retained
+as its historical implementation record; it no longer describes all features
+of the latest APK.
+
 The Android v0.3.3 client opens an Octane screen when **Get directions** is
 selected on Map, Nearby, favourites or a station details page. It requests a
 fresh device location, draws a driving road route on the existing MapLibre /
