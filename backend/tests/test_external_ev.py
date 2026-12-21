@@ -51,11 +51,11 @@ def test_ocm_rejects_unselected_provider_and_decommissioned_records():
 def test_published_reference_is_bounded_attributed_and_has_consistent_ids():
     from app.services.external_ev import excluded_ids
     data=directory(); details=metadata()
-    assert len(data)==2877 and len(linked_ids())==16
-    assert sum(not entry['existing'] for entry in data.values())==2861
+    assert len(data)==399 and len(linked_ids())==16
+    assert sum(not entry['existing'] for entry in data.values())==383
     assert len(details)==len(data)
     assert not set(data).intersection(excluded_ids())
-    assert sum(bool(info['connectors']) for info in details.values())==1583
+    assert sum(bool(info['connectors']) for info in details.values())==218
     for sid,entry in data.items():
         uuid.UUID(sid)
         info=charging_metadata([],station_id=sid)

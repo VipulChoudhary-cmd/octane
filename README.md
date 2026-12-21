@@ -1,15 +1,17 @@
-# Octane · Android v0.3.5
+# Octane · Android v0.3.6
 
-[Download the signed Android APK](https://github.com/VipulChoudhary-cmd/octane/releases/download/v0.3.5/Octane-Maharashtra-0.3.5-17.apk)
-· [Release notes and checksum](https://github.com/VipulChoudhary-cmd/octane/releases/tag/v0.3.5)
+[Download the signed Android APK](https://github.com/VipulChoudhary-cmd/octane/releases/download/v0.3.6/Octane-Maharashtra-0.3.6-18.apk)
+· [Release notes and checksum](https://github.com/VipulChoudhary-cmd/octane/releases/tag/v0.3.6)
 
-**EV charging across Maharashtra:** Map and Nearby have a separate EV filter,
-EV markers and mapped connector details, including socket counts/power and access
-restrictions where available. Production has **66 mapped charging locations**
-within **1,490 active locations**. Chargers without known connectors remain
-discoverable. This is OSM coverage, with five locations having explicit connector
-tags in the current snapshot; mapped counts are not live availability. Booking
-is deferred. See [EV coverage, data source and verification](docs/EV_CHARGING.md).
+**EV charging across Maharashtra:** Production has **450 mapped EV locations**
+within **1,873 public active locations**, up from 66 EV locations. Free licensed
+EV Charge India and Open Charge Map snapshots supplement OpenStreetMap, with
+connector records for 218 directory locations. Source dates, licence credits,
+reported counts/kW and listed prices are shown where supplied. These are
+directory snapshots, not live availability. Separate EV filters and in-app
+navigation remain available; booking is deferred. Restricted venues are hidden;
+2,478 further candidates remain unimported pending independent review/approval.
+See [sources, coverage and release verification](docs/EV_DIRECTORY_EXPANSION.md).
 
 **Get directions → Start navigation** now provides in-app turn instructions,
 offline Android voice guidance, automatic rerouting, remaining distance/time
@@ -20,8 +22,8 @@ OpenStreetMap data, subject to its usage limits. There is no live traffic or
 background navigation. The live backend is updated.
 See [navigation behavior, free-service limits and release verification](docs/FOREGROUND_NAVIGATION.md).
 
-Octane maps **1,490 active fuel/charging locations across Maharashtra** using
-OpenStreetMap and the existing free backend services. The latest Android client
+Octane maps **1,873 public active fuel/charging locations across Maharashtra** using
+OpenStreetMap, licensed EV directory snapshots and the existing free backend services. The latest Android client
 shows a neutral **Facilities to check** list with eight categories for every
 station, without individual unknown labels. The list does not claim every
 facility is available; existing mapped access/fee qualifications are retained.
@@ -44,7 +46,7 @@ The existing free map/cloud services are retained. Production now has **1,474
 active fuel/charging locations**, including **1,423 new unverified OSM additions**
 across Maharashtra. **271 overlapping source records** remain for review.
 Existing stations, reports and photos were preserved. The backend and dataset
-are live. The signed v0.3.5 Android update is available above and uses the new
+are live. The signed v0.3.6 Android update is available above and uses the new
 release signing identity documented in the facility release notes. Earlier
 checkpoints below retain their historical counts.
 

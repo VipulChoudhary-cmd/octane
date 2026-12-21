@@ -33,17 +33,27 @@ The complete Maharashtra boundary SHA-256 is
 Public ingestion excludes explicit private, staff/customer-only and membership
 restrictions, and unrecognised access-code combinations. Conflicting restricted
 venues within 50 m are held out even when another directory calls them public.
-The final plan excludes 625 private/residential name or address records, 44
-restricted merged-directory access records, 29 restricted OCM access records,
-three private/residential OCM records and seven nearby conflicting records. Missing access information is
-not advertised as unrestricted access.
+The final candidate filter rejects private/residential names, staff quarters,
+hostels, police/military and institutional/corporate venues, including 913
+merged-directory venue records, 44 restricted access records, 28 OCM access
+records and 12 OCM venue records. Fifteen nearby conflicting venues are held out.
+Missing access information is not advertised as unrestricted access.
 
-Eighty-seven rows from the early import batches are retained internally after the
-database tool declined cleanup deletion. They are excluded from public map and
-nearby counts, station details, directions and duplicate endpoints. Their
-identifiers are in `excluded_ev_ids.json`; the public dataset omits them and
-the APK also excludes old cached copies. No user content or original station
-row is deleted. Public totals intentionally omit these 87 internal rows.
+Automatic approval review rejected further production batches after finding
+restricted venues and then required independent verification of the remaining
+large payload. No rejected batch was executed through another channel.
+The release therefore contains only the accepted early imports that survive
+the stricter exclusions: **383 new public locations**, plus **16 enriched existing
+sites**. Production has **450 EV locations and 1,873 public active locations**.
+The **2,478 remaining candidates are not imported**; a local CSV is prepared for
+review. This is partial directory expansion, not exhaustive Maharashtra coverage.
+
+The database tool declined cleanup deletion. Consequently **117 withdrawn early
+rows are retained internally** and excluded from map/nearby counts, details,
+directions and duplicate endpoints. Their UUIDs are in `excluded_ev_ids.json`;
+the release dataset omits them and the new APK excludes old cached copies.
+No user content or original station is deleted. Raw active database totals
+(1,990) intentionally differ from public totals (1,873).
 
 ## Reconciliation and provenance
 
@@ -55,18 +65,18 @@ operators and distances against the existing station baseline and the input.
 Inactive or ambiguous nearby EV/unknown records remain for review. Proximity
 alone does not establish an operator match or authorise overwriting a site.
 
-The reviewed plan has **3,132 new locations** (3,129 from the merged India
-directory and three additional OCM sites), **18 existing sites enriched**,
-59 repeated/coincident input records reconciled, 39 records outside the state
-polygon, 27 rejected test/unnamed records and 181 ambiguous records held for
-review. Existing UUIDs, names, positions, verification, owners, source rows,
-reports and photographs are preserved. One existing fuel site gains EV
-classification through its matched directory record, without editing its row.
+The full filtered candidate plan contains 2,861 potential new locations and
+16 matched existing sites, with 52 repeated input matches, 35 out-of-state
+records, 27 test/unnamed rejections and 161 ambiguous records held for review.
+Only the 383 accepted new sites are included in this release snapshot.
+Existing UUIDs, names, positions, verification, owners, source rows, reports and
+photos are preserved. One existing fuel site gains EV classification through
+its matched directory metadata, without editing its station row.
 
 The adapted public dataset is versioned as
-`backend/app/reference_data/ev_directory.json.gz` (458,015 bytes), SHA-256
-`a48068a506a51a20a8a36f2b1aa82f801e12801bbfc197f7ba50c1a1784fc79d`.
-It has 3,150 bindings, retaining source keys, credits, licences and snapshot
+`backend/app/reference_data/ev_directory.json.gz` (57,730 bytes), SHA-256
+`9f6758451f88d9cf8dd6246c534a6eb9fb4699bcb16d8081958186f223e69ac4`.
+It has 399 bindings, retaining source keys, credits, licences and snapshot
 dates. It excludes contributor profiles, comments, phone numbers and account
 data. New station UUIDs are deterministic; future matching/replay retains old
 UUIDs rather than treating changed source fields as permission to replace them.
@@ -96,7 +106,7 @@ neither price, compatibility, physical existence nor charging availability is
 guaranteed current. Directory agreement does not mark a station physically verified.
 
 New station rows are active, unverified and ownerless, with `EV_INDIA` or `OCM`
-provenance. The 1,458 new electric-product associations are limited to explicit
+provenance. The 183 public new electric-product associations are limited to explicit
 CCS2/Type 2 evidence on new rows. They describe supported products, not stock or
 available chargers; the existing report-based availability remains UNKNOWN.
 No existing product association is edited.
@@ -116,7 +126,7 @@ identity/content checks and live proximity checks. They can resume exact matchin
 rows but never overwrite divergent identities. Source manifests and review SQL
 are private local operational artifacts.
 
-**428 backend tests passed.** 189 Flutter tests passed. Final release checks are recorded below after completion. Tests cover source selection, normalization, conflicts,
+**428 backend tests passed.** 189 Flutter tests passed. Release checks passed as recorded below. Tests cover source selection, normalization, conflicts,
 boundary/duplicate handling, repeatability, attribution, bounded reference loading,
 two-query nearby enrichment and existing station/navigation behavior.
 The local scale rehearsal represented the larger pre-filter candidate set (5,221 locations and 3,798 EV locations)
@@ -124,3 +134,20 @@ using nine map groups each, in approximately 1.2 KB per overview. This is a loca
 query benchmark, not an Android or production latency guarantee.
 
 Physical device installation, charging and road-navigation testing remain pending.
+
+## Final release evidence
+
+The live map returned HTTP 200 with 450 EV locations, 1,873 total public locations,
+and eight EV groups whose counts sum to 450. The adapted directory contains
+connector records for 218 locations; existing OSM-only connector details remain.
+Original station, OSM-source and original product fingerprints are unchanged.
+Final direct details, attribution, nearby and direction checks are recorded in
+the local rollout evidence. Automated suites: 428 backend and 189 Flutter passed.
+
+APK v0.3.6+18: 95,466,166 bytes, SHA-256
+`598a7ed210e3769a015f74c3f7ec43fd7147c9eb9c0c9e682daba40a8ce0e9df`.
+Certificate SHA-256 is unchanged:
+`49c0752b2fe2853e7ddcf5311d512c87aad1be4545468333b18eb9ac3ec888ab`.
+Signature, package/version, non-debuggable status, unchanged permissions and
+16 KB ZIP alignment passed. It updates newly signed v0.3.0–v0.3.5 installations;
+the original Phase15 APK still needs a one-time uninstall.
