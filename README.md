@@ -1,7 +1,13 @@
-# Octane · Android v0.3.2
+# Octane · Android v0.3.3
 
-[Download the signed Android APK](https://github.com/VipulChoudhary-cmd/octane/releases/download/v0.3.2/Octane-Maharashtra-0.3.2-14.apk)
-· [Release notes and checksum](https://github.com/VipulChoudhary-cmd/octane/releases/tag/v0.3.2)
+[Download the signed Android APK](https://github.com/VipulChoudhary-cmd/octane/releases/download/v0.3.3/Octane-Maharashtra-0.3.3-15.apk)
+· [Release notes and checksum](https://github.com/VipulChoudhary-cmd/octane/releases/tag/v0.3.3)
+
+**Get directions now opens inside Octane**, showing a driving road route,
+road distance and estimated time from your current location. Routing uses the
+free FOSSGIS / OSRM service with OpenStreetMap data. This is a route preview
+without live traffic or turn-by-turn guidance. The live backend is updated.
+See [routing behavior, free-service limits and release verification](docs/IN_APP_DIRECTIONS.md).
 
 Octane maps **1,474 active fuel/charging locations across Maharashtra** using
 OpenStreetMap and the existing free backend services. The latest Android client
@@ -27,7 +33,7 @@ The existing free map/cloud services are retained. Production now has **1,474
 active fuel/charging locations**, including **1,423 new unverified OSM additions**
 across Maharashtra. **271 overlapping source records** remain for review.
 Existing stations, reports and photos were preserved. The backend and dataset
-are live. The signed v0.3.2 Android update is available above and uses the new
+are live. The signed v0.3.3 Android update is available above and uses the new
 release signing identity documented in the facility release notes. Earlier
 checkpoints below retain their historical counts.
 

@@ -92,3 +92,24 @@ The release uses the existing production backend URL, package
 `com.example.octane`, version `0.3.3+15` and the previously created release key.
 It can update the newly signed v0.3.0–v0.3.2 APKs; the original Phase15 certificate
 is different. No device installation/navigation test has yet been performed.
+
+### Production rollout — 21 December 2026
+
+Feature commit `c6c08f89822b9ac8a4d05c5c59bfaa015ccc6b77` was pushed to the
+user's `VipulChoudhary-cmd/octane` repository and the existing
+`synkline/octane` deployment branch. Render still uses the latter, with automatic
+deployment disabled. Explicit deploy `dep-dckj027lot8c73dh7qn0` became live;
+`/ready` returned `{"ready": true}`. No database migration was required.
+
+A production POST using public test coordinates returned a 45-point driving
+route to PowerGrid Charging Station: 2,145.6 m and 199.8 s. An identical request
+returned the same cached result and `Cache-Control: private, no-store`.
+The Maharashtra overview retained 1,474 active locations, with nine groups
+summing to 1,474. Recent deployment error logs were empty.
+
+The signed `Octane-Maharashtra-0.3.3-15.apk` is 95,039,442 bytes. Its SHA-256 is
+`9a7e08651b403608f609e201911fa09965b3054c3078c53d0fca6db6b5eb37f0`.
+APK Signature Scheme v2 verification, the matching release certificate,
+package/version, non-debuggable status and 16 KB ZIP alignment passed.
+The artifact contains the new directions UI and existing facilities checklist.
+Signing material remains outside Git and release assets.
