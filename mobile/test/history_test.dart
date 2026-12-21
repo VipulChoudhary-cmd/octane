@@ -226,7 +226,7 @@ Future<void> _visible(
 void main() {
   WidgetController.hitTestWarningShouldBeFatal = true;
   testWidgets(
-    'existing client displays a complete unconfirmed facility checklist',
+    'details display a neutral checklist without individual unknown labels',
     (tester) async {
       final repo =
           _Repository()
@@ -261,14 +261,20 @@ void main() {
         repo,
       );
       await tester.pumpAndSettle();
-      expect(find.text('Facilities'), findsOneWidget);
-      expect(find.textContaining('Not confirmed'), findsNWidgets(8));
+      expect(find.text('Facilities to check'), findsOneWidget);
+      expect(find.textContaining('Not confirmed'), findsNothing);
+      expect(find.text('Air filling'), findsOneWidget);
+      expect(find.text('Wheelchair access'), findsOneWidget);
+      expect(
+        find.text('Ask the station about availability and access.'),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     },
   );
 
   testWidgets(
-    'details show only mapped facilities and hide an unknown section',
+    'neutral checklist remains visible and retains mapped qualifications',
     (tester) async {
       final repo = _Repository();
       await _mount(
@@ -277,7 +283,7 @@ void main() {
         repo,
       );
       await tester.pumpAndSettle();
-      expect(find.text('Facilities'), findsNothing);
+      expect(find.text('Facilities to check'), findsOneWidget);
       repo.detailsFuture = Future.value(
         StationDetailsData.fromJson({
           ...stationJson(),
@@ -293,11 +299,11 @@ void main() {
       );
       await tester.tap(find.byTooltip('Refresh station'));
       await tester.pumpAndSettle();
-      expect(find.text('Facilities'), findsOneWidget);
+      expect(find.text('Facilities to check'), findsOneWidget);
       expect(find.text('Air filling · Customers only'), findsOneWidget);
       expect(find.text('Limited wheelchair access'), findsOneWidget);
-      expect(find.text('Toilets'), findsNothing);
-      expect(find.textContaining('Mapped in OpenStreetMap'), findsOneWidget);
+      expect(find.text('Toilets'), findsOneWidget);
+      expect(find.textContaining('Mapped in OpenStreetMap'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
@@ -323,17 +329,21 @@ void main() {
     );
     await tester.tap(find.text('Station pin'));
     await tester.pumpAndSettle();
-    expect(find.text('Facilities'), findsNothing);
+    expect(find.text('Facilities to check'), findsOneWidget);
     pending.complete(
       StationDetailsData.fromJson({
         ...stationJson(),
         'facilities': [
-          {'code': 'air_filling', 'label': 'Air filling'},
+          {
+            'code': 'air_filling',
+            'label': 'Air filling',
+            'details': 'Customers only',
+          },
         ],
       }),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Air filling'), findsOneWidget);
+    expect(find.text('Air filling · Customers only'), findsOneWidget);
     expect(repo.detailsCalls, 1);
     expect(find.text('Wheelchair accessible'), findsNothing);
     expect(tester.takeException(), isNull);
@@ -609,11 +619,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Nerul test station'), findsOneWidget);
     expect(find.textContaining('Unverified station'), findsOneWidget);
+    await _visible(tester, find.text('Petrol'));
     expect(find.text('Petrol'), findsOneWidget);
-    expect(find.text('CNG'), findsOneWidget);
     expect(find.text('Limited'), findsOneWidget);
-    expect(find.text('Unknown'), findsOneWidget);
     expect(find.textContaining('Freshness: STALE'), findsOneWidget);
+    await _visible(tester, find.text('CNG'));
+    expect(find.text('CNG'), findsOneWidget);
+    expect(find.text('Unknown'), findsOneWidget);
     expect(find.text('No availability reports'), findsOneWidget);
     expect(find.textContaining('away'), findsNothing);
     expect(repo.queries.map((q) => q.limit), containsAll([5, 3]));

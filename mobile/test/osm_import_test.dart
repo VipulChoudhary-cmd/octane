@@ -95,11 +95,15 @@ void main() {
       );
       expect(find.text('Source: OpenStreetMap'), findsOneWidget);
       expect(find.textContaining('Unverified station'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.textContaining('Fuel offerings have not yet been established'),
+        200,
+      );
       expect(
         find.textContaining('Fuel offerings have not yet been established'),
         findsOneWidget,
       );
-      await tester.ensureVisible(find.text('Report availability'));
+      await tester.scrollUntilVisible(find.text('Report availability'), 200);
       expect(
         tester
             .widget<FilledButton>(
@@ -120,6 +124,7 @@ void main() {
       const StationDetailsScreen(stationId: 'osm-fixture'),
       imported(fuels: true),
     );
+    await tester.scrollUntilVisible(find.text('Diesel (Regular)'), 200);
     expect(find.text('Diesel (Regular)'), findsOneWidget);
     expect(find.text('Unknown'), findsOneWidget);
     expect(

@@ -897,14 +897,6 @@ class _StationDetailsState extends ConsumerState<_StationDetails> {
               ),
             StationVerificationLabel(station: _station),
             if (_station.source == 'OSM') const Text('Source: OpenStreetMap'),
-            ref
-                .watch(stationDetailsProvider(_station.id))
-                .when(
-                  data:
-                      (data) => StationFacilities(facilities: data.facilities),
-                  loading: () => const SizedBox.shrink(),
-                  error: (_, _) => const SizedBox.shrink(),
-                ),
             Wrap(
               spacing: 8,
               children: [
@@ -928,6 +920,14 @@ class _StationDetailsState extends ConsumerState<_StationDetails> {
                   ),
               ],
             ),
+            ref
+                .watch(stationDetailsProvider(_station.id))
+                .when(
+                  data:
+                      (data) => StationFacilities(facilities: data.facilities),
+                  loading: () => const StationFacilities(facilities: []),
+                  error: (_, _) => const StationFacilities(facilities: []),
+                ),
             const SizedBox(height: 12),
             Text(
               'Fuel availability',

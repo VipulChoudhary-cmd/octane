@@ -1,11 +1,13 @@
 # Station facilities
 
-Selecting any station opens a complete eight-category facilities checklist in
-the map/list preview sheet and the full station details page. Entries without
-supporting availability data say **Not confirmed**. Existing source-backed
-entries retain their labels and qualifications. The checklist does not assert
-that every listed facility exists at every station. Source-backed information
-comes from free OpenStreetMap data and is not a real-time service.
+Selecting any station opens a complete eight-category **Facilities to check**
+list in the map/list preview sheet and the full station details page. The
+v0.3.2 client omits individual unknown labels, uses neutral category names and
+asks visitors to check availability and access with the station. Source-backed
+entries retain useful qualifications such as limited access, fees and customer
+restrictions. The checklist does not assert that every listed facility exists
+at every station. Source-backed information comes from free OpenStreetMap data
+and is not a real-time service.
 
 ## Public API and display rules
 
@@ -15,6 +17,8 @@ comes from free OpenStreetMap data and is not a real-time service.
 `source: null` and `details: "Not confirmed"`. Older clients
 ignore the field; updated clients tolerate old API responses and cached records
 without it. The existing raw OSM source tags remain administrative data.
+The v0.3.2 client uses this metadata internally to choose neutral category names
+and suppress per-item unknown qualifications. The API remains unchanged.
 
 Supported tags are wheelchair access (`yes` or explicitly labelled `limited`),
 compressed air, toilets, wheelchair-accessible toilets, drinking water, car wash,
@@ -163,3 +167,25 @@ covered sourced, unsourced and community station details: each returns eight
 categories with explicit qualifications, retaining existing sourced entries.
 The overview remains 1,474 locations and 1,143 bytes. No new application errors
 were returned in the deployment log window.
+
+## Neutral checklist APK, v0.3.2+14
+
+The user selected a neutral **Facilities to check** list. All eight categories
+are displayed even with older/empty cached facility data. Unknown entries have
+no per-item status label, available badge or check mark. The footer asks visitors
+to check access and availability with the station. This is a regular production
+client build, with no demo mode or demo notice and no fabricated availability.
+
+The shared component covers both station details entry points. In the map sheet,
+navigation controls stay above the checklist, which appears while source details
+load or if that request fails. Existing sourced qualifications are retained when
+data arrives. No backend/database changes are needed; station/facility data still
+refresh through the existing API.
+
+The Android version is `0.3.2+14`, with the same package and release signing key
+as the new v0.3.0/v0.3.1 APKs. The installed Flutter 3.50.3 / Dart 3.14.3 SDK
+refreshed its transitive package lock entries; no feature dependency was added.
+The full client suite covers navigation/scrolling, API compatibility, absence
+of individual unknown labels, and the neutral list at 320 px with doubled text.
+All 158 client tests pass. Flutter analysis reports no errors or warnings;
+the installed SDK emits informational Material deprecations.
