@@ -31,6 +31,7 @@ from app.schemas.station import (
     StationCreated,
 )
 from app.services.ev_charging import ev_sql, charging_metadata
+from app.services.external_ev import public_directory_sql
 from app.models import OsmStationSource
 from sqlalchemy import text
 
@@ -116,7 +117,7 @@ async def get_nearby_stations(
             ST_X(cast(FuelStation.location, Geometry(srid=4326))).label("longitude"),
             ST_Distance(FuelStation.location, user_geography).label("distance_m"),
         )
-        .where(FuelStation.active.is_(True), ST_DWithin(FuelStation.location, user_geography, radius_m))
+        .where(FuelStation.active.is_(True), ST_DWithin(FuelStation.location, user_geography, radius_m), text(public_directory_sql('fuel_stations')))
         .where(
             ST_Y(cast(FuelStation.location, Geometry(srid=4326))).between(settings.STATION_SCOPE_SOUTH, settings.STATION_SCOPE_NORTH),
             ST_X(cast(FuelStation.location, Geometry(srid=4326))).between(settings.STATION_SCOPE_WEST, settings.STATION_SCOPE_EAST),

@@ -67,12 +67,32 @@ class FilterRepository extends StationRepository {
 }
 
 void main() {
+  test(
+    'withdrawn directory rows stay hidden from old cached discovery snapshots',
+    () {
+      final json = chargerJson();
+      json['id'] = excludedDirectoryStationIds.first;
+      final old = FuelStation.fromJson(json);
+      final current = FuelStation.fromJson(chargerJson());
+      final result = visibleStations(
+        NearbyStations(
+          radiusMeters: 5000,
+          stations: [old, current],
+          cached: true,
+        ),
+        [],
+        false,
+        Order.nearest,
+      );
+      expect(result.map((s) => s.id), ['station-a']);
+    },
+  );
   testWidgets(
     'directory ratings, dated prices and source licences remain visible',
     (tester) async {
       final json = chargerJson();
       json['source'] = 'EV_INDIA';
-      (json['charging'] as Map).addAll(<String,Object>{
+      (json['charging'] as Map).addAll(<String, Object>{
         'pricing': '₹18/kWh',
         'snapshot_date': '2026-12-01',
         'source_updated_at': '2026-11-15T10:00:00Z',

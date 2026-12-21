@@ -49,11 +49,13 @@ def test_ocm_rejects_unselected_provider_and_decommissioned_records():
 
 
 def test_published_reference_is_bounded_attributed_and_has_consistent_ids():
+    from app.services.external_ev import excluded_ids
     data=directory(); details=metadata()
-    assert len(data)==3799 and len(linked_ids())==20
-    assert sum(not entry['existing'] for entry in data.values())==3779
+    assert len(data)==3751 and len(linked_ids())==20
+    assert sum(not entry['existing'] for entry in data.values())==3731
     assert len(details)==len(data)
-    assert sum(bool(info['connectors']) for info in details.values())==2292
+    assert not set(data).intersection(excluded_ids())
+    assert sum(bool(info['connectors']) for info in details.values())==2244
     for sid,entry in data.items():
         uuid.UUID(sid)
         info=charging_metadata([],station_id=sid)
@@ -88,3 +90,35 @@ async def test_external_station_is_filtered_and_enriched_without_extra_database_
 
 
 def details_have_connector(sid): return bool(metadata()[sid]['connectors'])
+
+
+def test_restricted_access_is_excluded_including_conflicting_nearby_venues():
+    import pytest
+    from scripts.import_ev_directories import restricted_access
+    for access in ['private','Private - Staff','Public - Membership Required','customers',[20],[10,20]]:
+        assert restricted_access(access)
+        with pytest.raises(ValueError): reclaim_record(dict(name='Restricted fixture',lat=19,lng=73,access=access),'2026-12-01')
+    public=record()
+    plan=plan_records([public],[],box(72,18,74,20),[dict(latitude=19.0301,longitude=73.02)])
+    assert not plan['inserts'] and plan['summary']['restricted_venue_excluded']==1
+    assert all(not restricted_access(r.get('access')) for e in directory().values() for r in e['records'])
+
+
+async def test_excluded_records_have_no_public_station_navigation_or_duplicate_route(station_api):
+    from sqlalchemy import text
+    from app.services.external_ev import excluded_ids
+    client,_,engine,*_=station_api
+    sid=excluded_ids()[0]
+    async with engine.begin() as db:
+        await db.execute(text("""INSERT INTO fuel_stations(id,name,operator,address,source,location)
+          VALUES (:id,'Hidden test fixture','Test','Synthetic','EV_INDIA',ST_SetSRID(ST_MakePoint(:lon,:lat),4326)::geography)"""),
+          dict(id=sid,lon=LON,lat=LAT))
+    try:
+        assert (await client.get('/api/v1/stations/'+sid)).status_code==404
+        assert (await client.post('/api/v1/stations/'+sid+'/directions',json=dict(latitude=LAT,longitude=LON))).status_code==404
+        near=(await client.get('/api/v1/stations/nearby',params=dict(latitude=LAT,longitude=LON))).json()
+        assert sid not in {s['id'] for s in near['stations']}
+        duplicates=(await client.get('/api/v1/stations/duplicates',params=dict(latitude=LAT,longitude=LON,name='Hidden test fixture',brand='Test'))).json()
+        assert sid not in {s['id'] for s in duplicates['candidates']}
+    finally:
+        async with engine.begin() as db: await db.execute(text('DELETE FROM fuel_stations WHERE id=:id'),dict(id=sid))

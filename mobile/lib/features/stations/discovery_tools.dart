@@ -77,6 +77,7 @@ List<FuelStation> visibleStations(
   final times = <String, int>{};
   final result = <FuelStation>[];
   for (final s in source.stations) {
+    if (excludedDirectoryStationIds.contains(s.id)) continue;
     final fuels = s.fuels.where((f) => ids.isEmpty || ids.contains(f.id));
     if (ids.isNotEmpty && fuels.isEmpty) continue;
     var rank = fuels.isEmpty ? 1 : 2;

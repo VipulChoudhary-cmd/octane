@@ -10,12 +10,15 @@ from app.models import FuelStation as Station, FuelType, Image, StationFuelType 
 from app.models.station_current_availability import StationCurrentAvailabilityView as Current
 from app.schemas.history import HistoryReport, HistoryEvidence, ReportFuel
 from app.schemas.station import StationFuelAvailability
+from app.services.external_ev import public_directory_sql
+from sqlalchemy import text
 from app.services.station_discovery import eligible_availability_join, freshness_expression
 
 
 def scope():
     return (
         Station.active.is_(True),
+        text(public_directory_sql('fuel_stations')),
         ST_Y(cast(Station.location, Geometry(srid=4326))).between(settings.STATION_SCOPE_SOUTH, settings.STATION_SCOPE_NORTH),
         ST_X(cast(Station.location, Geometry(srid=4326))).between(settings.STATION_SCOPE_WEST, settings.STATION_SCOPE_EAST),
     )

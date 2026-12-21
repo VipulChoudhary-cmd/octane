@@ -14,6 +14,7 @@ from app.schemas.station import MapCluster, MapStationsResponse, NearbyStationRe
 from app.services.contribution_history import station_fuels
 from app.services.station_discovery import utc_now
 from app.services.ev_charging import ev_sql, charging_metadata
+from app.services.external_ev import public_directory_sql
 
 
 async def map_stations(db, *, south, west, north, east, zoom, fuel_ids=(), hide_unavailable=False, ev_only=False):
@@ -31,6 +32,7 @@ async def map_stations(db, *, south, west, north, east, zoom, fuel_ids=(), hide_
              sw=settings.STATION_SCOPE_WEST, se=settings.STATION_SCOPE_EAST,
              ids=ids, now=now, oldest=now-timedelta(hours=settings.FRESHNESS_STALE_HOURS))
     scope = "s.active AND ST_Y(s.location::geometry) BETWEEN :ss AND :sn AND ST_X(s.location::geometry) BETWEEN :sw AND :se"
+    scope += ' AND ' + public_directory_sql('s')
     # Keep the indexed geography column unwrapped; exact coordinate checks follow
     # the geography index's bounding-box prefilter.
     window = (scope + " AND s.location && CAST(ST_MakeEnvelope(:west,:south,:east,:north,4326) AS geography)"

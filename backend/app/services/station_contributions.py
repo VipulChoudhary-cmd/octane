@@ -5,7 +5,8 @@ import unicodedata
 from fastapi import HTTPException
 from geoalchemy2 import Geography, Geometry
 from geoalchemy2.functions import ST_DWithin, ST_Distance, ST_MakePoint, ST_SetSRID, ST_X, ST_Y
-from sqlalchemy import cast, select
+from sqlalchemy import cast, select, text
+from app.services.external_ev import public_directory_sql
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
@@ -39,7 +40,7 @@ async def duplicate_candidates(
         ST_Y(cast(FuelStation.location, Geometry(srid=4326))).label("latitude"),
         ST_X(cast(FuelStation.location, Geometry(srid=4326))).label("longitude"),
         ST_Distance(FuelStation.location, location).label("distance_m"),
-    ).where(ST_DWithin(FuelStation.location, location, settings.STATION_DUPLICATE_REVIEW_M))
+    ).where(ST_DWithin(FuelStation.location, location, settings.STATION_DUPLICATE_REVIEW_M), text(public_directory_sql('fuel_stations')))
         .order_by("distance_m", FuelStation.id))).all()
     candidates = []
     for row in rows:

@@ -23,6 +23,7 @@ class StationRepository {
       await db.transaction(() async {
         for (final row in rows) {
           final json = row as Map<String, dynamic>;
+          if (excludedDirectoryStationIds.contains(json['id'])) continue;
           // The client distance can reveal the search origin and changes on every read.
           final payload = jsonEncode({...json}..remove('distance_m'));
           if (payload.length > 65536) continue;
@@ -54,6 +55,7 @@ class StationRepository {
       for (final row in rows ?? []) {
         try {
           final json = jsonDecode(row.data['payload']) as Map<String, dynamic>;
+          if (excludedDirectoryStationIds.contains(json['id'])) continue;
           json['_cached'] = row.data['synced'];
           if (id != 'catalog') FuelStation.fromJson(json);
           result.add(json);

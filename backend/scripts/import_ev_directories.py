@@ -47,6 +47,14 @@ def connector(kind, power, count):
         count=count if type(count) is int and 0 < count <= 10000 else None)
 
 
+def restricted_access(value):
+    if isinstance(value,str):
+        return bool(re.search(r'private|restrict|staff|visitor|customer|member|resident|permission',value,re.I))
+    if isinstance(value,list):
+        return any(code != 10 for code in value)
+    return False
+
+
 def distance(a,b):
     lat1,lat2=math.radians(a['latitude']),math.radians(b['latitude'])
     h=math.sin((lat2-lat1)/2)**2+math.cos(lat1)*math.cos(lat2)*math.sin(math.radians(b['longitude']-a['longitude'])/2)**2
@@ -61,6 +69,7 @@ def coordinates(lat,lon):
 
 
 def reclaim_record(row, snapshot_date):
+    if restricted_access(row.get('access')): raise ValueError('Private/restricted or unrecognised access code excluded')
     point=coordinates(row.get('lat'),row.get('lng'))
     name=clean(row.get('name'),255)
     if not name or re.search(r'\b(test|dummy|coming soon)\b',name,re.I): raise ValueError('Test/planned/unnamed record')
@@ -88,6 +97,8 @@ def ocm_record(row, reference, snapshot_date):
     types={t['ID']:t for t in reference['ConnectionTypes']}
     operators={t['ID']:t for t in reference['Operators']}
     usages={t['ID']:t for t in reference['UsageTypes']}
+    usage=usages.get(row.get('UsageTypeID'),{}).get('Title')
+    if restricted_access(usage): raise ValueError('Private/restricted OCM usage excluded')
     connectors=[]
     for item in row.get('Connections') or []:
         if statuses.get(item.get('StatusTypeID'),{}).get('IsOperational') is False: continue
@@ -130,11 +141,13 @@ def strong_match(a,b,meters):
     return (same_name and meters<=50) or (same_operator and meters<=12) or (b.get('is_ev') and meters<=5)
 
 
-def plan_records(records,baseline,boundary):
+def plan_records(records,baseline,boundary,restricted_points=()):
     grid=Grid()
     for row in baseline: grid.add(dict(row,is_baseline=True))
     bindings={}; inserts=[]; review=[]; counts=Counter()
     for record in sorted(records,key=lambda r:(r['provider']!='EV_INDIA',r['external_id'])):
+        if any(distance(record,p)<=50 for p in restricted_points):
+            counts['restricted_venue_excluded']+=1; continue
         if not boundary.covers(Point(record['longitude'],record['latitude'])):
             counts['outside_boundary']+=1; continue
         near=grid.near(record)
@@ -171,14 +184,24 @@ def main():
     else: geometry=geo['geometry'] if geo.get('type')=='Feature' else geo
     boundary=shape(geometry)
     if not boundary.is_valid or not boundary.covers(Point(79.09,21.15)): raise ValueError('Incomplete Maharashtra boundary')
-    records=[]; rejected=Counter()
+    records=[]; rejected=Counter(); restricted_points=[]
+    for raw in data['reclaim']:
+        if restricted_access(raw.get('access')):
+            try: restricted_points.append(coordinates(raw.get('lat'),raw.get('lng')))
+            except ValueError: pass
+    usages={t['ID']:t for t in data['reference']['UsageTypes']}
+    for raw in data['ocm']:
+        if restricted_access(usages.get(raw.get('UsageTypeID'),{}).get('Title')):
+            a=raw.get('AddressInfo') or {}
+            try: restricted_points.append(coordinates(a.get('Latitude'),a.get('Longitude')))
+            except ValueError: pass
     for raw in data['reclaim']:
         try: records.append(reclaim_record(raw,'2026-12-01'))
         except ValueError as error: rejected[str(error)]+=1
     for raw in data['ocm']:
         try: records.append(ocm_record(raw,data['reference'],'2026-04-22'))
         except ValueError as error: rejected[str(error)]+=1
-    plan=plan_records(records,json.loads(args.baseline.read_text(encoding='utf-8')),boundary)
+    plan=plan_records(records,json.loads(args.baseline.read_text(encoding='utf-8')),boundary,restricted_points)
     plan.update(source_manifest=data['source_manifest'],rejected=dict(rejected),snapshot_date='2026-12-01')
     args.output.write_text(json.dumps(plan,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print(json.dumps(dict(summary=plan['summary'],rejected=dict(rejected),

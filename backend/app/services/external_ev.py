@@ -7,6 +7,18 @@ import uuid
 
 
 @lru_cache(maxsize=1)
+def excluded_ids():
+    path=Path(__file__).resolve().parents[1]/'reference_data/excluded_ev_ids.json'
+    ids=json.loads(path.read_text(encoding='utf-8')) if path.exists() else []
+    return tuple(str(uuid.UUID(sid)) for sid in ids)
+
+
+def public_directory_sql(alias):
+    ids=','.join("'"+sid+"'::uuid" for sid in excluded_ids()) or 'NULL::uuid'
+    return 'true' if not excluded_ids() else f'{alias}.id NOT IN ({ids})'
+
+
+@lru_cache(maxsize=1)
 def directory():
     path=Path(__file__).resolve().parents[1]/'reference_data/ev_directory.json.gz'
     if not path.exists(): return {}
