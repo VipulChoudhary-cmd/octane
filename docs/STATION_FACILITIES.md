@@ -189,3 +189,13 @@ The full client suite covers navigation/scrolling, API compatibility, absence
 of individual unknown labels, and the neutral list at 320 px with doubled text.
 All 158 client tests pass. Flutter analysis reports no errors or warnings;
 the installed SDK emits informational Material deprecations.
+
+The signed v0.3.2 release is
+`.local/release-handoff/Octane-Maharashtra-0.3.2-14.apk` (94,924,590 bytes), SHA-256
+`6104f200fd08be5387a3b9449b5adcdc29078107e4711833eccf0dd1af60b173`.
+Source commit: `315747075864421ed700d7e24134dffd232de24f`. Android signature
+verification (v2), package/version, non-debuggable status and 16 KB ZIP alignment
+checks pass. The compiled arm64 application contains the new checklist heading.
+The certificate matches the newly signed v0.3.0 and v0.3.1 APKs, so this can update
+those installations without uninstalling. A device installation test has not
+been performed. The original Phase15 signature remains incompatible.
