@@ -1,0 +1,75 @@
+# Station facilities
+
+Selecting a station opens facilities in the map/list preview sheet and the full
+station details page. The section is omitted when no supported facility is
+explicitly mapped. This is free OpenStreetMap data, not a real-time service or
+an assertion that every station has been surveyed.
+
+## Public API and display rules
+
+`GET /api/v1/stations/{id}` adds `facilities`, an array of small objects with
+`code`, `label`, optional `details`, and `source: "OpenStreetMap"`. Older clients
+ignore the field; updated clients tolerate old API responses and cached records
+without it. The existing raw OSM source tags remain administrative data.
+
+Supported tags are wheelchair access (`yes` or explicitly labelled `limited`),
+compressed air, toilets, wheelchair-accessible toilets, drinking water, car wash,
+convenience shops/kiosks and ATMs. Most require an exact affirmative `yes`;
+`shop=yes` and `atm=ICICI`, for example, remain ambiguous and produce no badge.
+Missing, negative, unknown or conflicting negative values produce no badge.
+Private/no-access sites or facilities are omitted. Accessible toilets also
+require a recorded toilet. Customer-only access and explicitly recorded fees are
+displayed as qualifiers; no free-air assumption is made.
+
+Only tags on the station's already-linked OSM source identity are considered.
+Nearby amenities are not joined by distance. The UI labels the source and notes
+that facilities may have changed. No new paid API, dependency or service is used.
+
+Facilities are fetched only after opening a station, through the existing details
+provider/cache. The station-ID source index and an aggregate in the existing
+counts query keep details at three database round trips. Statewide map and nearby
+payloads and their query counts do not grow with this feature.
+
+## Existing data backfill
+
+The previously imported Maharashtra snapshot already contained facility tags,
+but the source-tag allowlist omitted them. The allowlist now preserves the
+supported keys for new imports. The separate offline planner
+`python -m scripts.enrich_station_facilities --help` restores omitted keys from
+the pinned snapshot, SHA-256
+`90daa72630d112e33aa4a24aa79fd5711a5ef1e61d67dcda5fea72b5e30f107f`.
+
+It matches exact OSM identity, station ID, revision, timestamp and previous tags.
+It adds missing facility keys only, skips a changed revision or conflicting
+existing key, and aborts the entire transaction if any planned row is stale.
+It neither adds stations nor changes station fields, stock, verification,
+reports or fuel offerings. The original regional import remains append-only.
+
+The production backfill restored tags on **65 existing source records**.
+**49 stations** have facilities that pass the display rules. The active statewide
+count remains **1,474**, with 1,475 total station records and 1,468 OSM source
+identities. All source records were compared against the saved before snapshot:
+only the 65 intended tag additions changed. A replay proposes zero writes.
+These counts describe available mapping, not all real-world facility provision.
+
+Before/after snapshots, generated plans and verification logs are ignored local
+artifacts under `.local/facilities` and `backend/data/osm`. The guarded transaction
+was rehearsed on a fresh temporary copy of all 1,468 current source rows, using
+the real source table definition. It changed exactly 65 tag objects and preserved
+all other provenance values and existing tags. An older rehearsal dataset failed
+the stale-row guard and was rolled back before using the current fixture.
+
+## Validation and mobile release
+
+The 128 affected backend tests and all 154 Flutter tests pass. They cover missing
+and negative data, conflicts, limited access, customer/fee qualifiers, selective
+tag retention, backfill revision checks, idempotent replay, API projection and
+both station details entry points. The bounded details query-count test remains
+at three. Flutter analysis has no errors or warnings; the installed prerelease
+SDK reports informational Material deprecations.
+
+The mobile version is `0.3.1+13`. Release builds use the new signing identity
+created for `0.3.0+12`; it is configured in ignored `mobile/android/key.properties`.
+The private key and password stay outside version control. This version can
+update the newly signed v0.3.0 APK. It cannot update the old Phase15 APK signed
+with the lost original key; that installation still requires a one-time uninstall.

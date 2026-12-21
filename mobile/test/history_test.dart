@@ -226,6 +226,78 @@ Future<void> _visible(
 void main() {
   WidgetController.hitTestWarningShouldBeFatal = true;
   testWidgets(
+    'details show only mapped facilities and hide an unknown section',
+    (tester) async {
+      final repo = _Repository();
+      await _mount(
+        tester,
+        const StationDetailsScreen(stationId: 'station-a'),
+        repo,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Facilities'), findsNothing);
+      repo.detailsFuture = Future.value(
+        StationDetailsData.fromJson({
+          ...stationJson(),
+          'facilities': [
+            {
+              'code': 'air_filling',
+              'label': 'Air filling',
+              'details': 'Customers only',
+            },
+            {'code': 'wheelchair', 'label': 'Limited wheelchair access'},
+          ],
+        }),
+      );
+      await tester.tap(find.byTooltip('Refresh station'));
+      await tester.pumpAndSettle();
+      expect(find.text('Facilities'), findsOneWidget);
+      expect(find.text('Air filling · Customers only'), findsOneWidget);
+      expect(find.text('Limited wheelchair access'), findsOneWidget);
+      expect(find.text('Toilets'), findsNothing);
+      expect(find.textContaining('Mapped in OpenStreetMap'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('tapping a station loads its facilities in the map sheet', (
+    tester,
+  ) async {
+    final pending = Completer<StationDetailsData>();
+    final repo = _Repository()..detailsFuture = pending.future;
+    final station = FuelStation.fromJson(stationJson());
+    await _mount(
+      tester,
+      Scaffold(
+        body: Builder(
+          builder:
+              (context) => TextButton(
+                onPressed: () => showStationDetails(context, station),
+                child: const Text('Station pin'),
+              ),
+        ),
+      ),
+      repo,
+    );
+    await tester.tap(find.text('Station pin'));
+    await tester.pumpAndSettle();
+    expect(find.text('Facilities'), findsNothing);
+    pending.complete(
+      StationDetailsData.fromJson({
+        ...stationJson(),
+        'facilities': [
+          {'code': 'air_filling', 'label': 'Air filling'},
+        ],
+      }),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Air filling'), findsOneWidget);
+    expect(repo.detailsCalls, 1);
+    expect(find.text('Wheelchair accessible'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
     'details refresh failures are rendered without escaping the callback',
     (tester) async {
       final repo = _Repository();

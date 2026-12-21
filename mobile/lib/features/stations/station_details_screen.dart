@@ -20,6 +20,7 @@ import 'package:octane/features/stations/report_availability_sheet.dart';
 import 'package:octane/features/stations/station.dart';
 import 'package:octane/features/stations/station_verification_label.dart';
 import 'package:octane/features/stations/fuel_suggestion.dart';
+import 'package:octane/features/stations/station_facilities.dart';
 
 class StationDetailsScreen extends ConsumerStatefulWidget {
   const StationDetailsScreen({
@@ -172,6 +173,7 @@ class _StationDetailsScreenState extends ConsumerState<StationDetailsScreen> {
                     ),
                   ),
                 ),
+                StationFacilities(facilities: data.facilities),
                 const SizedBox(height: 16),
                 Text(
                   'Fuel availability',

@@ -3,9 +3,11 @@ import uuid
 from datetime import datetime
 from pydantic import BaseModel, Field
 from app.schemas.station import NearbyStationResponse
+from app.schemas.facility import StationFacility
 
 
 class StationDetails(NearbyStationResponse):
+    facilities: list[StationFacility] = Field(default_factory=list)
     distance_m: float | None = None
     created_at: datetime
     updated_at: datetime

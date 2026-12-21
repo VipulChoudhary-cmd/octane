@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:octane/features/map/map_controller.dart';
 import 'package:octane/features/stations/nearby_controller.dart';
 import 'package:octane/features/stations/station.dart';
+import 'package:octane/features/stations/station_facilities.dart';
 
 class StationDetailsData {
   StationDetailsData.fromJson(Map<String, dynamic> json)
@@ -12,10 +13,18 @@ class StationDetailsData {
         'stations': [],
       }),
       reportCount = json['report_count'] as int,
-      evidenceCount = json['evidence_count'] as int;
+      evidenceCount = json['evidence_count'] as int,
+      facilities =
+          (json['facilities'] as List? ?? const [])
+              .map(
+                (item) =>
+                    StationFacility.fromJson(item as Map<String, dynamic>),
+              )
+              .toList();
   final FuelStation station;
   final NearbyStations policy;
   final int reportCount, evidenceCount;
+  final List<StationFacility> facilities;
 }
 
 final stationDetailsProvider = FutureProvider.autoDispose

@@ -20,6 +20,7 @@ from app.core.config import settings
 from app.core.geography import OSM_AREAS
 from app.models import FuelStation, FuelType, OsmStationSource, StationFuelType
 from app.services.station_contributions import check_scope, duplicate_candidates, normalized, point
+from app.services.station_facilities import FACILITY_TAG_KEYS
 
 ATTRIBUTION = "© OpenStreetMap contributors — ODbL 1.0"
 LICENSE_URL = "https://www.openstreetmap.org/copyright"
@@ -28,7 +29,7 @@ ELEMENT_TYPES = ("node", "way", "relation")
 # products, so a generic octane grade cannot identify XP95/POWER95/etc.
 FUEL_MAP = {"fuel:diesel": "DIESEL", "fuel:cng": "CNG", "fuel:octane_91": "PETROL"}
 ADDRESS_KEYS = ("addr:housenumber", "addr:street", "addr:place", "addr:suburb", "addr:city", "addr:postcode")
-TAG_KEYS = {"amenity", "name", "brand", "operator", "opening_hours", *ADDRESS_KEYS}
+TAG_KEYS = {"amenity", "name", "brand", "operator", "opening_hours", *ADDRESS_KEYS, *FACILITY_TAG_KEYS}
 
 
 class OsmImportError(ValueError):

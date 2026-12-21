@@ -4,13 +4,15 @@ from fastapi import APIRouter, Depends, Query, Response
 from geoalchemy2 import Geometry
 from geoalchemy2.functions import ST_X, ST_Y
 from sqlalchemy import cast, func, select
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import get_current_user, get_db
 from app.core.config import settings
-from app.models import AvailabilityReport as Report, FuelStation as Station, Image, User
+from app.models import AvailabilityReport as Report, FuelStation as Station, Image, User, OsmStationSource
 from app.schemas.history import ContributionStats, EvidencePage, HistoryStation, ReportPage, StationDetails, StationPage
 from app.services.contribution_history import evidence_page, public_images, public_reports, reports_page, require_station, station_fuels, scope
 from app.services.station_discovery import utc_now
+from app.services.station_facilities import facilities_from_tags
 
 router = APIRouter()
 
@@ -29,6 +31,8 @@ async def station_details(station_id: uuid.UUID, db: AsyncSession = Depends(get_
         select(func.count(Report.id)).where(Report.station_id == station_id, public_reports()).scalar_subquery(),
         select(func.count(Image.id)).join(Report, Report.id == Image.report_id)
             .where(Image.station_id == station_id, Report.station_id == station_id, public_images()).scalar_subquery(),
+        select(func.jsonb_agg(OsmStationSource.tags, type_=JSONB))
+            .where(OsmStationSource.station_id == station_id).scalar_subquery(),
     ))).one()
     return StationDetails(id=station.id, name=station.name, brand=station.operator,
         address=station.address, locality=station.city, latitude=lat, longitude=lon,
@@ -37,7 +41,7 @@ async def station_details(station_id: uuid.UUID, db: AsyncSession = Depends(get_
         fuel_types=fuels[station_id], evaluated_at=now,
         freshness_policy=dict(fresh_minutes=settings.FRESHNESS_FRESH_MINUTES,
             recent_hours=settings.FRESHNESS_RECENT_HOURS, stale_hours=settings.FRESHNESS_STALE_HOURS),
-        report_count=counts[0], evidence_count=counts[1])
+        report_count=counts[0], evidence_count=counts[1], facilities=facilities_from_tags(counts[2] or []))
 
 
 @router.get("/stations/{station_id}/reports", response_model=ReportPage)

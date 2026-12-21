@@ -21,6 +21,8 @@ import 'package:octane/features/stations/pending_evidence_upload.dart';
 import 'package:octane/features/stations/photo_queue_controller.dart';
 import 'package:octane/features/stations/nearby_controller.dart';
 import 'package:octane/features/stations/discovery_format.dart';
+import 'package:octane/features/stations/history.dart';
+import 'package:octane/features/stations/station_facilities.dart';
 
 Future<void> showStationDetails(
   BuildContext context,
@@ -895,6 +897,14 @@ class _StationDetailsState extends ConsumerState<_StationDetails> {
               ),
             StationVerificationLabel(station: _station),
             if (_station.source == 'OSM') const Text('Source: OpenStreetMap'),
+            ref
+                .watch(stationDetailsProvider(_station.id))
+                .when(
+                  data:
+                      (data) => StationFacilities(facilities: data.facilities),
+                  loading: () => const SizedBox.shrink(),
+                  error: (_, _) => const SizedBox.shrink(),
+                ),
             Wrap(
               spacing: 8,
               children: [

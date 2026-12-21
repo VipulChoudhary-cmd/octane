@@ -12,6 +12,9 @@ if (signingFile.isFile) signingFile.inputStream().use { credentials.load(it) }
 val releaseStore = System.getenv("OCTANE_RELEASE_STORE")
 val releasePassword = System.getenv("OCTANE_RELEASE_PASSWORD")
 val privateSigning = !releaseStore.isNullOrBlank() && !releasePassword.isNullOrBlank()
+// Explicit handoff artifact for the existing key holder. Normal release builds
+// still require signing credentials. An unsigned APK cannot be installed.
+val unsignedReleaseExport = System.getenv("OCTANE_UNSIGNED_RELEASE_EXPORT") == "1"
 
 android {
     namespace = "com.example.octane"
@@ -55,7 +58,7 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.findByName("octaneRelease")
+            signingConfig = if (unsignedReleaseExport) null else signingConfigs.findByName("octaneRelease")
         }
     }
 }
@@ -71,7 +74,7 @@ flutter {
 }
 
 gradle.taskGraph.whenReady {
-    if (!privateSigning && !signingFile.isFile && allTasks.any { it.project == project && it.name.contains("Release") }) {
+    if (!unsignedReleaseExport && !privateSigning && !signingFile.isFile && allTasks.any { it.project == project && it.name.contains("Release") }) {
         throw GradleException("Release signing requires android/key.properties")
     }
 }

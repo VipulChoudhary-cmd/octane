@@ -146,3 +146,50 @@ Its debug certificate SHA-256 is
 It must not be presented as a matching-key update to the existing release app.
 An owner-supplied local release signing configuration remains necessary; no
 device installation, account change or removal of existing app data was performed.
+
+The owner supplied `D:\Octane-Production-Phase15.apk.zip` for comparison. It is
+the APK itself with an additional `.zip` suffix, not an archive containing a
+keystore. Android signature verification passes, package `com.example.octane`,
+version `0.2.0` / code `11`. Its SHA-256 is
+`d72a4028c9efb1f891b303711c4e7d8c74b5b4134a56a0ff1a1e6080b59f1d71`, and its
+release certificate SHA-256 is
+`36ddc1364e51ce11bb50aeb3247b1a9205c41c1a9e54d0d1605ba7cfc97353da`.
+It contains no `.p12`, `.pfx`, `.jks`, `.keystore` or `key.properties` entries.
+The local Android debug key does not match this certificate.
+
+An optimized release build using the production configuration completed with
+the explicit `OCTANE_UNSIGNED_RELEASE_EXPORT=1` handoff option. Normal release
+builds still require signing credentials. The unsigned `0.3.0` / code `12` APK
+is 94,911,322 bytes, SHA-256
+`300ae701b6949782995c115808dbf04efbb374a68ff0cb34a8da9bb27edd61b2`.
+Package/version checks and 16 KB ZIP alignment verification passed; it is not
+debuggable and signature verification fails as expected for an unsigned file.
+The clearly named artifact and signing instructions are in the ignored local
+`.local/release-handoff` directory. This artifact must be signed by the original
+release key holder before installation; it is not an installable production
+update yet.
+
+The owner subsequently authorized a new signing identity because the original
+key is unavailable. The replacement installable release is now
+`.local/release-handoff/Octane-Maharashtra-0.3.0-12.apk` (94,953,149 bytes), SHA-256
+`7a597b53ae64eb59c25ea892aec1cd698ba14c0633a0eb7b3319054deed206f5`.
+Android v2/v3 signature verification and 16 KB ZIP alignment checks pass; package,
+version, and non-debuggable status match the unsigned build. Its new certificate
+SHA-256 is
+`49c0752b2fe2853e7ddcf5311d512c87aad1be4545468333b18eb9ac3ec888ab`.
+
+The new RSA-3072 PKCS12 identity (alias `octane`) is saved under
+`D:\Octane_Signing\Octane-20261220`, with an exact verified backup under
+`D:\Octane_Backups\signing\Octane-20261220`. Each contains the encrypted keystore,
+its privately saved random password and public certificate. Access to the private
+directories/files is restricted to the current Windows user and LocalSystem.
+The ignored `mobile/android/key.properties` now configures normal future release
+builds to use this identity; no private material is committed. Both copies are
+on the same drive, so the owner should preserve the complete backup off-computer.
+
+This new signature cannot update the original Phase15 installation. Users must
+uninstall the old app before installing this replacement, which removes local
+app data and sign-in sessions. This does not delete backend accounts or persisted
+server data. Subsequent higher-version releases signed with this new identity
+can update the replacement installation normally. No device installation or
+uninstallation has been performed; device behavior remains untested.
