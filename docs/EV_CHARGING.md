@@ -95,3 +95,24 @@ The signed APK uses the existing production configuration and release key,
 package `com.example.octane`, version **0.3.5+17**. It can update newly signed
 v0.3.0–v0.3.4 installations without uninstalling. The original Phase15 APK uses
 the unavailable original certificate.
+
+### Live release verification
+
+Feature commit `6fd2ca8a2413665340bfa260a5e129f0ce230541` was pushed to the
+user's new repository and the existing `synkline/octane` Render source.
+Render Free deploy `dep-dckma8hksfps73ep6hng` became live on 21 December 2026;
+readiness passed and recent deployment error logs were empty. No new resources
+or environment changes were needed.
+
+Live HTTP checks returned 1,490 overall locations and 66 EV locations. Five
+EV groups summed to 66, and the bounded detailed EV query returned all 66 pins.
+Five had mapped connectors. Public station details matched the map metadata;
+the Navi Mumbai-area nearby search returned 34 EV sites within 100 km. A route
+to PowerGrid Charging Station returned 2,145.6 m, 199.8 s and five maneuvers.
+
+Signed artifact: `Octane-Maharashtra-0.3.5-17.apk`, 95,449,786 bytes.
+SHA-256: `804be28fee6bbb1e39a2890ebab91eb49fafa66d7a986ce7d9a9f229a068c6cd`.
+Signature Scheme v2, the matching release certificate, package/version,
+non-debuggable status, unchanged permissions and 16 KB ZIP alignment passed.
+The APK contains the EV UI and existing native speech bridge; private signing
+material remains outside Git and release assets.

@@ -1,7 +1,15 @@
-# Octane · Android v0.3.4
+# Octane · Android v0.3.5
 
-[Download the signed Android APK](https://github.com/VipulChoudhary-cmd/octane/releases/download/v0.3.4/Octane-Maharashtra-0.3.4-16.apk)
-· [Release notes and checksum](https://github.com/VipulChoudhary-cmd/octane/releases/tag/v0.3.4)
+[Download the signed Android APK](https://github.com/VipulChoudhary-cmd/octane/releases/download/v0.3.5/Octane-Maharashtra-0.3.5-17.apk)
+· [Release notes and checksum](https://github.com/VipulChoudhary-cmd/octane/releases/tag/v0.3.5)
+
+**EV charging across Maharashtra:** Map and Nearby have a separate EV filter,
+EV markers and mapped connector details, including socket counts/power and access
+restrictions where available. Production has **66 mapped charging locations**
+within **1,490 active locations**. Chargers without known connectors remain
+discoverable. This is OSM coverage, with five locations having explicit connector
+tags in the current snapshot; mapped counts are not live availability. Booking
+is deferred. See [EV coverage, data source and verification](docs/EV_CHARGING.md).
 
 **Get directions → Start navigation** now provides in-app turn instructions,
 offline Android voice guidance, automatic rerouting, remaining distance/time
@@ -12,7 +20,7 @@ OpenStreetMap data, subject to its usage limits. There is no live traffic or
 background navigation. The live backend is updated.
 See [navigation behavior, free-service limits and release verification](docs/FOREGROUND_NAVIGATION.md).
 
-Octane maps **1,474 active fuel/charging locations across Maharashtra** using
+Octane maps **1,490 active fuel/charging locations across Maharashtra** using
 OpenStreetMap and the existing free backend services. The latest Android client
 shows a neutral **Facilities to check** list with eight categories for every
 station, without individual unknown labels. The list does not claim every
@@ -36,7 +44,7 @@ The existing free map/cloud services are retained. Production now has **1,474
 active fuel/charging locations**, including **1,423 new unverified OSM additions**
 across Maharashtra. **271 overlapping source records** remain for review.
 Existing stations, reports and photos were preserved. The backend and dataset
-are live. The signed v0.3.4 Android update is available above and uses the new
+are live. The signed v0.3.5 Android update is available above and uses the new
 release signing identity documented in the facility release notes. Earlier
 checkpoints below retain their historical counts.
 
