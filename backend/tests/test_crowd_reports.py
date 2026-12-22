@@ -144,3 +144,32 @@ async def test_latest_person_wins_without_exposing_identity_and_restricted_ids_a
         async with sessions() as db:
             await db.delete(other)
             await db.commit()
+
+
+async def test_restricted_backend_role_can_read_and_write_but_not_delete_crowd(station_api):
+    """Exercise the exact production grant/RLS migration, not the owner bypass."""
+    import ast
+    from pathlib import Path
+    _, _, engine, *_ = station_api
+    path = Path(__file__).resolve().parents[1]/'migrations/versions/20261222_10_crowd_runtime_access.py'
+    upgrade = next(n for n in ast.parse(path.read_text()).body if isinstance(n,ast.FunctionDef) and n.name=='upgrade')
+    sql = ast.literal_eval(upgrade.body[0].value.args[0])
+    schema = 'crowd_role_test_'+uuid.uuid4().hex
+    async with engine.connect() as db:
+        transaction = await db.begin()
+        try:
+            await db.execute(text("DO $r$ BEGIN IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='octane_runtime') THEN CREATE ROLE octane_runtime NOLOGIN; END IF; END $r$"))
+            await db.execute(text(f'CREATE SCHEMA {schema}'))
+            await db.execute(text(f'SET LOCAL search_path={schema},public'))
+            await db.execute(text('CREATE TABLE crowd_reports(id integer PRIMARY KEY,level text NOT NULL)'))
+            await db.execute(text('ALTER TABLE crowd_reports ENABLE ROW LEVEL SECURITY'))
+            await db.execute(text('REVOKE ALL ON crowd_reports FROM PUBLIC'))
+            await db.execute(text(f'GRANT USAGE ON SCHEMA {schema} TO octane_runtime'))
+            await db.execute(text(sql))
+            await db.execute(text('SET LOCAL ROLE octane_runtime'))
+            await db.execute(text("INSERT INTO crowd_reports VALUES(1,'LOW')"))
+            await db.execute(text("UPDATE crowd_reports SET level='BUSY' WHERE id=1"))
+            assert await db.scalar(text('SELECT level FROM crowd_reports WHERE id=1')) == 'BUSY'
+            assert not await db.scalar(text("SELECT has_table_privilege(current_user,'crowd_reports','DELETE')"))
+        finally:
+            await transaction.rollback()

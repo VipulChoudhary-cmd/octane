@@ -30,10 +30,13 @@ level checks and indexes for recent station/account observations. New reports
 replace that account's previous observation at that station. Expiry is a read
 filter, not a cron task or growing event log. Production uses private schema
 `octane`, RLS enabled and no direct `anon`/`authenticated` table access. All
-writes go through backend authentication. No role, Auth or Storage policy changes
-are needed. Apply the additive DDL while the ledger remains at 08, deploy the
-new backend, then advance the existing Alembic ledger to 09. Readiness accepts
-08 and 09 during the rollout. Local development and isolated test DBs also
+writes go through backend authentication. Migration `20261222_10` grants only the
+existing `octane_runtime` backend role SELECT/INSERT/UPDATE and matching RLS
+policies. It creates no roles and grants no DELETE, client or public access.
+Auth and Storage policies remain unchanged. Apply the additive DDL while the
+ledger remains at the previous revision, deploy the new backend, then advance
+the existing Alembic ledger to 10. Readiness accepts 08, 09 and 10 during rollout.
+Local development and isolated test DBs also
 use the Alembic migration.
 
 The existing favourites feature is now prominent: **heart buttons** appear in
@@ -62,12 +65,15 @@ The previously held EV directory candidates remain unimported.
 
 ## Validation
 
-443 backend tests and 198 Flutter tests passed. Tests cover exact one-hour expiry,
+444 backend tests and 198 Flutter tests passed, plus nine final focused UI tests.
+Tests cover exact one-hour expiry,
 future-date exclusion, latest-person selection, public privacy, GPS/auth guards,
 concurrent rate limiting, bounded replacement, hidden stations, Maharashtra
 contributions, saved-list persistence/restart, account isolation, withdrawn IDs,
 offline saved names, retry keys, account changes during GPS and 320 dp/double-text
-accessibility. Final static analysis has no errors or warnings; informational
+accessibility. The backend suite also tests the exact backend grant/RLS migration
+as a restricted role inside a temporary schema and rolls it back. Final static
+analysis has no errors or warnings; informational
 deprecation/style notices remain.
 
 Production DDL was verified with RLS enabled and no direct client read/write
@@ -75,6 +81,24 @@ privileges. Project checks show no new issues; the pre-existing
 [leaked-password-protection warning](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection)
 is outside this change and was left unchanged.
 
-APK signature, certificate compatibility, version, permissions, alignment and
-live deployment checks are recorded after release. Physical-device installation,
-GPS attendance and road-navigation acceptance remain pending.
+## Signed release and live checks
+
+APK v0.3.7+19: **95,614,010 bytes**, SHA-256
+`d370c55deebc1329a9459c6e22df30fcaa966b97ab6694babdf08ebc2013c22d`.
+Certificate SHA-256 remains
+`49c0752b2fe2853e7ddcf5311d512c87aad1be4545468333b18eb9ac3ec888ab`.
+Signature, matching certificate, package/version, non-debuggable status, unchanged
+permissions and 16 KB ZIP alignment passed. This APK updates newly signed
+v0.3.0–v0.3.6 directly. The original Phase15 APK still needs a one-time uninstall.
+
+Read-only production verification returned crowd HTTP 200, TTL 3,600 seconds,
+no reporter/location fields, withdrawn station HTTP 404, readiness HTTP 200 and
+the Maharashtra catalog bounds above. Public station totals remain 1,873/450 EV.
+The production backend role has SELECT/INSERT/UPDATE but no DELETE on the crowd
+table, with three matching RLS policies. Anonymous/authenticated client roles
+have no direct access. No synthetic production reports were submitted; write
+and sign-in checks used the isolated test DB. Production currently has no crowd
+observations, so stations correctly show no recent crowd reports.
+
+Physical-device installation, GPS attendance and road-navigation acceptance
+remain pending.
