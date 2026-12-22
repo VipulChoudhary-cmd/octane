@@ -1,5 +1,6 @@
 """Private, ephemeral driving route preview; no trip history is persisted."""
 import uuid
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -18,6 +19,29 @@ class NavigationStep(BaseModel):
     duration_s: float = Field(ge=0, le=172800, allow_inf_nan=False)
 
 
+class TripStation(BaseModel):
+    id: uuid.UUID
+    name: str = Field(max_length=255)
+    brand: str = Field(max_length=128)
+    address: str = Field(max_length=240)
+    latitude: float = Field(ge=-90, le=90, allow_inf_nan=False)
+    longitude: float = Field(ge=-180, le=180, allow_inf_nan=False)
+    is_fuel: bool
+    is_ev: bool
+    source: str = Field(max_length=32)
+    route_fraction: float = Field(ge=0, le=1, allow_inf_nan=False)
+    offset_m: float = Field(ge=0, le=1000.1, allow_inf_nan=False)
+
+
+class RouteStations(BaseModel):
+    available: bool
+    evaluated_at: datetime
+    corridor_m: int = 1000
+    items: list[TripStation] = Field(default_factory=list, max_length=2000)
+    total_count: int = Field(default=0, ge=0)
+    truncated: bool = False
+
+
 class DirectionsPreview(BaseModel):
     station_id: uuid.UUID
     distance_m: float = Field(ge=0, le=3_000_000, allow_inf_nan=False)
@@ -32,3 +56,4 @@ class DirectionsPreview(BaseModel):
     provider: str = 'FOSSGIS / OSRM'
     attribution: str = '© OpenStreetMap contributors'
     live_traffic: bool = False
+    route_stations: RouteStations | None = None

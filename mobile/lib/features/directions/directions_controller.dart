@@ -5,10 +5,15 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:octane/core/location/location_service.dart';
 import 'package:octane/core/network/api_client.dart';
 import 'package:octane/features/map/map_controller.dart';
+import 'package:octane/features/directions/trip_station.dart';
 
 class DrivingRoute {
   DrivingRoute.fromJson(Map<String, dynamic> json)
     : stationId = json['station_id'] as String,
+      routeStations = RouteStationSnapshot.parse(
+        json['route_stations'],
+        json['station_id'] as String,
+      ),
       distanceMeters = _number(json['distance_m'], 3000000),
       durationSeconds = _number(json['duration_s'], 172800),
       points = _geometry(json['coordinates']),
@@ -40,6 +45,7 @@ class DrivingRoute {
     }
   }
   final String stationId;
+  final RouteStationSnapshot routeStations;
   final double distanceMeters, durationSeconds;
   final List<LatLng> points;
   final LatLng origin, destination;

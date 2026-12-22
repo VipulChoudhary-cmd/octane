@@ -20,6 +20,7 @@ class NavigationState {
     this.turnMeters = 0,
     this.remainingMeters = 0,
     this.remainingSeconds = 0,
+    this.progressFraction = 0,
     this.muted = false,
     this.voiceAvailable = false,
     this.rerouting = false,
@@ -31,6 +32,7 @@ class NavigationState {
   final LatLng? position;
   final int nextStep;
   final double turnMeters, remainingMeters, remainingSeconds;
+  final double progressFraction;
   final bool muted, voiceAvailable, rerouting, guidanceHeld;
   final String? message;
   bool get running => phase == NavigationPhase.navigating;
@@ -42,6 +44,7 @@ class NavigationState {
     double? turnMeters,
     double? remainingMeters,
     double? remainingSeconds,
+    double? progressFraction,
     bool? muted,
     bool? voiceAvailable,
     bool? rerouting,
@@ -56,6 +59,7 @@ class NavigationState {
     turnMeters: turnMeters ?? this.turnMeters,
     remainingMeters: remainingMeters ?? this.remainingMeters,
     remainingSeconds: remainingSeconds ?? this.remainingSeconds,
+    progressFraction: progressFraction ?? this.progressFraction,
     muted: muted ?? this.muted,
     voiceAvailable: voiceAvailable ?? this.voiceAvailable,
     rerouting: rerouting ?? this.rerouting,
@@ -213,6 +217,7 @@ class NavigationController extends StateNotifier<NavigationState> {
       nextStep: 1,
       remainingMeters: route.distanceMeters,
       remainingSeconds: route.durationSeconds,
+      progressFraction: 0,
       rerouting: false,
       guidanceHeld: false,
       clearMessage: true,
@@ -296,6 +301,8 @@ class NavigationController extends StateNotifier<NavigationState> {
       turnMeters: turn,
       remainingMeters: tracker.remainingMeters(_along),
       remainingSeconds: tracker.remainingSeconds(_along),
+      progressFraction:
+          tracker.length <= 0 ? 1 : (_along / tracker.length).clamp(0, 1),
       guidanceHeld: false,
       clearMessage: true,
     );
@@ -426,6 +433,7 @@ class NavigationController extends StateNotifier<NavigationState> {
       phase: NavigationPhase.arrived,
       remainingMeters: 0,
       remainingSeconds: 0,
+      progressFraction: 1,
       message: 'Route complete. Check the station entrance.',
     );
     _watchdog?.cancel();

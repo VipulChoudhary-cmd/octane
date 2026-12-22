@@ -1,7 +1,14 @@
-# Octane · Android v0.3.7
+# Octane · Android v0.3.8
 
-[Download the signed Android APK](https://github.com/VipulChoudhary-cmd/octane/releases/download/v0.3.7/Octane-Maharashtra-0.3.7-19.apk)
-· [Release notes and checksum](https://github.com/VipulChoudhary-cmd/octane/releases/tag/v0.3.7)
+[Download the signed Android APK](https://github.com/VipulChoudhary-cmd/octane/releases/download/v0.3.8/Octane-Maharashtra-0.3.8-20.apk)
+· [Release notes and checksum](https://github.com/VipulChoudhary-cmd/octane/releases/tag/v0.3.8)
+
+**Fuel and EV points along a trip:** Navigation now shows upcoming station
+names, types and approximate distance ahead, with coloured route-map points
+and a full Fuel / EV list. Passed stations disappear and reroutes update the
+list automatically. Points are within 1 km of the route; reaching them can
+require a detour. This reuses the free station database and routing service.
+See [trip behavior, bounds and verification](docs/TRIP_STATIONS.md).
 
 **Crowd reports and favourites:** Report Low, Moderate or Busy from a station's
 map popup or details. Crowd reports expire after **1 hour** and require sign-in
@@ -53,7 +60,7 @@ The existing free map/cloud services are retained. Production now has **1,474
 active fuel/charging locations**, including **1,423 new unverified OSM additions**
 across Maharashtra. **271 overlapping source records** remain for review.
 Existing stations, reports and photos were preserved. The backend and dataset
-are live. The signed v0.3.7 Android update is available above and uses the new
+are live. The signed v0.3.8 Android update is available above and uses the new
 release signing identity documented in the facility release notes. Earlier
 checkpoints below retain their historical counts.
 

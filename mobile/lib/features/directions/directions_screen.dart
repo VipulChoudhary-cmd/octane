@@ -10,6 +10,9 @@ import 'package:octane/core/config/env_config.dart';
 import 'package:octane/features/directions/directions_controller.dart';
 import 'package:octane/features/directions/navigation_controller.dart';
 import 'package:octane/features/stations/station.dart';
+import 'package:octane/features/directions/trip_station.dart';
+import 'package:octane/features/directions/trip_stations.dart';
+import 'package:octane/features/stations/osm_attribution.dart';
 
 typedef DirectionsMapBuilder = Widget Function(DrivingRoute route);
 final directionsMapBuilderProvider = Provider<DirectionsMapBuilder>(
@@ -97,6 +100,7 @@ class _DirectionsScreenState extends ConsumerState<DirectionsScreen>
                 children: [
                   if (state.busy) const LinearProgressIndicator(),
                   if (navigating) _NavigationPanel(stationId: station.id),
+                  if (navigating && route != null) TripStopsPanel(route: route),
                   if (route != null)
                     SizedBox(
                       height:
@@ -110,6 +114,8 @@ class _DirectionsScreenState extends ConsumerState<DirectionsScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (!navigating && route != null)
+                          TripStopsPanel(route: route),
                         Text(
                           station.name,
                           style: Theme.of(context).textTheme.titleLarge,
@@ -207,6 +213,7 @@ class _DirectionsScreenState extends ConsumerState<DirectionsScreen>
                           'Routing: FOSSGIS / OSRM · © OpenStreetMap contributors',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
+                        const OsmAttribution(),
                         const SizedBox(height: 4),
                         Text(
                           'Your starting point and station coordinates are sent to the routing service when calculating or recalculating a route. Live progress stays on your phone.',
@@ -402,6 +409,10 @@ class _RouteMap extends ConsumerStatefulWidget {
 class _RouteMapState extends ConsumerState<_RouteMap> {
   MapLibreMapController? _map;
   Circle? _liveMarker;
+  List<Circle> _stopMarkers = [];
+  final Map<String, TripStation> _stopByMarker = {};
+  DrivingRoute? _markedRoute;
+  String _markedIds = '';
   bool _updatingMarker = false, _pendingMarker = false, _follow = true;
   bool _ready = false, _drawing = false, _pending = false, _failed = false;
   @override
@@ -426,6 +437,10 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
         if (!mounted || map != _map) return;
         await map.clearCircles();
         _liveMarker = null;
+        _stopMarkers = [];
+        _stopByMarker.clear();
+        _markedRoute = null;
+        _markedIds = '';
         await map.addLine(
           LineOptions(
             geometry: route.points,
@@ -503,6 +518,8 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
       do {
         _pendingMarker = false;
         final state = ref.read(navigationProvider(widget.route.stationId));
+        await _updateTripMarkers(state);
+        if (!mounted) return;
         final position = state.position;
         if (position == null || !state.running) {
           if (_liveMarker != null) {
@@ -536,12 +553,62 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
     }
   }
 
+  Future<void> _updateTripMarkers(NavigationState state) async {
+    final map = _map;
+    if (map == null || !mounted) return;
+    final route = widget.route;
+    final stations = upcomingTripMapStations(route, state);
+    final ids = stations.map((s) => s.id).join('|');
+    if (_markedRoute == route && ids == _markedIds) return;
+    if (_stopMarkers.isNotEmpty) await map.removeCircles(_stopMarkers);
+    _stopMarkers = [];
+    _stopByMarker.clear();
+    if (!mounted || map != _map) return;
+    final markers =
+        stations.isEmpty
+            ? <Circle>[]
+            : await map.addCircles([
+              for (final station in stations)
+                CircleOptions(
+                  geometry: station.point,
+                  circleColor: station.markerColor,
+                  circleRadius: 6,
+                  circleStrokeColor: '#FFFFFF',
+                  circleStrokeWidth: 2,
+                ),
+            ]);
+    if (!mounted || widget.route != route || map != _map) {
+      _pending = true;
+      return;
+    }
+    _stopMarkers = markers;
+    for (var i = 0; i < markers.length; i++) {
+      _stopByMarker[markers[i].id] = stations[i];
+    }
+    _markedRoute = route;
+    _markedIds = ids;
+  }
+
+  void _onTripStationTapped(Circle circle) {
+    final station = _stopByMarker[circle.id];
+    if (!mounted || station == null || _markedRoute != widget.route) return;
+    unawaited(showTripStationInfo(context, ref, widget.route, station));
+  }
+
+  @override
+  void dispose() {
+    _map?.onCircleTapped.remove(_onTripStationTapped);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final navigation = ref.watch(navigationProvider(widget.route.stationId));
     ref.listen(navigationProvider(widget.route.stationId), (previous, next) {
       if (previous?.position != next.position ||
-          previous?.phase != next.phase) {
+          previous?.phase != next.phase ||
+          previous?.progressFraction != next.progressFraction ||
+          previous?.rerouting != next.rerouting) {
         unawaited(_updatePosition());
       }
     });
@@ -555,7 +622,9 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
             zoom: 12,
           ),
           onMapCreated: (map) {
+            _map?.onCircleTapped.remove(_onTripStationTapped);
             _map = map;
+            map.onCircleTapped.add(_onTripStationTapped);
             _ready = false;
           },
           onStyleLoadedCallback: () {
@@ -564,6 +633,30 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
           },
           compassEnabled: true,
           attributionButtonPosition: AttributionButtonPosition.bottomRight,
+        ),
+        const Positioned(
+          left: 8,
+          top: 8,
+          right: 64,
+          child: IgnorePointer(
+            child: Material(
+              color: Colors.white,
+              child: Padding(
+                padding: EdgeInsets.all(4),
+                child: Wrap(
+                  spacing: 8,
+                  children: [
+                    Text('● Fuel', style: TextStyle(color: Color(0xFFE65100))),
+                    Text('● EV', style: TextStyle(color: Color(0xFF7B1FA2))),
+                    Text(
+                      '● Fuel + EV',
+                      style: TextStyle(color: Color(0xFF00796B)),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
         Positioned(
           top: 8,
