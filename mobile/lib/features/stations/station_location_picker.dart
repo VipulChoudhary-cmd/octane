@@ -1,5 +1,7 @@
 import 'package:octane/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:octane/core/config/env_config.dart';
@@ -19,9 +21,12 @@ class StationLocationPicker extends StatefulWidget {
     required this.selected,
     this.showLocation = true,
     required this.onSelected,
+    this.initialZoom = 17,
+    this.height = 260,
     super.key,
   });
   final bool showLocation;
+  final double initialZoom, height;
   final LatLng selected;
   final ValueChanged<LatLng> onSelected;
   @override
@@ -75,15 +80,20 @@ class _StationLocationPickerState extends State<StationLocationPicker> {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 260,
+    height: widget.height,
     child: Stack(
       children: [
         Positioned.fill(
           child: MapLibreMap(
+            gestureRecognizers: {
+              Factory<OneSequenceGestureRecognizer>(
+                () => EagerGestureRecognizer(),
+              ),
+            },
             styleString: EnvConfig.mapStyleUrl,
             initialCameraPosition: CameraPosition(
               target: widget.selected,
-              zoom: 17,
+              zoom: widget.initialZoom,
             ),
             onMapCreated: (controller) => _controller = controller,
             onStyleLoadedCallback: () {

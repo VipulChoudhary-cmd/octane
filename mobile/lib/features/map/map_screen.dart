@@ -483,6 +483,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                       icon: const Icon(Icons.admin_panel_settings_rounded),
                     ),
                   const DiscoveryTools(),
+                  IconButton(
+                    tooltip: 'My Vehicle & trip planner',
+                    icon: const Icon(Icons.directions_car_outlined),
+                    onPressed: () => context.push('/vehicles'),
+                  ),
                   IconButton.filledTonal(
                     tooltip: 'Refresh map and location',
                     onPressed:

@@ -10,6 +10,13 @@ class DirectionsOrigin(BaseModel):
     longitude: float = Field(ge=-180, le=180, allow_inf_nan=False)
 
 
+class TripDirectionsRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    trip_id: uuid.UUID
+    origin: DirectionsOrigin
+    destination: DirectionsOrigin
+
+
 class NavigationStep(BaseModel):
     instruction: str = Field(min_length=1, max_length=320)
     maneuver_type: str = Field(max_length=40)
@@ -31,6 +38,8 @@ class TripStation(BaseModel):
     source: str = Field(max_length=32)
     route_fraction: float = Field(ge=0, le=1, allow_inf_nan=False)
     offset_m: float = Field(ge=0, le=1000.1, allow_inf_nan=False)
+    fuel_categories: list[str] = Field(default_factory=list, max_length=5)
+    connector_codes: list[str] = Field(default_factory=list, max_length=40)
 
 
 class RouteStations(BaseModel):

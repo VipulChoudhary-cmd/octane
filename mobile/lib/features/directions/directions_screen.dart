@@ -14,6 +14,7 @@ import 'package:octane/features/directions/trip_station.dart';
 import 'package:octane/features/directions/trip_stations.dart';
 import 'package:octane/features/stations/osm_attribution.dart';
 import 'package:octane/features/directions/navigation_map_camera.dart';
+import 'package:octane/features/vehicles/trip_planner_screen.dart';
 
 typedef DirectionsMapBuilder = Widget Function(DrivingRoute route);
 final directionsMapBuilderProvider = Provider<DirectionsMapBuilder>(
@@ -75,7 +76,11 @@ class _DirectionsScreenState extends ConsumerState<DirectionsScreen>
     });
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Directions'),
+        title: Text(
+          station.verificationStatus == 'TRIP_DESTINATION'
+              ? 'Trip directions'
+              : 'Directions',
+        ),
         actions: [
           IconButton(
             tooltip: 'Copy station coordinates',
@@ -117,6 +122,7 @@ class _DirectionsScreenState extends ConsumerState<DirectionsScreen>
                       children: [
                         if (!navigating && route != null)
                           TripStopsPanel(route: route),
+                        if (route != null) TripEnergyPanel(route: route),
                         Text(
                           station.name,
                           style: Theme.of(context).textTheme.titleLarge,

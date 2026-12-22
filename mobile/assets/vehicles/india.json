@@ -1,0 +1,4534 @@
+{
+  "version": 1,
+  "market": "India",
+  "reviewed": "2026-12-22",
+  "notice": "Original factual selection of India model families and engine/battery variants. Not every year or trim is covered. Sources describe vehicle identities and powertrains. Range and efficiency are editable Octane starting assumptions, not certified mileage, usable battery capacity or guaranteed range. Check your matching generation and handbook. No logos, photos, brochure text or paid dataset are redistributed.",
+  "planning_defaults": {
+    "car_petrol_km_per_l": 15,
+    "car_diesel_km_per_l": 17,
+    "car_cng_km_per_kg": 22,
+    "car_ev_km_per_kwh": 5,
+    "two_wheeler_petrol_km_per_l": 40,
+    "two_wheeler_ev_km_per_kwh": 25
+  },
+  "vehicles": [
+    {
+      "id": "maruti-suzuki-alto-k10-petrol-manual",
+      "make": "Maruti Suzuki",
+      "model": "Alto K10",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-alto-k10-petrol-automatic",
+      "make": "Maruti Suzuki",
+      "model": "Alto K10",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-alto-k10-factory-cng-manual",
+      "make": "Maruti Suzuki",
+      "model": "Alto K10",
+      "variant": "Factory CNG manual",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-s-presso-petrol-manual",
+      "make": "Maruti Suzuki",
+      "model": "S-Presso",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-s-presso-petrol-automatic",
+      "make": "Maruti Suzuki",
+      "model": "S-Presso",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-s-presso-factory-cng-manual",
+      "make": "Maruti Suzuki",
+      "model": "S-Presso",
+      "variant": "Factory CNG manual",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-celerio-petrol-manual",
+      "make": "Maruti Suzuki",
+      "model": "Celerio",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-celerio-petrol-automatic",
+      "make": "Maruti Suzuki",
+      "model": "Celerio",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-celerio-factory-cng-manual",
+      "make": "Maruti Suzuki",
+      "model": "Celerio",
+      "variant": "Factory CNG manual",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-wagonr-petrol-manual",
+      "make": "Maruti Suzuki",
+      "model": "WagonR",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-wagonr-petrol-automatic",
+      "make": "Maruti Suzuki",
+      "model": "WagonR",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-wagonr-factory-cng-manual",
+      "make": "Maruti Suzuki",
+      "model": "WagonR",
+      "variant": "Factory CNG manual",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-swift-petrol-manual",
+      "make": "Maruti Suzuki",
+      "model": "Swift",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-swift-petrol-automatic",
+      "make": "Maruti Suzuki",
+      "model": "Swift",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-swift-factory-cng-manual",
+      "make": "Maruti Suzuki",
+      "model": "Swift",
+      "variant": "Factory CNG manual",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-dzire-petrol-manual",
+      "make": "Maruti Suzuki",
+      "model": "Dzire",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-dzire-petrol-automatic",
+      "make": "Maruti Suzuki",
+      "model": "Dzire",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-dzire-factory-cng-manual",
+      "make": "Maruti Suzuki",
+      "model": "Dzire",
+      "variant": "Factory CNG manual",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-brezza-petrol-manual",
+      "make": "Maruti Suzuki",
+      "model": "Brezza",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-brezza-petrol-automatic",
+      "make": "Maruti Suzuki",
+      "model": "Brezza",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-brezza-factory-cng-manual",
+      "make": "Maruti Suzuki",
+      "model": "Brezza",
+      "variant": "Factory CNG manual",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-ertiga-petrol-manual",
+      "make": "Maruti Suzuki",
+      "model": "Ertiga",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-ertiga-petrol-automatic",
+      "make": "Maruti Suzuki",
+      "model": "Ertiga",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-ertiga-factory-cng-manual",
+      "make": "Maruti Suzuki",
+      "model": "Ertiga",
+      "variant": "Factory CNG manual",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-eeco-petrol-manual",
+      "make": "Maruti Suzuki",
+      "model": "Eeco",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-eeco-factory-cng-manual",
+      "make": "Maruti Suzuki",
+      "model": "Eeco",
+      "variant": "Factory CNG manual",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://www.marutisuzuki.com/arena",
+      "edition": "India petrol / S-CNG model families"
+    },
+    {
+      "id": "maruti-suzuki-baleno-petrol-manual",
+      "make": "Maruti Suzuki",
+      "model": "Baleno",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.nexaexperience.com/",
+      "edition": "India model-family powertrains; not every trim"
+    },
+    {
+      "id": "maruti-suzuki-baleno-petrol-automatic",
+      "make": "Maruti Suzuki",
+      "model": "Baleno",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.nexaexperience.com/",
+      "edition": "India model-family powertrains; not every trim"
+    },
+    {
+      "id": "maruti-suzuki-baleno-factory-cng-manual",
+      "make": "Maruti Suzuki",
+      "model": "Baleno",
+      "variant": "Factory CNG manual",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://www.nexaexperience.com/",
+      "edition": "India model-family powertrains; not every trim"
+    },
+    {
+      "id": "maruti-suzuki-fronx-petrol-manual",
+      "make": "Maruti Suzuki",
+      "model": "Fronx",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.nexaexperience.com/",
+      "edition": "India model-family powertrains; not every trim"
+    },
+    {
+      "id": "maruti-suzuki-fronx-petrol-automatic",
+      "make": "Maruti Suzuki",
+      "model": "Fronx",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.nexaexperience.com/",
+      "edition": "India model-family powertrains; not every trim"
+    },
+    {
+      "id": "maruti-suzuki-fronx-factory-cng-manual",
+      "make": "Maruti Suzuki",
+      "model": "Fronx",
+      "variant": "Factory CNG manual",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://www.nexaexperience.com/",
+      "edition": "India model-family powertrains; not every trim"
+    },
+    {
+      "id": "maruti-suzuki-grand-vitara-petrol-manual",
+      "make": "Maruti Suzuki",
+      "model": "Grand Vitara",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.nexaexperience.com/",
+      "edition": "India model-family powertrains; not every trim"
+    },
+    {
+      "id": "maruti-suzuki-grand-vitara-petrol-automatic",
+      "make": "Maruti Suzuki",
+      "model": "Grand Vitara",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.nexaexperience.com/",
+      "edition": "India model-family powertrains; not every trim"
+    },
+    {
+      "id": "maruti-suzuki-grand-vitara-factory-cng-manual",
+      "make": "Maruti Suzuki",
+      "model": "Grand Vitara",
+      "variant": "Factory CNG manual",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://www.nexaexperience.com/",
+      "edition": "India model-family powertrains; not every trim"
+    },
+    {
+      "id": "maruti-suzuki-grand-vitara-strong-hybrid-petrol-e-cvt",
+      "make": "Maruti Suzuki",
+      "model": "Grand Vitara",
+      "variant": "Strong hybrid petrol e-CVT",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.nexaexperience.com/",
+      "edition": "India model-family powertrains; not every trim"
+    },
+    {
+      "id": "maruti-suzuki-xl6-petrol-manual",
+      "make": "Maruti Suzuki",
+      "model": "XL6",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.nexaexperience.com/",
+      "edition": "India model-family powertrains; not every trim"
+    },
+    {
+      "id": "maruti-suzuki-xl6-petrol-automatic",
+      "make": "Maruti Suzuki",
+      "model": "XL6",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.nexaexperience.com/",
+      "edition": "India model-family powertrains; not every trim"
+    },
+    {
+      "id": "maruti-suzuki-xl6-factory-cng-manual",
+      "make": "Maruti Suzuki",
+      "model": "XL6",
+      "variant": "Factory CNG manual",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://www.nexaexperience.com/",
+      "edition": "India model-family powertrains; not every trim"
+    },
+    {
+      "id": "maruti-suzuki-ignis-petrol-manual",
+      "make": "Maruti Suzuki",
+      "model": "Ignis",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.nexaexperience.com/",
+      "edition": "India model-family powertrains; not every trim"
+    },
+    {
+      "id": "maruti-suzuki-ignis-petrol-automatic",
+      "make": "Maruti Suzuki",
+      "model": "Ignis",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.nexaexperience.com/",
+      "edition": "India model-family powertrains; not every trim"
+    },
+    {
+      "id": "tata-tiago-petrol-manual",
+      "make": "Tata",
+      "model": "Tiago",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://cars.tatamotors.com/",
+      "edition": "Selected India ICE powertrains"
+    },
+    {
+      "id": "tata-tiago-petrol-automatic",
+      "make": "Tata",
+      "model": "Tiago",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://cars.tatamotors.com/",
+      "edition": "Selected India ICE powertrains"
+    },
+    {
+      "id": "tata-tiago-factory-cng-manual",
+      "make": "Tata",
+      "model": "Tiago",
+      "variant": "Factory CNG manual",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://cars.tatamotors.com/",
+      "edition": "Selected India ICE powertrains"
+    },
+    {
+      "id": "tata-tigor-petrol-manual",
+      "make": "Tata",
+      "model": "Tigor",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://cars.tatamotors.com/",
+      "edition": "Selected India ICE powertrains"
+    },
+    {
+      "id": "tata-tigor-petrol-automatic",
+      "make": "Tata",
+      "model": "Tigor",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://cars.tatamotors.com/",
+      "edition": "Selected India ICE powertrains"
+    },
+    {
+      "id": "tata-tigor-factory-cng-manual",
+      "make": "Tata",
+      "model": "Tigor",
+      "variant": "Factory CNG manual",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://cars.tatamotors.com/",
+      "edition": "Selected India ICE powertrains"
+    },
+    {
+      "id": "tata-punch-petrol-manual",
+      "make": "Tata",
+      "model": "Punch",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://cars.tatamotors.com/",
+      "edition": "Selected India ICE powertrains"
+    },
+    {
+      "id": "tata-punch-petrol-automatic",
+      "make": "Tata",
+      "model": "Punch",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://cars.tatamotors.com/",
+      "edition": "Selected India ICE powertrains"
+    },
+    {
+      "id": "tata-punch-factory-cng-manual",
+      "make": "Tata",
+      "model": "Punch",
+      "variant": "Factory CNG manual",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://cars.tatamotors.com/",
+      "edition": "Selected India ICE powertrains"
+    },
+    {
+      "id": "tata-altroz-petrol-manual",
+      "make": "Tata",
+      "model": "Altroz",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://cars.tatamotors.com/",
+      "edition": "Selected India ICE powertrains"
+    },
+    {
+      "id": "tata-altroz-petrol-automatic",
+      "make": "Tata",
+      "model": "Altroz",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://cars.tatamotors.com/",
+      "edition": "Selected India ICE powertrains"
+    },
+    {
+      "id": "tata-altroz-factory-cng-manual",
+      "make": "Tata",
+      "model": "Altroz",
+      "variant": "Factory CNG manual",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://cars.tatamotors.com/",
+      "edition": "Selected India ICE powertrains"
+    },
+    {
+      "id": "tata-altroz-diesel-manual",
+      "make": "Tata",
+      "model": "Altroz",
+      "variant": "Diesel manual",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://cars.tatamotors.com/",
+      "edition": "Selected India ICE powertrains"
+    },
+    {
+      "id": "tata-nexon-petrol-manual",
+      "make": "Tata",
+      "model": "Nexon",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://cars.tatamotors.com/",
+      "edition": "Selected India ICE powertrains"
+    },
+    {
+      "id": "tata-nexon-petrol-automatic",
+      "make": "Tata",
+      "model": "Nexon",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://cars.tatamotors.com/",
+      "edition": "Selected India ICE powertrains"
+    },
+    {
+      "id": "tata-nexon-diesel-manual",
+      "make": "Tata",
+      "model": "Nexon",
+      "variant": "Diesel manual",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://cars.tatamotors.com/",
+      "edition": "Selected India ICE powertrains"
+    },
+    {
+      "id": "tata-nexon-diesel-automatic",
+      "make": "Tata",
+      "model": "Nexon",
+      "variant": "Diesel automatic",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://cars.tatamotors.com/",
+      "edition": "Selected India ICE powertrains"
+    },
+    {
+      "id": "tata-nexon-factory-icng-manual",
+      "make": "Tata",
+      "model": "Nexon",
+      "variant": "Factory iCNG manual",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://cars.tatamotors.com/",
+      "edition": "Selected India ICE powertrains"
+    },
+    {
+      "id": "tata-harrier-diesel-manual",
+      "make": "Tata",
+      "model": "Harrier",
+      "variant": "Diesel manual",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://cars.tatamotors.com/",
+      "edition": "Selected India ICE powertrains"
+    },
+    {
+      "id": "tata-harrier-diesel-automatic",
+      "make": "Tata",
+      "model": "Harrier",
+      "variant": "Diesel automatic",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://cars.tatamotors.com/",
+      "edition": "Selected India ICE powertrains"
+    },
+    {
+      "id": "tata-safari-diesel-manual",
+      "make": "Tata",
+      "model": "Safari",
+      "variant": "Diesel manual",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://cars.tatamotors.com/",
+      "edition": "Selected India ICE powertrains"
+    },
+    {
+      "id": "tata-safari-diesel-automatic",
+      "make": "Tata",
+      "model": "Safari",
+      "variant": "Diesel automatic",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://cars.tatamotors.com/",
+      "edition": "Selected India ICE powertrains"
+    },
+    {
+      "id": "tata-tiago-ev-19-2-kwh-electric",
+      "make": "Tata",
+      "model": "Tiago.ev",
+      "variant": "19.2 kWh electric",
+      "category": "Car / SUV",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [
+        "type2_combo",
+        "type2",
+        "type2_cable"
+      ],
+      "range_km": 96,
+      "efficiency": 5,
+      "source": "https://prod-ev.tatamotors.com/support.html",
+      "edition": "Selected 2023–2025 battery generations"
+    },
+    {
+      "id": "tata-tiago-ev-24-kwh-electric",
+      "make": "Tata",
+      "model": "Tiago.ev",
+      "variant": "24 kWh electric",
+      "category": "Car / SUV",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [
+        "type2_combo",
+        "type2",
+        "type2_cable"
+      ],
+      "range_km": 120,
+      "efficiency": 5,
+      "source": "https://prod-ev.tatamotors.com/support.html",
+      "edition": "Selected 2023–2025 battery generations"
+    },
+    {
+      "id": "tata-tigor-ev-26-kwh-electric",
+      "make": "Tata",
+      "model": "Tigor.ev",
+      "variant": "26 kWh electric",
+      "category": "Car / SUV",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [
+        "type2_combo",
+        "type2",
+        "type2_cable"
+      ],
+      "range_km": 130,
+      "efficiency": 5,
+      "source": "https://prod-ev.tatamotors.com/support.html",
+      "edition": "Selected 2023–2025 battery generations"
+    },
+    {
+      "id": "tata-punch-ev-25-kwh-electric",
+      "make": "Tata",
+      "model": "Punch.ev",
+      "variant": "25 kWh electric",
+      "category": "Car / SUV",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [
+        "type2_combo",
+        "type2",
+        "type2_cable"
+      ],
+      "range_km": 125,
+      "efficiency": 5,
+      "source": "https://prod-ev.tatamotors.com/support.html",
+      "edition": "Selected 2023–2025 battery generations"
+    },
+    {
+      "id": "tata-punch-ev-35-kwh-electric",
+      "make": "Tata",
+      "model": "Punch.ev",
+      "variant": "35 kWh electric",
+      "category": "Car / SUV",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [
+        "type2_combo",
+        "type2",
+        "type2_cable"
+      ],
+      "range_km": 175,
+      "efficiency": 5,
+      "source": "https://prod-ev.tatamotors.com/support.html",
+      "edition": "Selected 2023–2025 battery generations"
+    },
+    {
+      "id": "tata-nexon-ev-30-kwh-electric",
+      "make": "Tata",
+      "model": "Nexon.ev",
+      "variant": "30 kWh electric",
+      "category": "Car / SUV",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [
+        "type2_combo",
+        "type2",
+        "type2_cable"
+      ],
+      "range_km": 150,
+      "efficiency": 5,
+      "source": "https://prod-ev.tatamotors.com/support.html",
+      "edition": "Selected 2023–2025 battery generations"
+    },
+    {
+      "id": "tata-nexon-ev-40-5-kwh-electric",
+      "make": "Tata",
+      "model": "Nexon.ev",
+      "variant": "40.5 kWh electric",
+      "category": "Car / SUV",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [
+        "type2_combo",
+        "type2",
+        "type2_cable"
+      ],
+      "range_km": 202,
+      "efficiency": 5,
+      "source": "https://prod-ev.tatamotors.com/support.html",
+      "edition": "Selected 2023–2025 battery generations"
+    },
+    {
+      "id": "tata-nexon-ev-45-kwh-electric",
+      "make": "Tata",
+      "model": "Nexon.ev",
+      "variant": "45 kWh electric",
+      "category": "Car / SUV",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [
+        "type2_combo",
+        "type2",
+        "type2_cable"
+      ],
+      "range_km": 225,
+      "efficiency": 5,
+      "source": "https://prod-ev.tatamotors.com/support.html",
+      "edition": "Selected 2023–2025 battery generations"
+    },
+    {
+      "id": "tata-curvv-ev-45-kwh-electric",
+      "make": "Tata",
+      "model": "Curvv.ev",
+      "variant": "45 kWh electric",
+      "category": "Car / SUV",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [
+        "type2_combo",
+        "type2",
+        "type2_cable"
+      ],
+      "range_km": 225,
+      "efficiency": 5,
+      "source": "https://prod-ev.tatamotors.com/support.html",
+      "edition": "Selected 2023–2025 battery generations"
+    },
+    {
+      "id": "tata-curvv-ev-55-kwh-electric",
+      "make": "Tata",
+      "model": "Curvv.ev",
+      "variant": "55 kWh electric",
+      "category": "Car / SUV",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [
+        "type2_combo",
+        "type2",
+        "type2_cable"
+      ],
+      "range_km": 275,
+      "efficiency": 5,
+      "source": "https://prod-ev.tatamotors.com/support.html",
+      "edition": "Selected 2023–2025 battery generations"
+    },
+    {
+      "id": "hyundai-grand-i10-nios-petrol-manual",
+      "make": "Hyundai",
+      "model": "Grand i10 Nios",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hyundai-grand-i10-nios-petrol-automatic",
+      "make": "Hyundai",
+      "model": "Grand i10 Nios",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hyundai-grand-i10-nios-factory-cng-manual",
+      "make": "Hyundai",
+      "model": "Grand i10 Nios",
+      "variant": "Factory CNG manual",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hyundai-aura-petrol-manual",
+      "make": "Hyundai",
+      "model": "Aura",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hyundai-aura-petrol-automatic",
+      "make": "Hyundai",
+      "model": "Aura",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hyundai-aura-factory-cng-manual",
+      "make": "Hyundai",
+      "model": "Aura",
+      "variant": "Factory CNG manual",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hyundai-exter-petrol-manual",
+      "make": "Hyundai",
+      "model": "Exter",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hyundai-exter-petrol-automatic",
+      "make": "Hyundai",
+      "model": "Exter",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hyundai-exter-factory-cng-manual",
+      "make": "Hyundai",
+      "model": "Exter",
+      "variant": "Factory CNG manual",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hyundai-i20-petrol-manual",
+      "make": "Hyundai",
+      "model": "i20",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hyundai-i20-petrol-automatic",
+      "make": "Hyundai",
+      "model": "i20",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hyundai-venue-petrol-manual",
+      "make": "Hyundai",
+      "model": "Venue",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hyundai-venue-petrol-automatic",
+      "make": "Hyundai",
+      "model": "Venue",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hyundai-venue-diesel-manual",
+      "make": "Hyundai",
+      "model": "Venue",
+      "variant": "Diesel manual",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hyundai-venue-diesel-automatic",
+      "make": "Hyundai",
+      "model": "Venue",
+      "variant": "Diesel automatic",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hyundai-creta-petrol-manual",
+      "make": "Hyundai",
+      "model": "Creta",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hyundai-creta-petrol-automatic",
+      "make": "Hyundai",
+      "model": "Creta",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hyundai-creta-diesel-manual",
+      "make": "Hyundai",
+      "model": "Creta",
+      "variant": "Diesel manual",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hyundai-creta-diesel-automatic",
+      "make": "Hyundai",
+      "model": "Creta",
+      "variant": "Diesel automatic",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hyundai-verna-petrol-manual",
+      "make": "Hyundai",
+      "model": "Verna",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hyundai-verna-petrol-automatic",
+      "make": "Hyundai",
+      "model": "Verna",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hyundai-alcazar-petrol-manual",
+      "make": "Hyundai",
+      "model": "Alcazar",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hyundai-alcazar-petrol-automatic",
+      "make": "Hyundai",
+      "model": "Alcazar",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hyundai-alcazar-diesel-manual",
+      "make": "Hyundai",
+      "model": "Alcazar",
+      "variant": "Diesel manual",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hyundai-alcazar-diesel-automatic",
+      "make": "Hyundai",
+      "model": "Alcazar",
+      "variant": "Diesel automatic",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hyundai-creta-electric-42-kwh-electric",
+      "make": "Hyundai",
+      "model": "Creta Electric",
+      "variant": "42 kWh electric",
+      "category": "Car / SUV",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [
+        "type2_combo",
+        "type2",
+        "type2_cable"
+      ],
+      "range_km": 210,
+      "efficiency": 5,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "2025 battery options"
+    },
+    {
+      "id": "hyundai-creta-electric-51-4-kwh-electric",
+      "make": "Hyundai",
+      "model": "Creta Electric",
+      "variant": "51.4 kWh electric",
+      "category": "Car / SUV",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [
+        "type2_combo",
+        "type2",
+        "type2_cable"
+      ],
+      "range_km": 257,
+      "efficiency": 5,
+      "source": "https://org3.hyundai.com/in/en/find-a-car",
+      "edition": "2025 battery options"
+    },
+    {
+      "id": "mahindra-xuv-3xo-petrol-manual",
+      "make": "Mahindra",
+      "model": "XUV 3XO",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://auto.mahindra.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "mahindra-xuv-3xo-petrol-automatic",
+      "make": "Mahindra",
+      "model": "XUV 3XO",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://auto.mahindra.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "mahindra-xuv-3xo-diesel-manual",
+      "make": "Mahindra",
+      "model": "XUV 3XO",
+      "variant": "Diesel manual",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://auto.mahindra.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "mahindra-xuv-3xo-diesel-automatic",
+      "make": "Mahindra",
+      "model": "XUV 3XO",
+      "variant": "Diesel automatic",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://auto.mahindra.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "mahindra-xuv700-petrol-manual",
+      "make": "Mahindra",
+      "model": "XUV700",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://auto.mahindra.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "mahindra-xuv700-petrol-automatic",
+      "make": "Mahindra",
+      "model": "XUV700",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://auto.mahindra.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "mahindra-xuv700-diesel-manual",
+      "make": "Mahindra",
+      "model": "XUV700",
+      "variant": "Diesel manual",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://auto.mahindra.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "mahindra-xuv700-diesel-automatic",
+      "make": "Mahindra",
+      "model": "XUV700",
+      "variant": "Diesel automatic",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://auto.mahindra.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "mahindra-scorpio-n-petrol-manual",
+      "make": "Mahindra",
+      "model": "Scorpio-N",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://auto.mahindra.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "mahindra-scorpio-n-petrol-automatic",
+      "make": "Mahindra",
+      "model": "Scorpio-N",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://auto.mahindra.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "mahindra-scorpio-n-diesel-manual",
+      "make": "Mahindra",
+      "model": "Scorpio-N",
+      "variant": "Diesel manual",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://auto.mahindra.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "mahindra-scorpio-n-diesel-automatic",
+      "make": "Mahindra",
+      "model": "Scorpio-N",
+      "variant": "Diesel automatic",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://auto.mahindra.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "mahindra-thar-petrol-manual",
+      "make": "Mahindra",
+      "model": "Thar",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://auto.mahindra.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "mahindra-thar-petrol-automatic",
+      "make": "Mahindra",
+      "model": "Thar",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://auto.mahindra.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "mahindra-thar-diesel-manual",
+      "make": "Mahindra",
+      "model": "Thar",
+      "variant": "Diesel manual",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://auto.mahindra.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "mahindra-thar-diesel-automatic",
+      "make": "Mahindra",
+      "model": "Thar",
+      "variant": "Diesel automatic",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://auto.mahindra.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "mahindra-bolero-diesel-manual",
+      "make": "Mahindra",
+      "model": "Bolero",
+      "variant": "Diesel manual",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://auto.mahindra.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "mahindra-be-6-59-kwh-electric",
+      "make": "Mahindra",
+      "model": "BE 6",
+      "variant": "59 kWh electric",
+      "category": "Car / SUV",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [
+        "type2_combo",
+        "type2",
+        "type2_cable"
+      ],
+      "range_km": 295,
+      "efficiency": 5,
+      "source": "https://www.mahindraelectricsuv.com/faq.html",
+      "edition": "59 / 79 kWh battery families"
+    },
+    {
+      "id": "mahindra-be-6-79-kwh-electric",
+      "make": "Mahindra",
+      "model": "BE 6",
+      "variant": "79 kWh electric",
+      "category": "Car / SUV",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [
+        "type2_combo",
+        "type2",
+        "type2_cable"
+      ],
+      "range_km": 395,
+      "efficiency": 5,
+      "source": "https://www.mahindraelectricsuv.com/faq.html",
+      "edition": "59 / 79 kWh battery families"
+    },
+    {
+      "id": "mahindra-xev-9e-59-kwh-electric",
+      "make": "Mahindra",
+      "model": "XEV 9e",
+      "variant": "59 kWh electric",
+      "category": "Car / SUV",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [
+        "type2_combo",
+        "type2",
+        "type2_cable"
+      ],
+      "range_km": 295,
+      "efficiency": 5,
+      "source": "https://www.mahindraelectricsuv.com/faq.html",
+      "edition": "59 / 79 kWh battery families"
+    },
+    {
+      "id": "mahindra-xev-9e-79-kwh-electric",
+      "make": "Mahindra",
+      "model": "XEV 9e",
+      "variant": "79 kWh electric",
+      "category": "Car / SUV",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [
+        "type2_combo",
+        "type2",
+        "type2_cable"
+      ],
+      "range_km": 395,
+      "efficiency": 5,
+      "source": "https://www.mahindraelectricsuv.com/faq.html",
+      "edition": "59 / 79 kWh battery families"
+    },
+    {
+      "id": "kia-seltos-petrol-manual",
+      "make": "Kia",
+      "model": "Seltos",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.kia.com/in/our-vehicles/seltos/specs.html",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "kia-seltos-petrol-automatic",
+      "make": "Kia",
+      "model": "Seltos",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.kia.com/in/our-vehicles/seltos/specs.html",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "kia-seltos-diesel-manual",
+      "make": "Kia",
+      "model": "Seltos",
+      "variant": "Diesel manual",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://www.kia.com/in/our-vehicles/seltos/specs.html",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "kia-seltos-diesel-automatic",
+      "make": "Kia",
+      "model": "Seltos",
+      "variant": "Diesel automatic",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://www.kia.com/in/our-vehicles/seltos/specs.html",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "kia-sonet-petrol-manual",
+      "make": "Kia",
+      "model": "Sonet",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.kia.com/in/our-vehicles/sonet/specs.html",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "kia-sonet-petrol-automatic",
+      "make": "Kia",
+      "model": "Sonet",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.kia.com/in/our-vehicles/sonet/specs.html",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "kia-sonet-diesel-manual",
+      "make": "Kia",
+      "model": "Sonet",
+      "variant": "Diesel manual",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://www.kia.com/in/our-vehicles/sonet/specs.html",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "kia-sonet-diesel-automatic",
+      "make": "Kia",
+      "model": "Sonet",
+      "variant": "Diesel automatic",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://www.kia.com/in/our-vehicles/sonet/specs.html",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "kia-carens-petrol-manual",
+      "make": "Kia",
+      "model": "Carens",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.kia.com/in/our-vehicles/carens/specs.html",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "kia-carens-petrol-automatic",
+      "make": "Kia",
+      "model": "Carens",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.kia.com/in/our-vehicles/carens/specs.html",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "kia-carens-diesel-manual",
+      "make": "Kia",
+      "model": "Carens",
+      "variant": "Diesel manual",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://www.kia.com/in/our-vehicles/carens/specs.html",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "kia-carens-diesel-automatic",
+      "make": "Kia",
+      "model": "Carens",
+      "variant": "Diesel automatic",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://www.kia.com/in/our-vehicles/carens/specs.html",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "toyota-glanza-petrol-manual",
+      "make": "Toyota",
+      "model": "Glanza",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.toyotabharat.com/",
+      "edition": "Selected India generations; petrol hybrids are not plug-in EVs"
+    },
+    {
+      "id": "toyota-glanza-petrol-automatic",
+      "make": "Toyota",
+      "model": "Glanza",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.toyotabharat.com/",
+      "edition": "Selected India generations; petrol hybrids are not plug-in EVs"
+    },
+    {
+      "id": "toyota-glanza-factory-cng-manual",
+      "make": "Toyota",
+      "model": "Glanza",
+      "variant": "Factory CNG manual",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://www.toyotabharat.com/",
+      "edition": "Selected India generations; petrol hybrids are not plug-in EVs"
+    },
+    {
+      "id": "toyota-urban-cruiser-taisor-petrol-manual",
+      "make": "Toyota",
+      "model": "Urban Cruiser Taisor",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.toyotabharat.com/",
+      "edition": "Selected India generations; petrol hybrids are not plug-in EVs"
+    },
+    {
+      "id": "toyota-urban-cruiser-taisor-petrol-automatic",
+      "make": "Toyota",
+      "model": "Urban Cruiser Taisor",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.toyotabharat.com/",
+      "edition": "Selected India generations; petrol hybrids are not plug-in EVs"
+    },
+    {
+      "id": "toyota-urban-cruiser-taisor-factory-cng-manual",
+      "make": "Toyota",
+      "model": "Urban Cruiser Taisor",
+      "variant": "Factory CNG manual",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://www.toyotabharat.com/",
+      "edition": "Selected India generations; petrol hybrids are not plug-in EVs"
+    },
+    {
+      "id": "toyota-urban-cruiser-hyryder-petrol-manual",
+      "make": "Toyota",
+      "model": "Urban Cruiser Hyryder",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.toyotabharat.com/",
+      "edition": "Selected India generations; petrol hybrids are not plug-in EVs"
+    },
+    {
+      "id": "toyota-urban-cruiser-hyryder-petrol-automatic",
+      "make": "Toyota",
+      "model": "Urban Cruiser Hyryder",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.toyotabharat.com/",
+      "edition": "Selected India generations; petrol hybrids are not plug-in EVs"
+    },
+    {
+      "id": "toyota-urban-cruiser-hyryder-factory-cng-manual",
+      "make": "Toyota",
+      "model": "Urban Cruiser Hyryder",
+      "variant": "Factory CNG manual",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://www.toyotabharat.com/",
+      "edition": "Selected India generations; petrol hybrids are not plug-in EVs"
+    },
+    {
+      "id": "toyota-urban-cruiser-hyryder-strong-hybrid-petrol-e-cvt",
+      "make": "Toyota",
+      "model": "Urban Cruiser Hyryder",
+      "variant": "Strong hybrid petrol e-CVT",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.toyotabharat.com/",
+      "edition": "Selected India generations; petrol hybrids are not plug-in EVs"
+    },
+    {
+      "id": "toyota-innova-hycross-2-0-petrol-cvt",
+      "make": "Toyota",
+      "model": "Innova Hycross",
+      "variant": "2.0 petrol CVT",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.toyotabharat.com/",
+      "edition": "Selected India generations; petrol hybrids are not plug-in EVs"
+    },
+    {
+      "id": "toyota-innova-hycross-2-0-strong-hybrid-petrol-e-cvt",
+      "make": "Toyota",
+      "model": "Innova Hycross",
+      "variant": "2.0 strong hybrid petrol e-CVT",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.toyotabharat.com/",
+      "edition": "Selected India generations; petrol hybrids are not plug-in EVs"
+    },
+    {
+      "id": "toyota-innova-crysta-2-4-diesel-manual",
+      "make": "Toyota",
+      "model": "Innova Crysta",
+      "variant": "2.4 diesel manual",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://www.toyotabharat.com/",
+      "edition": "Selected India generations; petrol hybrids are not plug-in EVs"
+    },
+    {
+      "id": "toyota-fortuner-petrol-manual",
+      "make": "Toyota",
+      "model": "Fortuner",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.toyotabharat.com/",
+      "edition": "Selected India generations; petrol hybrids are not plug-in EVs"
+    },
+    {
+      "id": "toyota-fortuner-petrol-automatic",
+      "make": "Toyota",
+      "model": "Fortuner",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.toyotabharat.com/",
+      "edition": "Selected India generations; petrol hybrids are not plug-in EVs"
+    },
+    {
+      "id": "toyota-fortuner-diesel-manual",
+      "make": "Toyota",
+      "model": "Fortuner",
+      "variant": "Diesel manual",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://www.toyotabharat.com/",
+      "edition": "Selected India generations; petrol hybrids are not plug-in EVs"
+    },
+    {
+      "id": "toyota-fortuner-diesel-automatic",
+      "make": "Toyota",
+      "model": "Fortuner",
+      "variant": "Diesel automatic",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://www.toyotabharat.com/",
+      "edition": "Selected India generations; petrol hybrids are not plug-in EVs"
+    },
+    {
+      "id": "honda-cars-amaze-petrol-manual",
+      "make": "Honda Cars",
+      "model": "Amaze",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.hondacarindia.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "honda-cars-amaze-petrol-cvt",
+      "make": "Honda Cars",
+      "model": "Amaze",
+      "variant": "Petrol CVT",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.hondacarindia.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "honda-cars-city-petrol-manual",
+      "make": "Honda Cars",
+      "model": "City",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.hondacarindia.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "honda-cars-city-petrol-cvt",
+      "make": "Honda Cars",
+      "model": "City",
+      "variant": "Petrol CVT",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.hondacarindia.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "honda-cars-elevate-petrol-manual",
+      "make": "Honda Cars",
+      "model": "Elevate",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.hondacarindia.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "honda-cars-elevate-petrol-cvt",
+      "make": "Honda Cars",
+      "model": "Elevate",
+      "variant": "Petrol CVT",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.hondacarindia.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "honda-cars-city-e-hev-strong-hybrid-petrol-e-cvt",
+      "make": "Honda Cars",
+      "model": "City e:HEV",
+      "variant": "Strong hybrid petrol e-CVT",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.hondacarindia.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "renault-kwid-petrol-manual",
+      "make": "Renault",
+      "model": "Kwid",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.renault.co.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "renault-kwid-petrol-automatic",
+      "make": "Renault",
+      "model": "Kwid",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.renault.co.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "renault-triber-petrol-manual",
+      "make": "Renault",
+      "model": "Triber",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.renault.co.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "renault-triber-petrol-automatic",
+      "make": "Renault",
+      "model": "Triber",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.renault.co.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "renault-kiger-petrol-manual",
+      "make": "Renault",
+      "model": "Kiger",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.renault.co.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "renault-kiger-petrol-automatic",
+      "make": "Renault",
+      "model": "Kiger",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.renault.co.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "nissan-magnite-1-0-petrol-manual",
+      "make": "Nissan",
+      "model": "Magnite",
+      "variant": "1.0 petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.nissan.in/latest-news/nissan-magnite-variants.html",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "nissan-magnite-1-0-petrol-amt",
+      "make": "Nissan",
+      "model": "Magnite",
+      "variant": "1.0 petrol AMT",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.nissan.in/latest-news/nissan-magnite-variants.html",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "nissan-magnite-1-0-turbo-petrol-manual",
+      "make": "Nissan",
+      "model": "Magnite",
+      "variant": "1.0 turbo petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.nissan.in/latest-news/nissan-magnite-variants.html",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "nissan-magnite-1-0-turbo-petrol-cvt",
+      "make": "Nissan",
+      "model": "Magnite",
+      "variant": "1.0 turbo petrol CVT",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.nissan.in/latest-news/nissan-magnite-variants.html",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "skoda-kylaq-1-0-tsi-manual",
+      "make": "Skoda",
+      "model": "Kylaq",
+      "variant": "1.0 TSI manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.skoda-auto.co.in/models/kylaq/kylaq",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "skoda-kylaq-1-0-tsi-automatic",
+      "make": "Skoda",
+      "model": "Kylaq",
+      "variant": "1.0 TSI automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.skoda-auto.co.in/models/kylaq/kylaq",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "skoda-kushaq-1-0-tsi-manual",
+      "make": "Skoda",
+      "model": "Kushaq",
+      "variant": "1.0 TSI manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.skoda-auto.co.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "skoda-kushaq-1-0-tsi-automatic",
+      "make": "Skoda",
+      "model": "Kushaq",
+      "variant": "1.0 TSI automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.skoda-auto.co.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "skoda-kushaq-1-5-tsi-dsg",
+      "make": "Skoda",
+      "model": "Kushaq",
+      "variant": "1.5 TSI DSG",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.skoda-auto.co.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "skoda-slavia-1-0-tsi-manual",
+      "make": "Skoda",
+      "model": "Slavia",
+      "variant": "1.0 TSI manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.skoda-auto.co.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "skoda-slavia-1-0-tsi-automatic",
+      "make": "Skoda",
+      "model": "Slavia",
+      "variant": "1.0 TSI automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.skoda-auto.co.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "skoda-slavia-1-5-tsi-dsg",
+      "make": "Skoda",
+      "model": "Slavia",
+      "variant": "1.5 TSI DSG",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.skoda-auto.co.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "volkswagen-taigun-1-0-tsi-manual",
+      "make": "Volkswagen",
+      "model": "Taigun",
+      "variant": "1.0 TSI manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.volkswagen.co.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "volkswagen-taigun-1-0-tsi-automatic",
+      "make": "Volkswagen",
+      "model": "Taigun",
+      "variant": "1.0 TSI automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.volkswagen.co.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "volkswagen-taigun-1-5-tsi-dsg",
+      "make": "Volkswagen",
+      "model": "Taigun",
+      "variant": "1.5 TSI DSG",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.volkswagen.co.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "volkswagen-virtus-1-0-tsi-manual",
+      "make": "Volkswagen",
+      "model": "Virtus",
+      "variant": "1.0 TSI manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.volkswagen.co.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "volkswagen-virtus-1-0-tsi-automatic",
+      "make": "Volkswagen",
+      "model": "Virtus",
+      "variant": "1.0 TSI automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.volkswagen.co.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "volkswagen-virtus-1-5-tsi-dsg",
+      "make": "Volkswagen",
+      "model": "Virtus",
+      "variant": "1.5 TSI DSG",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.volkswagen.co.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "mg-hector-petrol-manual",
+      "make": "MG",
+      "model": "Hector",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.mgmotor.co.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "mg-hector-petrol-automatic",
+      "make": "MG",
+      "model": "Hector",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.mgmotor.co.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "mg-astor-petrol-manual",
+      "make": "MG",
+      "model": "Astor",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.mgmotor.co.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "mg-astor-petrol-automatic",
+      "make": "MG",
+      "model": "Astor",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.mgmotor.co.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "mg-gloster-diesel-automatic",
+      "make": "MG",
+      "model": "Gloster",
+      "variant": "Diesel automatic",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://www.mgmotor.co.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "mg-comet-ev-17-3-kwh-electric",
+      "make": "MG",
+      "model": "Comet EV",
+      "variant": "17.3 kWh electric",
+      "category": "Car / SUV",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [
+        "type2",
+        "type2_cable"
+      ],
+      "range_km": 86,
+      "efficiency": 5,
+      "source": "https://www.mgmotor.co.in/vehicles/comet-ev-electric-car-in-india",
+      "edition": "Selected India battery families"
+    },
+    {
+      "id": "mg-zs-ev-50-3-kwh-electric",
+      "make": "MG",
+      "model": "ZS EV",
+      "variant": "50.3 kWh electric",
+      "category": "Car / SUV",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [
+        "type2_combo",
+        "type2",
+        "type2_cable"
+      ],
+      "range_km": 252,
+      "efficiency": 5,
+      "source": "https://www.mgmotor.co.in/vehicles/mg-zs-ev",
+      "edition": "Selected India battery families"
+    },
+    {
+      "id": "mg-windsor-ev-38-kwh-electric",
+      "make": "MG",
+      "model": "Windsor EV",
+      "variant": "38 kWh electric",
+      "category": "Car / SUV",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [
+        "type2_combo",
+        "type2",
+        "type2_cable"
+      ],
+      "range_km": 190,
+      "efficiency": 5,
+      "source": "https://www.mgmotor.co.in/vehicles/windsor-ev",
+      "edition": "Selected India battery families"
+    },
+    {
+      "id": "mg-windsor-ev-52-9-kwh-electric",
+      "make": "MG",
+      "model": "Windsor EV",
+      "variant": "52.9 kWh electric",
+      "category": "Car / SUV",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [
+        "type2_combo",
+        "type2",
+        "type2_cable"
+      ],
+      "range_km": 264,
+      "efficiency": 5,
+      "source": "https://www.mgmotor.co.in/vehicles/windsor-ev",
+      "edition": "Selected India battery families"
+    },
+    {
+      "id": "citroen-c3-petrol-manual",
+      "make": "Citroen",
+      "model": "C3",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.citroen.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "citroen-c3-petrol-automatic",
+      "make": "Citroen",
+      "model": "C3",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.citroen.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "citroen-basalt-petrol-manual",
+      "make": "Citroen",
+      "model": "Basalt",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.citroen.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "citroen-basalt-petrol-automatic",
+      "make": "Citroen",
+      "model": "Basalt",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.citroen.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "citroen-aircross-petrol-manual",
+      "make": "Citroen",
+      "model": "Aircross",
+      "variant": "Petrol manual",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.citroen.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "citroen-aircross-petrol-automatic",
+      "make": "Citroen",
+      "model": "Aircross",
+      "variant": "Petrol automatic",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.citroen.in/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "citroen-ec3-29-2-kwh-electric",
+      "make": "Citroen",
+      "model": "eC3",
+      "variant": "29.2 kWh electric",
+      "category": "Car / SUV",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [
+        "type2_combo",
+        "type2",
+        "type2_cable"
+      ],
+      "range_km": 146,
+      "efficiency": 5,
+      "source": "https://www.citroen.in/ec3",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "byd-atto-3-49-92-kwh-electric",
+      "make": "BYD",
+      "model": "ATTO 3",
+      "variant": "49.92 kWh electric",
+      "category": "Car / SUV",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [
+        "type2_combo",
+        "type2",
+        "type2_cable"
+      ],
+      "range_km": 250,
+      "efficiency": 5,
+      "source": "https://byd-assets.s3.us-east-2.amazonaws.com/production/uploads/Atto3_New_Broucher_2025.pdf",
+      "edition": "2025 India battery options"
+    },
+    {
+      "id": "byd-atto-3-60-48-kwh-electric",
+      "make": "BYD",
+      "model": "ATTO 3",
+      "variant": "60.48 kWh electric",
+      "category": "Car / SUV",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [
+        "type2_combo",
+        "type2",
+        "type2_cable"
+      ],
+      "range_km": 302,
+      "efficiency": 5,
+      "source": "https://byd-assets.s3.us-east-2.amazonaws.com/production/uploads/Atto3_New_Broucher_2025.pdf",
+      "edition": "2025 India battery options"
+    },
+    {
+      "id": "jeep-compass-2-0-diesel-manual",
+      "make": "Jeep",
+      "model": "Compass",
+      "variant": "2.0 diesel manual",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://www.jeep-india.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "jeep-compass-2-0-diesel-automatic",
+      "make": "Jeep",
+      "model": "Compass",
+      "variant": "2.0 diesel automatic",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://www.jeep-india.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "jeep-meridian-2-0-diesel-manual",
+      "make": "Jeep",
+      "model": "Meridian",
+      "variant": "2.0 diesel manual",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://www.jeep-india.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "jeep-meridian-2-0-diesel-automatic",
+      "make": "Jeep",
+      "model": "Meridian",
+      "variant": "2.0 diesel automatic",
+      "category": "Car / SUV",
+      "energy": "DIESEL",
+      "supported_fuels": [
+        "DIESEL"
+      ],
+      "connectors": [],
+      "range_km": 550,
+      "efficiency": 17,
+      "source": "https://www.jeep-india.com/",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "hero-splendor-plus-petrol-powertrain",
+      "make": "Hero",
+      "model": "Splendor Plus",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.heromotocorp.com/en-in.html",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "hero-hf-deluxe-petrol-powertrain",
+      "make": "Hero",
+      "model": "HF Deluxe",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.heromotocorp.com/en-in.html",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "hero-passion-xtec-petrol-powertrain",
+      "make": "Hero",
+      "model": "Passion Xtec",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.heromotocorp.com/en-in.html",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "hero-glamour-petrol-powertrain",
+      "make": "Hero",
+      "model": "Glamour",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.heromotocorp.com/en-in.html",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "hero-xtreme-125r-petrol-powertrain",
+      "make": "Hero",
+      "model": "Xtreme 125R",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.heromotocorp.com/en-in.html",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "hero-xpulse-200-4v-petrol-powertrain",
+      "make": "Hero",
+      "model": "Xpulse 200 4V",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.heromotocorp.com/en-in.html",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "honda-motorcycle-activa-petrol-powertrain",
+      "make": "Honda Motorcycle",
+      "model": "Activa",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.honda2wheelersindia.com/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "honda-motorcycle-activa-125-petrol-powertrain",
+      "make": "Honda Motorcycle",
+      "model": "Activa 125",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.honda2wheelersindia.com/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "honda-motorcycle-dio-petrol-powertrain",
+      "make": "Honda Motorcycle",
+      "model": "Dio",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.honda2wheelersindia.com/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "honda-motorcycle-shine-125-petrol-powertrain",
+      "make": "Honda Motorcycle",
+      "model": "Shine 125",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.honda2wheelersindia.com/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "honda-motorcycle-sp125-petrol-powertrain",
+      "make": "Honda Motorcycle",
+      "model": "SP125",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.honda2wheelersindia.com/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "honda-motorcycle-unicorn-petrol-powertrain",
+      "make": "Honda Motorcycle",
+      "model": "Unicorn",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.honda2wheelersindia.com/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "honda-motorcycle-cb350-petrol-powertrain",
+      "make": "Honda Motorcycle",
+      "model": "CB350",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.honda2wheelersindia.com/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "tvs-jupiter-petrol-powertrain",
+      "make": "TVS",
+      "model": "Jupiter",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.tvsmotor.com/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "tvs-jupiter-125-petrol-powertrain",
+      "make": "TVS",
+      "model": "Jupiter 125",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.tvsmotor.com/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "tvs-ntorq-125-petrol-powertrain",
+      "make": "TVS",
+      "model": "Ntorq 125",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.tvsmotor.com/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "tvs-raider-125-petrol-powertrain",
+      "make": "TVS",
+      "model": "Raider 125",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.tvsmotor.com/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "tvs-apache-rtr-160-petrol-powertrain",
+      "make": "TVS",
+      "model": "Apache RTR 160",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.tvsmotor.com/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "tvs-apache-rtr-200-4v-petrol-powertrain",
+      "make": "TVS",
+      "model": "Apache RTR 200 4V",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.tvsmotor.com/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "tvs-sport-petrol-powertrain",
+      "make": "TVS",
+      "model": "Sport",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.tvsmotor.com/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "bajaj-platina-100-petrol-powertrain",
+      "make": "Bajaj",
+      "model": "Platina 100",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.bajajauto.com/bikes",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "bajaj-pulsar-125-petrol-powertrain",
+      "make": "Bajaj",
+      "model": "Pulsar 125",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.bajajauto.com/bikes",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "bajaj-pulsar-n160-petrol-powertrain",
+      "make": "Bajaj",
+      "model": "Pulsar N160",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.bajajauto.com/bikes",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "bajaj-pulsar-ns200-petrol-powertrain",
+      "make": "Bajaj",
+      "model": "Pulsar NS200",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.bajajauto.com/bikes",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "bajaj-dominar-250-petrol-powertrain",
+      "make": "Bajaj",
+      "model": "Dominar 250",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.bajajauto.com/bikes",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "bajaj-avenger-cruise-220-petrol-powertrain",
+      "make": "Bajaj",
+      "model": "Avenger Cruise 220",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.bajajauto.com/bikes",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "royal-enfield-classic-350-petrol-powertrain",
+      "make": "Royal Enfield",
+      "model": "Classic 350",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.royalenfield.com/in/en/motorcycles/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "royal-enfield-hunter-350-petrol-powertrain",
+      "make": "Royal Enfield",
+      "model": "Hunter 350",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.royalenfield.com/in/en/motorcycles/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "royal-enfield-meteor-350-petrol-powertrain",
+      "make": "Royal Enfield",
+      "model": "Meteor 350",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.royalenfield.com/in/en/motorcycles/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "royal-enfield-bullet-350-petrol-powertrain",
+      "make": "Royal Enfield",
+      "model": "Bullet 350",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.royalenfield.com/in/en/motorcycles/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "royal-enfield-himalayan-450-petrol-powertrain",
+      "make": "Royal Enfield",
+      "model": "Himalayan 450",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.royalenfield.com/in/en/motorcycles/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "royal-enfield-interceptor-650-petrol-powertrain",
+      "make": "Royal Enfield",
+      "model": "Interceptor 650",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.royalenfield.com/in/en/motorcycles/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "yamaha-r15-v4-petrol-powertrain",
+      "make": "Yamaha",
+      "model": "R15 V4",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.yamaha-motor-india.com/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "yamaha-mt-15-petrol-powertrain",
+      "make": "Yamaha",
+      "model": "MT-15",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.yamaha-motor-india.com/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "yamaha-fz-s-fi-petrol-powertrain",
+      "make": "Yamaha",
+      "model": "FZ-S FI",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.yamaha-motor-india.com/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "yamaha-fascino-125-petrol-powertrain",
+      "make": "Yamaha",
+      "model": "Fascino 125",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.yamaha-motor-india.com/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "yamaha-rayzr-125-petrol-powertrain",
+      "make": "Yamaha",
+      "model": "RayZR 125",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.yamaha-motor-india.com/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "yamaha-aerox-155-petrol-powertrain",
+      "make": "Yamaha",
+      "model": "Aerox 155",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.yamaha-motor-india.com/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "suzuki-motorcycle-access-125-petrol-powertrain",
+      "make": "Suzuki Motorcycle",
+      "model": "Access 125",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.suzukimotorcycle.co.in/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "suzuki-motorcycle-burgman-street-petrol-powertrain",
+      "make": "Suzuki Motorcycle",
+      "model": "Burgman Street",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.suzukimotorcycle.co.in/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "suzuki-motorcycle-gixxer-petrol-powertrain",
+      "make": "Suzuki Motorcycle",
+      "model": "Gixxer",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.suzukimotorcycle.co.in/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "suzuki-motorcycle-gixxer-sf-petrol-powertrain",
+      "make": "Suzuki Motorcycle",
+      "model": "Gixxer SF",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.suzukimotorcycle.co.in/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "suzuki-motorcycle-v-strom-sx-petrol-powertrain",
+      "make": "Suzuki Motorcycle",
+      "model": "V-Strom SX",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.suzukimotorcycle.co.in/",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "ktm-200-duke-petrol-powertrain",
+      "make": "KTM",
+      "model": "200 Duke",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.ktmindia.com/on-road-price",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "ktm-250-duke-petrol-powertrain",
+      "make": "KTM",
+      "model": "250 Duke",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.ktmindia.com/on-road-price",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "ktm-390-duke-petrol-powertrain",
+      "make": "KTM",
+      "model": "390 Duke",
+      "variant": "Petrol powertrain",
+      "category": "Motorcycle / scooter",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 250,
+      "efficiency": 40,
+      "source": "https://www.ktmindia.com/on-road-price",
+      "edition": "India model family; cosmetic trims share the selected powertrain"
+    },
+    {
+      "id": "bajaj-freedom-125-factory-cng-plus-petrol",
+      "make": "Bajaj",
+      "model": "Freedom 125",
+      "variant": "Factory CNG + petrol",
+      "category": "Motorcycle / scooter",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 100,
+      "efficiency": 65,
+      "source": "https://www.bajajauto.com/bikes/freedom-125",
+      "edition": "Selected India powertrains"
+    },
+    {
+      "id": "ather-450x-2-9-kwh-electric",
+      "make": "Ather",
+      "model": "450X",
+      "variant": "2.9 kWh electric",
+      "category": "Motorcycle / scooter",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [],
+      "range_km": 72,
+      "efficiency": 25,
+      "source": "https://www.atherenergy.com/450x",
+      "edition": "Selected battery generations; proprietary public charging not assumed"
+    },
+    {
+      "id": "ather-450x-3-7-kwh-electric",
+      "make": "Ather",
+      "model": "450X",
+      "variant": "3.7 kWh electric",
+      "category": "Motorcycle / scooter",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [],
+      "range_km": 92,
+      "efficiency": 25,
+      "source": "https://www.atherenergy.com/450x",
+      "edition": "Selected battery generations; proprietary public charging not assumed"
+    },
+    {
+      "id": "ather-rizta-2-9-kwh-electric",
+      "make": "Ather",
+      "model": "Rizta",
+      "variant": "2.9 kWh electric",
+      "category": "Motorcycle / scooter",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [],
+      "range_km": 72,
+      "efficiency": 25,
+      "source": "https://media.atherenergy.com/Ather-Rizta-Spec-Sheet-Oct-24.pdf",
+      "edition": "Selected battery generations; proprietary public charging not assumed"
+    },
+    {
+      "id": "ather-rizta-3-7-kwh-electric",
+      "make": "Ather",
+      "model": "Rizta",
+      "variant": "3.7 kWh electric",
+      "category": "Motorcycle / scooter",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [],
+      "range_km": 92,
+      "efficiency": 25,
+      "source": "https://media.atherenergy.com/Ather-Rizta-Spec-Sheet-Oct-24.pdf",
+      "edition": "Selected battery generations; proprietary public charging not assumed"
+    },
+    {
+      "id": "tvs-iqube-2-2-kwh-electric",
+      "make": "TVS",
+      "model": "iQube",
+      "variant": "2.2 kWh electric",
+      "category": "Motorcycle / scooter",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [],
+      "range_km": 55,
+      "efficiency": 25,
+      "source": "https://www.tvsmotor.com/electric-scooters/tvs-iqube",
+      "edition": "Selected battery generations; proprietary public charging not assumed"
+    },
+    {
+      "id": "tvs-iqube-3-4-kwh-electric",
+      "make": "TVS",
+      "model": "iQube",
+      "variant": "3.4 kWh electric",
+      "category": "Motorcycle / scooter",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [],
+      "range_km": 85,
+      "efficiency": 25,
+      "source": "https://www.tvsmotor.com/electric-scooters/tvs-iqube",
+      "edition": "Selected battery generations; proprietary public charging not assumed"
+    },
+    {
+      "id": "tvs-iqube-5-3-kwh-electric",
+      "make": "TVS",
+      "model": "iQube",
+      "variant": "5.3 kWh electric",
+      "category": "Motorcycle / scooter",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [],
+      "range_km": 132,
+      "efficiency": 25,
+      "source": "https://www.tvsmotor.com/electric-scooters/tvs-iqube",
+      "edition": "Selected battery generations; proprietary public charging not assumed"
+    },
+    {
+      "id": "bajaj-chetak-3-kwh-electric",
+      "make": "Bajaj",
+      "model": "Chetak",
+      "variant": "3 kWh electric",
+      "category": "Motorcycle / scooter",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [],
+      "range_km": 75,
+      "efficiency": 25,
+      "source": "https://www.chetak.com/faqs",
+      "edition": "Selected battery generations; proprietary public charging not assumed"
+    },
+    {
+      "id": "bajaj-chetak-3-5-kwh-electric",
+      "make": "Bajaj",
+      "model": "Chetak",
+      "variant": "3.5 kWh electric",
+      "category": "Motorcycle / scooter",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [],
+      "range_km": 88,
+      "efficiency": 25,
+      "source": "https://www.chetak.com/faqs",
+      "edition": "Selected battery generations; proprietary public charging not assumed"
+    },
+    {
+      "id": "ola-electric-s1-pro-4-kwh-electric",
+      "make": "Ola Electric",
+      "model": "S1 Pro",
+      "variant": "4 kWh electric",
+      "category": "Motorcycle / scooter",
+      "energy": "ELECTRIC",
+      "supported_fuels": [
+        "ELECTRIC"
+      ],
+      "connectors": [],
+      "range_km": 100,
+      "efficiency": 25,
+      "source": "https://www.olaelectric.com/s1-pro",
+      "edition": "Selected battery generations; proprietary public charging not assumed"
+    },
+    {
+      "id": "maruti-suzuki-swift-lxi-mt-1-2-petrol",
+      "make": "Maruti Suzuki",
+      "model": "Swift",
+      "variant": "LXi MT · 1.2 petrol",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.marutisuzuki.com/arena/swift",
+      "edition": "Fourth-generation Swift, 2024 onward"
+    },
+    {
+      "id": "maruti-suzuki-swift-vxi-mt-1-2-petrol",
+      "make": "Maruti Suzuki",
+      "model": "Swift",
+      "variant": "VXi MT · 1.2 petrol",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.marutisuzuki.com/arena/swift",
+      "edition": "Fourth-generation Swift, 2024 onward"
+    },
+    {
+      "id": "maruti-suzuki-swift-vxi-amt-1-2-petrol",
+      "make": "Maruti Suzuki",
+      "model": "Swift",
+      "variant": "VXi AMT · 1.2 petrol",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.marutisuzuki.com/arena/swift",
+      "edition": "Fourth-generation Swift, 2024 onward"
+    },
+    {
+      "id": "maruti-suzuki-swift-zxi-mt-1-2-petrol",
+      "make": "Maruti Suzuki",
+      "model": "Swift",
+      "variant": "ZXi MT · 1.2 petrol",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.marutisuzuki.com/arena/swift",
+      "edition": "Fourth-generation Swift, 2024 onward"
+    },
+    {
+      "id": "maruti-suzuki-swift-zxi-amt-1-2-petrol",
+      "make": "Maruti Suzuki",
+      "model": "Swift",
+      "variant": "ZXi AMT · 1.2 petrol",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.marutisuzuki.com/arena/swift",
+      "edition": "Fourth-generation Swift, 2024 onward"
+    },
+    {
+      "id": "maruti-suzuki-swift-zxi-plus-mt-1-2-petrol",
+      "make": "Maruti Suzuki",
+      "model": "Swift",
+      "variant": "ZXi+ MT · 1.2 petrol",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.marutisuzuki.com/arena/swift",
+      "edition": "Fourth-generation Swift, 2024 onward"
+    },
+    {
+      "id": "maruti-suzuki-swift-zxi-plus-amt-1-2-petrol",
+      "make": "Maruti Suzuki",
+      "model": "Swift",
+      "variant": "ZXi+ AMT · 1.2 petrol",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.marutisuzuki.com/arena/swift",
+      "edition": "Fourth-generation Swift, 2024 onward"
+    },
+    {
+      "id": "maruti-suzuki-swift-vxi-s-cng-mt",
+      "make": "Maruti Suzuki",
+      "model": "Swift",
+      "variant": "VXi S-CNG MT",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://www.marutisuzuki.com/arena/swift",
+      "edition": "Fourth-generation Swift S-CNG"
+    },
+    {
+      "id": "maruti-suzuki-swift-zxi-s-cng-mt",
+      "make": "Maruti Suzuki",
+      "model": "Swift",
+      "variant": "ZXi S-CNG MT",
+      "category": "Car / SUV",
+      "energy": "CNG",
+      "supported_fuels": [
+        "PETROL",
+        "CNG"
+      ],
+      "connectors": [],
+      "range_km": 180,
+      "efficiency": 22,
+      "source": "https://www.marutisuzuki.com/arena/swift",
+      "edition": "Fourth-generation Swift S-CNG"
+    },
+    {
+      "id": "honda-cars-amaze-v-mt-1-2-petrol",
+      "make": "Honda Cars",
+      "model": "Amaze",
+      "variant": "V MT · 1.2 petrol",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.hondacarindia.com/honda-amaze/tech-specs",
+      "edition": "Third-generation Amaze"
+    },
+    {
+      "id": "honda-cars-amaze-v-cvt-1-2-petrol",
+      "make": "Honda Cars",
+      "model": "Amaze",
+      "variant": "V CVT · 1.2 petrol",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.hondacarindia.com/honda-amaze/tech-specs",
+      "edition": "Third-generation Amaze"
+    },
+    {
+      "id": "honda-cars-amaze-vx-mt-1-2-petrol",
+      "make": "Honda Cars",
+      "model": "Amaze",
+      "variant": "VX MT · 1.2 petrol",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.hondacarindia.com/honda-amaze/tech-specs",
+      "edition": "Third-generation Amaze"
+    },
+    {
+      "id": "honda-cars-amaze-vx-cvt-1-2-petrol",
+      "make": "Honda Cars",
+      "model": "Amaze",
+      "variant": "VX CVT · 1.2 petrol",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.hondacarindia.com/honda-amaze/tech-specs",
+      "edition": "Third-generation Amaze"
+    },
+    {
+      "id": "honda-cars-amaze-zx-mt-1-2-petrol",
+      "make": "Honda Cars",
+      "model": "Amaze",
+      "variant": "ZX MT · 1.2 petrol",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.hondacarindia.com/honda-amaze/tech-specs",
+      "edition": "Third-generation Amaze"
+    },
+    {
+      "id": "honda-cars-amaze-zx-cvt-1-2-petrol",
+      "make": "Honda Cars",
+      "model": "Amaze",
+      "variant": "ZX CVT · 1.2 petrol",
+      "category": "Car / SUV",
+      "energy": "PETROL",
+      "supported_fuels": [
+        "PETROL"
+      ],
+      "connectors": [],
+      "range_km": 400,
+      "efficiency": 15,
+      "source": "https://www.hondacarindia.com/honda-amaze/tech-specs",
+      "edition": "Third-generation Amaze"
+    }
+  ]
+}

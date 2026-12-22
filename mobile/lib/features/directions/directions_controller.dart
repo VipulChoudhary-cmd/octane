@@ -125,14 +125,32 @@ String routeDuration(double seconds) {
 class DirectionsRepository {
   DirectionsRepository(this.client);
   final ApiClient client;
+  final Map<String, LatLng> _tripTargets = {};
+  void registerTrip(String id, LatLng destination) =>
+      _tripTargets[id] = destination;
+  void unregisterTrip(String id) => _tripTargets.remove(id);
   Future<DrivingRoute> fetch(
     String stationId,
     GpsReading gps,
     CancelToken cancel,
   ) async {
+    final target = _tripTargets[stationId];
+    final origin = {'latitude': gps.latitude, 'longitude': gps.longitude};
     final response = await client.dio.post<Map<String, dynamic>>(
-      'stations/${Uri.encodeComponent(stationId)}/directions',
-      data: {'latitude': gps.latitude, 'longitude': gps.longitude},
+      target == null
+          ? 'stations/${Uri.encodeComponent(stationId)}/directions'
+          : 'directions/trip',
+      data:
+          target == null
+              ? origin
+              : {
+                'trip_id': stationId,
+                'origin': origin,
+                'destination': {
+                  'latitude': target.latitude,
+                  'longitude': target.longitude,
+                },
+              },
       cancelToken: cancel,
       options: Options(headers: {'Cache-Control': 'no-store'}),
     );

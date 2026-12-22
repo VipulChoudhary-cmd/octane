@@ -1,7 +1,7 @@
 name: octane
 description: "Octane - Crowdsourced Fuel Station Mapping & Availability Mobile Application"
 publish_to: "none"
-version: 0.3.9+21
+version: 0.4.0+22
 
 environment:
   sdk: ">=3.7.0 <4.0.0"
@@ -57,6 +57,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/vehicles/
     - assets/map_style/
     - assets/icons/
     - assets/fonts/OFL.txt

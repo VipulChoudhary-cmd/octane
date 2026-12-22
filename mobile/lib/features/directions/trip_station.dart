@@ -13,10 +13,13 @@ class TripStation {
     required this.routeFraction,
     required this.offsetMeters,
     required this.source,
+    this.fuelCategories = const [],
+    this.connectorCodes = const [],
   });
   final String id, name, brand, address, source;
   final LatLng point;
   final bool isFuel, isEv;
+  final List<String> fuelCategories, connectorCodes;
   final double routeFraction, offsetMeters;
   String get kind =>
       isFuel && isEv
@@ -71,7 +74,19 @@ class TripStation {
       routeFraction: number('route_fraction', 0, 1),
       offsetMeters: number('offset_m', 0, 1000.1),
       source: label('source', 32),
+      fuelCategories: _codes(json['fuel_categories'], 5),
+      connectorCodes: _codes(json['connector_codes'], 40),
     );
+  }
+
+  static List<String> _codes(dynamic value, int maximum) {
+    if (value == null) return const [];
+    if (value is! List ||
+        value.length > maximum ||
+        value.any((v) => v is! String || v.length > 64)) {
+      throw const FormatException('Invalid station compatibility');
+    }
+    return List<String>.unmodifiable(value);
   }
 }
 

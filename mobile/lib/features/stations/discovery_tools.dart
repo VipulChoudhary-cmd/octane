@@ -732,6 +732,12 @@ class PreferencePanel extends ConsumerWidget {
       const SizedBox(height: 16),
       Text('Application', style: Theme.of(context).textTheme.titleLarge),
       ListTile(
+        leading: const Icon(Icons.directions_car_outlined),
+        title: const Text('My Vehicle'),
+        subtitle: const Text('Saved vehicles · fuel & charging trip planner'),
+        onTap: () => context.push('/vehicles'),
+      ),
+      ListTile(
         leading: const Icon(Icons.star_outline_rounded),
         title: const Text('Favourites'),
         onTap:

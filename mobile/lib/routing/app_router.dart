@@ -15,6 +15,7 @@ import 'package:octane/features/stations/osm_attribution.dart';
 import 'package:octane/features/profile/contribution_history_screen.dart';
 import 'package:octane/features/profile/pending_uploads_screen.dart';
 import 'package:octane/features/admin/admin_screen.dart';
+import 'package:octane/features/vehicles/garage_screen.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
   debugLabel: 'root',
@@ -39,6 +40,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     navigatorKey: _rootNavigatorKey,
     initialLocation: '/map',
     routes: [
+      GoRoute(path: '/vehicles', builder: (_, __) => const GarageScreen()),
       GoRoute(path: '/dashboard', builder: (_, __) => const Dashboard()),
       GoRoute(
         path: '/admin',

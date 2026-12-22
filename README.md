@@ -1,7 +1,19 @@
-# Octane · Android v0.3.9
+# Octane · Android v0.4.0
 
-[Download the signed Android APK](https://github.com/VipulChoudhary-cmd/octane/releases/download/v0.3.9/Octane-Maharashtra-0.3.9-21.apk)
-· [Release notes and checksum](https://github.com/VipulChoudhary-cmd/octane/releases/tag/v0.3.9)
+[Download the signed Android APK](https://github.com/VipulChoudhary-cmd/octane/releases/download/v0.4.0/Octane-Maharashtra-0.4.0-22.apk)
+· [Release notes and checksum](https://github.com/VipulChoudhary-cmd/octane/releases/tag/v0.4.0)
+
+**My Vehicle & trip fuel / charging planner:** Select from **25 companies,
+129 India model families and 275 engine/battery variants**; save multiple vehicles
+and a default on this device. Pin a Maharashtra destination, enter the current
+fuel/battery level and plan mapped matching stops with reserve margins,
+alternatives, estimated energy and optional price-based trip cost. Range updates
+with navigation progress. Stop directions preserve the original destination.
+The catalogue works offline; route calculation uses the existing free service.
+Mileage/range defaults are editable planning assumptions. Unknown fuel types,
+connectors, road access or live availability are not invented. No paid API or AI
+service is required. Open the car icon on the map or Profile → My Vehicle.
+See [behaviour, sources, limits and verification](docs/MY_VEHICLE_TRIP_PLANNER.md).
 
 **Browse the map during navigation:** Drag and pinch the map freely. Touching
 it stops camera-follow while GPS, voice guidance and rerouting continue. Tap
