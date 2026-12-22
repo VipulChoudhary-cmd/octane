@@ -86,6 +86,24 @@ an open sheet during reroute, and 320 dp/double-text scrolling.
 
 **453 backend tests and 208 Flutter tests passed.** Static analysis has no errors
 or warnings; informational style/deprecation notices remain. Live checks and
-signed APK verification are recorded after the release build. Native-map/GPS installation and road-navigation testing
+signed APK verification are recorded below. Native-map/GPS installation and road-navigation testing
 on a physical Android phone remain pending. No held EV-directory candidates or
 synthetic stations are imported into production by this change.
+
+The production deploy of source `34016248c8e8a7f750020b251f51d81a0e3c45a0`
+became live as `dep-dcl0u4nlot8c73cvkmqg`. A read-only route calculation between
+public Nerul/Pune locations returned HTTP 200, 131,458.2 m of road route,
+2,533 geometry points, 57 instructions and **94 mapped trip points**: 69 fuel and
+25 EV points, with no dual point in that sample. The response was 89,617 bytes,
+not truncated, correctly ordered, excluded the destination/withdrawn IDs and
+retained `private, no-store`. Readiness returned 200 and public coverage stayed
+at 1,873 locations / 450 EV points. No synthetic user content was published.
+
+Signed APK **v0.3.8+20**, 95,646,890 bytes, SHA-256:
+`66bfbe2d7a4e1d84a9ea78e0ba7603d73ed2ddd70727fde70cb24deec63c3055`.
+Certificate SHA-256 remains
+`49c0752b2fe2853e7ddcf5311d512c87aad1be4545468333b18eb9ac3ec888ab`.
+Signature, matching certificate, package/version, non-debuggable status,
+unchanged permissions and 16 KB ZIP alignment passed. This APK updates newly
+signed v0.3.0–v0.3.7 directly; the original Phase15 APK still needs a one-time
+uninstall because its original signing key is unavailable.
