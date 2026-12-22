@@ -13,6 +13,7 @@ import 'package:octane/features/stations/station.dart';
 import 'package:octane/features/directions/trip_station.dart';
 import 'package:octane/features/directions/trip_stations.dart';
 import 'package:octane/features/stations/osm_attribution.dart';
+import 'package:octane/features/directions/navigation_map_camera.dart';
 
 typedef DirectionsMapBuilder = Widget Function(DrivingRoute route);
 final directionsMapBuilderProvider = Provider<DirectionsMapBuilder>(
@@ -413,7 +414,8 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
   final Map<String, TripStation> _stopByMarker = {};
   DrivingRoute? _markedRoute;
   String _markedIds = '';
-  bool _updatingMarker = false, _pendingMarker = false, _follow = true;
+  bool _updatingMarker = false, _pendingMarker = false;
+  final _camera = NavigationMapCamera();
   bool _ready = false, _drawing = false, _pending = false, _failed = false;
   @override
   void didUpdateWidget(covariant _RouteMap oldWidget) {
@@ -470,32 +472,11 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
           ),
         );
         if (!mounted || map != _map) return;
-        final points = [...route.points, route.origin, route.destination];
-        double minLat = points.first.latitude, maxLat = minLat;
-        double minLon = points.first.longitude, maxLon = minLon;
-        for (final point in points) {
-          minLat = math.min(minLat, point.latitude);
-          maxLat = math.max(maxLat, point.latitude);
-          minLon = math.min(minLon, point.longitude);
-          maxLon = math.max(maxLon, point.longitude);
-        }
-        if (maxLat - minLat < .0001 && maxLon - minLon < .0001) {
-          await map.animateCamera(
-            CameraUpdate.newLatLngZoom(route.destination, 16),
-          );
-        } else {
-          await map.animateCamera(
-            CameraUpdate.newLatLngBounds(
-              LatLngBounds(
-                southwest: LatLng(minLat, minLon),
-                northeast: LatLng(maxLat, maxLon),
-              ),
-              left: 36,
-              top: 36,
-              right: 36,
-              bottom: 36,
-            ),
-          );
+        final navigation = ref.read(navigationProvider(route.stationId));
+        if (_camera.takeInitialFit(
+          navigating: navigation.phase != NavigationPhase.idle,
+        )) {
+          await _fitRoute();
         }
       } while (_pending && mounted);
       if (mounted) setState(() => _failed = false);
@@ -505,6 +486,47 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
       _drawing = false;
       if (mounted) unawaited(_updatePosition());
     }
+  }
+
+  Future<void> _fitRoute() async {
+    final map = _map;
+    if (map == null || !_ready || !mounted) return;
+    final route = widget.route;
+    try {
+      final points = [...route.points, route.origin, route.destination];
+      double minLat = points.first.latitude, maxLat = minLat;
+      double minLon = points.first.longitude, maxLon = minLon;
+      for (final point in points) {
+        minLat = math.min(minLat, point.latitude);
+        maxLat = math.max(maxLat, point.latitude);
+        minLon = math.min(minLon, point.longitude);
+        maxLon = math.max(maxLon, point.longitude);
+      }
+      if (maxLat - minLat < .0001 && maxLon - minLon < .0001) {
+        await map.animateCamera(
+          CameraUpdate.newLatLngZoom(route.destination, 16),
+        );
+      } else {
+        await map.animateCamera(
+          CameraUpdate.newLatLngBounds(
+            LatLngBounds(
+              southwest: LatLng(minLat, minLon),
+              northeast: LatLng(maxLat, maxLon),
+            ),
+            left: 36,
+            top: 36,
+            right: 36,
+            bottom: 36,
+          ),
+        );
+      }
+    } catch (_) {
+      // Camera failure must not stop route drawing or guidance.
+    }
+  }
+
+  void _browseMap() {
+    if (_camera.following && mounted) setState(_camera.browse);
   }
 
   Future<void> _updatePosition() async {
@@ -541,9 +563,8 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
           await _map!.updateCircle(_liveMarker!, options);
         }
         if (!mounted) return;
-        if (_follow && !state.guidanceHeld) {
-          await _map!.moveCamera(CameraUpdate.newLatLngZoom(position, 16));
-        }
+        final update = _camera.forPosition(state);
+        if (update != null) await _map!.moveCamera(update);
       } while (_pendingMarker && mounted);
     } catch (_) {
       /* Route measurements and guidance remain usable. */
@@ -605,6 +626,8 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
   Widget build(BuildContext context) {
     final navigation = ref.watch(navigationProvider(widget.route.stationId));
     ref.listen(navigationProvider(widget.route.stationId), (previous, next) {
+      if (previous?.running != true && next.running)
+        _camera.follow(navigationStarted: true);
       if (previous?.position != next.position ||
           previous?.phase != next.phase ||
           previous?.progressFraction != next.progressFraction ||
@@ -615,24 +638,32 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        MapLibreMap(
-          styleString: EnvConfig.mapStyleUrl,
-          initialCameraPosition: CameraPosition(
-            target: widget.route.destination,
-            zoom: 12,
+        NavigationMapTouchRegion(
+          onBrowse: _browseMap,
+          child: MapLibreMap(
+            gestureRecognizers: navigationMapGestures(),
+            scrollGesturesEnabled: true,
+            zoomGesturesEnabled: true,
+            rotateGesturesEnabled: true,
+            tiltGesturesEnabled: true,
+            styleString: EnvConfig.mapStyleUrl,
+            initialCameraPosition: CameraPosition(
+              target: widget.route.destination,
+              zoom: 12,
+            ),
+            onMapCreated: (map) {
+              _map?.onCircleTapped.remove(_onTripStationTapped);
+              _map = map;
+              map.onCircleTapped.add(_onTripStationTapped);
+              _ready = false;
+            },
+            onStyleLoadedCallback: () {
+              _ready = true;
+              unawaited(_draw());
+            },
+            compassEnabled: true,
+            attributionButtonPosition: AttributionButtonPosition.bottomRight,
           ),
-          onMapCreated: (map) {
-            _map?.onCircleTapped.remove(_onTripStationTapped);
-            _map = map;
-            map.onCircleTapped.add(_onTripStationTapped);
-            _ready = false;
-          },
-          onStyleLoadedCallback: () {
-            _ready = true;
-            unawaited(_draw());
-          },
-          compassEnabled: true,
-          attributionButtonPosition: AttributionButtonPosition.bottomRight,
         ),
         const Positioned(
           left: 8,
@@ -667,8 +698,8 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
             onPressed:
                 _ready
                     ? () {
-                      setState(() => _follow = false);
-                      unawaited(_draw());
+                      setState(_camera.browse);
+                      unawaited(_fitRoute());
                     }
                     : null,
             child: const Icon(Icons.fit_screen),
@@ -678,15 +709,27 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
           Positioned(
             top: 64,
             right: 8,
-            child: FloatingActionButton.small(
-              heroTag: null,
-              tooltip: 'Follow my position',
-              onPressed: () {
-                setState(() => _follow = true);
-                unawaited(_updatePosition());
-              },
-              child: const Icon(Icons.my_location),
-            ),
+            child:
+                _camera.following
+                    ? FloatingActionButton.small(
+                      heroTag: null,
+                      tooltip: 'Following your position',
+                      onPressed: () {
+                        setState(() => _camera.follow());
+                        unawaited(_updatePosition());
+                      },
+                      child: const Icon(Icons.gps_fixed),
+                    )
+                    : FloatingActionButton.extended(
+                      heroTag: null,
+                      tooltip: 'Recenter and follow my position',
+                      onPressed: () {
+                        setState(() => _camera.follow());
+                        unawaited(_updatePosition());
+                      },
+                      icon: const Icon(Icons.my_location),
+                      label: const Text('Recenter'),
+                    ),
           ),
         if (_failed)
           Positioned(
