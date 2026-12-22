@@ -24,6 +24,7 @@ import 'package:octane/features/stations/discovery_format.dart';
 import 'package:octane/features/stations/history.dart';
 import 'package:octane/features/stations/station_facilities.dart';
 import 'package:octane/features/stations/ev_charging.dart';
+import 'package:octane/features/stations/crowd_level.dart';
 
 Future<void> showStationDetails(
   BuildContext context,
@@ -948,6 +949,7 @@ class _StationDetailsState extends ConsumerState<_StationDetails> {
                   data: (data) => EvChargingDetails(station: data.station),
                   orElse: () => EvChargingDetails(station: _station),
                 ),
+            CrowdLevelPanel(station: _station),
             ref
                 .watch(stationDetailsProvider(_station.id))
                 .when(

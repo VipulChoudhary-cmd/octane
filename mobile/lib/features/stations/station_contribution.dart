@@ -38,7 +38,7 @@ class StationCreationPolicy {
       return 'GPS accuracy must be ${maxGpsAccuracy.toStringAsFixed(0)} m or better. Move to an open area and refresh GPS.';
     }
     if (!contains(latitude, longitude)) {
-      return 'Select a station inside the supported Navi Mumbai development boundary.';
+      return 'Select a station inside the supported Maharashtra service area.';
     }
     return null;
   }

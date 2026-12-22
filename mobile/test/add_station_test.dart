@@ -637,7 +637,7 @@ void main() {
     );
     expect(
       _catalog.policy.locationError(gps, 19.1, 73.025),
-      contains('boundary'),
+      contains('Maharashtra'),
     );
   });
 

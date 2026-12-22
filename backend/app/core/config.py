@@ -68,8 +68,8 @@ class Settings(BaseSettings):
     STATION_MAX_EFFECTIVE_DISTANCE_M: float = Field(default=150.0, gt=0, allow_inf_nan=False)
     STATION_DUPLICATE_STRONG_M: float = Field(default=30.0, gt=0, allow_inf_nan=False)
     STATION_DUPLICATE_REVIEW_M: float = Field(default=100.0, gt=0, allow_inf_nan=False)
-    # Approximate development rectangle, NOT an administrative boundary.
-    # Maharashtra service envelope. OSM imports use the state administrative area.
+    # Maharashtra-wide service envelope, not an administrative boundary.
+    # OSM imports use the state administrative area.
     STATION_SCOPE_SOUTH: float = Field(default=MAHARASHTRA_BOUNDS[0], ge=-90, le=90, allow_inf_nan=False)
     STATION_SCOPE_NORTH: float = Field(default=MAHARASHTRA_BOUNDS[2], ge=-90, le=90, allow_inf_nan=False)
     STATION_SCOPE_WEST: float = Field(default=MAHARASHTRA_BOUNDS[1], ge=-180, le=180, allow_inf_nan=False)

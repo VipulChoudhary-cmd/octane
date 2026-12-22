@@ -8,6 +8,7 @@ import 'package:octane/features/map/map_screen.dart';
 import 'package:octane/features/profile/profile_screen.dart';
 import 'package:octane/features/stations/add_station_screen.dart';
 import 'package:octane/features/stations/nearby_screen.dart';
+import 'package:octane/features/stations/discovery_tools.dart';
 import 'package:octane/features/stations/station_details_screen.dart';
 import 'package:octane/features/stations/station.dart';
 import 'package:octane/features/stations/osm_attribution.dart';
@@ -111,6 +112,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const AddStationScreen(),
           ),
           GoRoute(
+            path: '/favourites',
+            builder: (_, __) => const FavouritesScreen(),
+          ),
+          GoRoute(
             path: '/profile',
             builder: (context, state) => const ProfileScreen(),
             routes: [
@@ -165,6 +170,11 @@ class ScaffoldWithBottomNavBar extends StatelessWidget {
                 label: 'Nearby',
               ),
               NavigationDestination(
+                icon: Icon(Icons.favorite_border_rounded),
+                selectedIcon: Icon(Icons.favorite_rounded),
+                label: 'Favourites',
+              ),
+              NavigationDestination(
                 icon: Icon(Icons.add_circle_outline),
                 selectedIcon: Icon(Icons.add_circle_rounded),
                 label: 'Add',
@@ -185,8 +195,9 @@ class ScaffoldWithBottomNavBar extends StatelessWidget {
     final String location = GoRouterState.of(context).uri.path;
     if (location.startsWith('/map')) return 0;
     if (location.startsWith('/nearby')) return 1;
-    if (location.startsWith('/add')) return 2;
-    if (location.startsWith('/profile')) return 3;
+    if (location.startsWith('/favourites')) return 2;
+    if (location.startsWith('/add')) return 3;
+    if (location.startsWith('/profile')) return 4;
     return 0;
   }
 
@@ -199,9 +210,12 @@ class ScaffoldWithBottomNavBar extends StatelessWidget {
         GoRouter.of(context).go('/nearby');
         break;
       case 2:
-        GoRouter.of(context).go('/add');
+        GoRouter.of(context).go('/favourites');
         break;
       case 3:
+        GoRouter.of(context).go('/add');
+        break;
+      case 4:
         GoRouter.of(context).go('/profile');
         break;
     }

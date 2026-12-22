@@ -18,5 +18,7 @@ __all__ = [
     "AvailabilityReportItem",
     "Image",
     "OsmStationSource",
+    "CrowdReport",
 ]
 from app.models.reliability import ContributionReceipt, FuelSuggestion, ModerationAudit
+from app.models.crowd_report import CrowdReport

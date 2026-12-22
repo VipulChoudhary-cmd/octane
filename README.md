@@ -1,7 +1,14 @@
-# Octane · Android v0.3.6
+# Octane · Android v0.3.7
 
-[Download the signed Android APK](https://github.com/VipulChoudhary-cmd/octane/releases/download/v0.3.6/Octane-Maharashtra-0.3.6-18.apk)
-· [Release notes and checksum](https://github.com/VipulChoudhary-cmd/octane/releases/tag/v0.3.6)
+[Download the signed Android APK](https://github.com/VipulChoudhary-cmd/octane/releases/download/v0.3.7/Octane-Maharashtra-0.3.7-19.apk)
+· [Release notes and checksum](https://github.com/VipulChoudhary-cmd/octane/releases/tag/v0.3.7)
+
+**Crowd reports and favourites:** Report Low, Moderate or Busy from a station's
+map popup or details. Crowd reports expire after **1 hour** and require sign-in
+and nearby GPS. Heart buttons and a dedicated **Favourites** tab provide saved
+stations and directions, with existing favourites preserved on the device.
+Station contribution wording and the live policy cover **Maharashtra**.
+See [behavior, free deployment and verification](docs/CROWD_FAVOURITES.md).
 
 **EV charging across Maharashtra:** Production has **450 mapped EV locations**
 within **1,873 public active locations**, up from 66 EV locations. Free licensed
@@ -46,7 +53,7 @@ The existing free map/cloud services are retained. Production now has **1,474
 active fuel/charging locations**, including **1,423 new unverified OSM additions**
 across Maharashtra. **271 overlapping source records** remain for review.
 Existing stations, reports and photos were preserved. The backend and dataset
-are live. The signed v0.3.6 Android update is available above and uses the new
+are live. The signed v0.3.7 Android update is available above and uses the new
 release signing identity documented in the facility release notes. Earlier
 checkpoints below retain their historical counts.
 

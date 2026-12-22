@@ -465,6 +465,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
                     icon: const Icon(Icons.info_outline),
                     label: const Text('Open station details'),
                   ),
+                  FavouriteButton(station.id, station: station),
                   TextButton.icon(
                     onPressed: () => _viewOnMap(station),
                     icon: const Icon(Icons.map_outlined),

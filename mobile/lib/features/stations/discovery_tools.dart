@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -40,8 +41,14 @@ final initialFuelsProvider = Provider((ref) {
   return _read('auto.$key').isEmpty ? <String>[] : _read('fuels.$key');
 });
 final _favorites = StateProvider(
-  (ref) => _read('stars.${ref.watch(_account)}'),
+  (ref) =>
+      _read('stars.${ref.watch(_account)}')
+          .where((id) => !excludedDirectoryStationIds.contains(id))
+          .take(500)
+          .toList(),
 );
+final favouriteStationIdsProvider = _favorites;
+final _savingFavourite = StateProvider((ref) => false);
 final _hide = StateProvider(
   (ref) => readSetting('hide.${ref.watch(_account)}') == 'on',
 );
@@ -181,7 +188,7 @@ class DiscoveryTools extends ConsumerWidget {
                                 nav.pop();
                                 nav.push(
                                   MaterialPageRoute<void>(
-                                    builder: (_) => const _Favourites(),
+                                    builder: (_) => const FavouritesScreen(),
                                   ),
                                 );
                               },
@@ -317,7 +324,7 @@ class StationActions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => Wrap(
     children: [
-      _Star(station.id),
+      FavouriteButton(station.id, station: station),
       TextButton.icon(
         onPressed: () => directions(context, station),
         icon: const Icon(Icons.directions_rounded),
@@ -327,33 +334,78 @@ class StationActions extends ConsumerWidget {
   );
 }
 
-class _Star extends ConsumerWidget {
-  const _Star(this.id);
+class FavouriteButton extends ConsumerWidget {
+  const FavouriteButton(this.id, {this.station, super.key});
   final String id;
+  final FuelStation? station;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ids = ref.watch(_favorites);
     final saved = ids.contains(id);
     return IconButton(
       tooltip: saved ? 'Remove favourite' : 'Add favourite',
-      icon: Icon(saved ? Icons.star_rounded : Icons.star_outline_rounded),
-      onPressed: () async {
-        final next = saved ? ([...ids]..remove(id)) : [...ids, id];
-        ref.read(_favorites.notifier).state = next;
-        if (await _store?.setStringList('stars.${ref.read(_account)}', next) !=
-                true &&
-            context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Could not save favourites')),
-          );
-        }
-      },
+      isSelected: saved,
+      icon: Icon(
+        saved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+      ),
+      onPressed:
+          ref.watch(_savingFavourite) ||
+                  excludedDirectoryStationIds.contains(id)
+              ? null
+              : () async {
+                if (ref.read(_savingFavourite)) return;
+                if (!saved && ids.length >= 500) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Remove a favourite before saving another (500 maximum).',
+                      ),
+                    ),
+                  );
+                  return;
+                }
+                final account = ref.read(_account);
+                final idsController = ref.read(_favorites.notifier);
+                final busyController = ref.read(_savingFavourite.notifier);
+                final next = saved ? ([...ids]..remove(id)) : [...ids, id];
+                ref.read(_savingFavourite.notifier).state = true;
+                ref.read(_favorites.notifier).state = next;
+                bool success = false;
+                try {
+                  success =
+                      await _store?.setStringList('stars.$account', next) ==
+                      true;
+                  if (success && !saved && station != null) {
+                    await _store?.setString(
+                      'star-info.$account.$id',
+                      jsonEncode({
+                        'name': station!.name,
+                        'address': station!.address,
+                      }),
+                    );
+                  } else if (success && saved) {
+                    await _store?.remove('star-info.$account.$id');
+                  }
+                } catch (_) {
+                  // The id-list write determines whether the favourite was saved.
+                } finally {
+                  if (idsController.mounted && !success) {
+                    idsController.state = ids;
+                  }
+                  if (busyController.mounted) busyController.state = false;
+                }
+                if (!success && context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Could not save favourites')),
+                  );
+                }
+              },
     );
   }
 }
 
-class _Favourites extends ConsumerWidget {
-  const _Favourites();
+class FavouritesScreen extends ConsumerWidget {
+  const FavouritesScreen({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ids = ref.watch(_favorites);
@@ -371,7 +423,14 @@ class _Favourites extends ConsumerWidget {
       ),
       body:
           ids.isEmpty
-              ? const Center(child: Text('Star a station to save it here.'))
+              ? const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Text(
+                    'Tap the heart on a station to save it here. Favourites stay on this device for your current account.',
+                  ),
+                ),
+              )
               : ListView.builder(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
                 itemCount: ids.length,
@@ -382,11 +441,20 @@ class _Favourites extends ConsumerWidget {
                         return ref
                             .watch(stationDetailsProvider(id))
                             .when(
-                              loading: () => const LinearProgressIndicator(),
+                              loading:
+                                  () => const SizedBox(
+                                    height: 140,
+                                    child: Center(
+                                      child: CircularProgressIndicator(),
+                                    ),
+                                  ),
                               error:
                                   (_, __) => ListTile(
-                                    title: const Text('Station unavailable'),
-                                    trailing: _Star(id),
+                                    title: Text(_savedName(ref, id)),
+                                    subtitle: const Text(
+                                      'Station could not be refreshed. Connect and retry.',
+                                    ),
+                                    trailing: FavouriteButton(id),
                                   ),
                               data: (data) {
                                 final s = data.station;
@@ -438,6 +506,19 @@ class _Favourites extends ConsumerWidget {
                     ),
               ),
     );
+  }
+}
+
+String _savedName(WidgetRef ref, String id) {
+  try {
+    return (jsonDecode(
+                  readSetting('star-info.${ref.read(_account)}.$id') ?? '{}',
+                )
+                as Map)['name']
+            as String? ??
+        'Saved station';
+  } catch (_) {
+    return 'Saved station';
   }
 }
 
@@ -656,7 +737,7 @@ class PreferencePanel extends ConsumerWidget {
         onTap:
             () => Navigator.push(
               context,
-              MaterialPageRoute<void>(builder: (_) => const _Favourites()),
+              MaterialPageRoute<void>(builder: (_) => const FavouritesScreen()),
             ),
       ),
       const ListTile(
