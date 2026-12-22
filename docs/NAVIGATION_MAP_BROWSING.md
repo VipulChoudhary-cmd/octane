@@ -37,3 +37,16 @@ tests also confirm that drags outside the map can still scroll the page.
 **214 Flutter tests passed.** Signed-APK checks are recorded below after the build.
 Static analysis has no errors or warnings; informational notices remain. Actual
 handset map gestures and driving acceptance still need physical-device testing.
+
+## Signed APK
+
+Version **0.3.9+21**, 95,679,658 bytes, SHA-256:
+`de5e0004cd2cd91b9b5f24f5e22c3f5f87022dc341702c5b3eaee4741dbbd32a`.
+Release certificate SHA-256 is unchanged:
+`49c0752b2fe2853e7ddcf5311d512c87aad1be4545468333b18eb9ac3ec888ab`.
+Signature, package/version, non-debuggable status, unchanged permissions and
+16 KB ZIP alignment passed. The APK includes the new Recenter/follow controls
+and retains the existing navigation, fuel/EV points, favourites and crowd UI.
+Mobile source was built from `06873448e05a2ff9e2ff93e0c49062d2cd798a62`.
+The original Phase15 signing identity is still incompatible and requires its
+one-time uninstall; newly signed v0.3.0–v0.3.8 installations update directly.
