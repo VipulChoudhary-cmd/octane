@@ -1,5 +1,6 @@
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:octane/features/stations/station.dart';
+import 'package:octane/features/vehicles/trip_cost.dart' show EnergyRate;
 
 class TripStation {
   const TripStation({
@@ -15,11 +16,13 @@ class TripStation {
     required this.source,
     this.fuelCategories = const [],
     this.connectorCodes = const [],
+    this.chargingPrice,
   });
   final String id, name, brand, address, source;
   final LatLng point;
   final bool isFuel, isEv;
   final List<String> fuelCategories, connectorCodes;
+  final EnergyRate? chargingPrice;
   final double routeFraction, offsetMeters;
   String get kind =>
       isFuel && isEv
@@ -76,6 +79,7 @@ class TripStation {
       source: label('source', 32),
       fuelCategories: _codes(json['fuel_categories'], 5),
       connectorCodes: _codes(json['connector_codes'], 40),
+      chargingPrice: EnergyRate.station(json['charging_price']),
     );
   }
 

@@ -16,6 +16,8 @@ import 'package:octane/features/vehicles/trip_energy_controller.dart';
 import 'package:octane/features/vehicles/vehicle.dart';
 import 'package:octane/features/places/place_search_screen.dart';
 import 'package:octane/features/directions/trip_destination.dart';
+import 'package:octane/features/vehicles/trip_cost.dart';
+import 'package:octane/features/vehicles/trip_cost_widgets.dart';
 
 final tripDestinationMapBuilderProvider = Provider<StationLocationMapBuilder>(
   (ref) =>
@@ -305,6 +307,20 @@ class _TripEnergyScreenState extends ConsumerState<TripEnergyScreen> {
               targetPercent: session.targetPercent,
             )
             : null;
+    final prices =
+        ref.watch(energyPriceBookProvider).valueOrNull ??
+        EnergyPriceBook(const []);
+    final cost =
+        plan == null
+            ? null
+            : estimateTripCost(
+              plan: plan,
+              vehicle: vehicle,
+              spec: spec,
+              origin: nav.position ?? route.origin,
+              book: prices,
+              override: session!.price,
+            );
     return Scaffold(
       appBar: AppBar(title: const Text('Trip fuel & charging')),
       body: ListView(
@@ -358,17 +374,39 @@ class _TripEnergyScreenState extends ConsumerState<TripEnergyScreen> {
                   _applied = false;
                 }),
           ),
-          TextField(
-            controller: _price,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            onChanged: (_) => setState(() => _applied = false),
-            decoration: InputDecoration(
-              labelText: 'Your expected price (optional)',
-              prefixText: '₹ ',
-              suffixText: '/${energyUnit(spec.energy)}',
-              helperText:
-                  'Used for a budget estimate; no live station prices are assumed.',
+          EnergyRateView(
+            rate: prices.forPoint(spec.energy, nav.position ?? route.origin),
+            unit: energyUnit(spec.energy),
+          ),
+          if (['unavailable', 'partial'].contains(prices.status))
+            const Text(
+              'Some price sources could not refresh. Dated references and estimated rates remain available.',
             ),
+          TextButton.icon(
+            onPressed: () => ref.invalidate(energyPriceBookProvider),
+            icon: const Icon(Icons.refresh),
+            label: const Text('Refresh reference rates'),
+          ),
+          ExpansionTile(
+            title: const Text('Edit price (optional)'),
+            subtitle: const Text('Leave blank to use automatic rates'),
+            children: [
+              TextField(
+                key: const Key('trip-price-override'),
+                controller: _price,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                onChanged: (_) => setState(() => _applied = false),
+                decoration: InputDecoration(
+                  labelText: 'Your price override (optional)',
+                  prefixText: '₹ ',
+                  suffixText: '/${energyUnit(spec.energy)}',
+                  helperText:
+                      'Applied to all trip energy. Clear to return to automatic rates.',
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 16),
           FilledButton.icon(
@@ -465,9 +503,12 @@ class _TripEnergyScreenState extends ConsumerState<TripEnergyScreen> {
             Text(
               'Estimated trip energy: ${plan.consumptionUnits.toStringAsFixed(1)} ${energyUnit(spec.energy)}',
             ),
-            if (session.price != null)
-              Text(
-                'Estimated energy cost: ₹${(plan.consumptionUnits * session.price!).toStringAsFixed(0)}',
+            if (cost != null)
+              TripCostView(
+                cost: cost,
+                unit: energyUnit(spec.energy),
+                electric: spec.electric,
+                complete: plan.complete,
               ),
             const Text(
               'Energy cost excludes tolls, parking and operator session fees. Charging time is not estimated without a verified charging curve and charger power.',
@@ -479,6 +520,7 @@ class _TripEnergyScreenState extends ConsumerState<TripEnergyScreen> {
                 spec: spec,
                 vehicle: vehicle,
                 route: route,
+                cost: cost?.stops[i],
               ),
             const SizedBox(height: 16),
             const Text(
@@ -503,12 +545,14 @@ class _StopCard extends ConsumerWidget {
     required this.spec,
     required this.vehicle,
     required this.route,
+    this.cost,
   });
   final EnergyStop stop;
   final int number;
   final VehicleSpec spec;
   final SavedVehicle vehicle;
   final DrivingRoute route;
+  final StopCost? cost;
   Future<void> navigate(
     BuildContext context,
     WidgetRef ref,
@@ -563,6 +607,15 @@ class _StopCard extends ConsumerWidget {
           const Text(
             'Check actual tank / battery capacity before topping up. Road access is checked when you request directions.',
           ),
+          if (cost != null) ...[
+            Text(
+              'Estimated top-up cost: ${costRange(cost!.amount, cost!.low, cost!.high)}',
+            ),
+            Text(
+              '${cost!.units.toStringAsFixed(1)} ${energyUnit(spec.energy)} ${spec.electric ? 'including charging allowance' : 'to buy'}',
+            ),
+            EnergyRateView(rate: cost!.rate, unit: energyUnit(spec.energy)),
+          ],
           TextButton.icon(
             onPressed: () => navigate(context, ref, stop.station),
             icon: const Icon(Icons.directions),

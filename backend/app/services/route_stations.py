@@ -7,6 +7,7 @@ from app.services.ev_charging import ev_sql, clean, charging_metadata, positive
 from app.services.external_ev import public_directory_sql
 from app.services.station_discovery import utc_now
 from app.services.directions import pair_distance
+from app.services.energy_prices import charging_price
 
 MAX_STOPS = 2000
 CORRIDOR_M = 1000
@@ -86,7 +87,10 @@ def planning_metadata(tags, categories, station_id):
     if charging['is_ev']:
         fuels.add('ELECTRIC')
     codes = sorted({c['code'] for c in (charging['charging'] or {}).get('connectors', [])})
-    return dict(fuel_categories=sorted(fuels), connector_codes=codes)
+    result = dict(fuel_categories=sorted(fuels), connector_codes=codes)
+    price = charging_price(charging['charging'])
+    if price is not None: result['charging_price'] = price
+    return result
 
 
 def measured_geometry(points):

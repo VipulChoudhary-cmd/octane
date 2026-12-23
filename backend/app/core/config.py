@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "Octane Fuel Platform"
     ENVIRONMENT: Literal["development", "test", "production"] = "development"
     DEBUG: bool = True
+    ENERGY_PRICE_REFRESH_ENABLED: bool = True
     PLACE_SEARCH_ENABLED: bool = False
     PLACE_SEARCH_PHOTON_URL: str = 'https://photon.komoot.io/api/'
     API_V1_STR: str = "/api/v1"

@@ -1,7 +1,16 @@
-# Octane · Android v0.4.1
+# Octane · Android v0.4.2
 
-[Download the signed Android APK](https://github.com/VipulChoudhary-cmd/octane/releases/download/v0.4.1/Octane-Maharashtra-0.4.1-23.apk)
-· [Release notes and checksum](https://github.com/VipulChoudhary-cmd/octane/releases/tag/v0.4.1)
+[Download the signed Android APK](https://github.com/VipulChoudhary-cmd/octane/releases/download/v0.4.2/Octane-Maharashtra-0.4.2-24.apk)
+· [Release notes and checksum](https://github.com/VipulChoudhary-cmd/octane/releases/tag/v0.4.2)
+
+**Automatic trip cost estimates:** Plan without entering a price. Dated official
+Mumbai petrol/diesel and selected Maharashtra CNG area references, plus usable
+published EV tariffs, feed an energy budget with clearly labelled fallback rates.
+See trip energy value, a planning range and separate per-stop purchases. EV
+budgets include a stated 10% charging-loss allowance. Prices can be overridden;
+offline references remain available. Shared refresh uses the existing free
+backend, with no paid API or AI service. These are estimates, not live quotes.
+See [sources, selection rules, calculation and limits](docs/AUTOMATIC_TRIP_COSTS.md).
 
 **Location search with suggestions:** Search Maharashtra cities, localities,
 addresses or landmarks, then choose **View on map**, **Find nearby stations**, or

@@ -2,6 +2,7 @@
 import uuid
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
+from app.schemas.energy_prices import ChargingPrice
 
 
 class DirectionsOrigin(BaseModel):
@@ -40,6 +41,7 @@ class TripStation(BaseModel):
     offset_m: float = Field(ge=0, le=1000.1, allow_inf_nan=False)
     fuel_categories: list[str] = Field(default_factory=list, max_length=5)
     connector_codes: list[str] = Field(default_factory=list, max_length=40)
+    charging_price: ChargingPrice | None = None
 
 
 class RouteStations(BaseModel):
