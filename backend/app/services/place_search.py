@@ -22,6 +22,7 @@ from app.schemas.place_search import PlaceSuggestion, PlaceSearchResponse
 
 logging.getLogger('httpx').setLevel(logging.WARNING)
 logging.getLogger('httpcore').setLevel(logging.WARNING)
+logger = logging.getLogger(__name__)
 GATE_KEY = 0x4F435450
 _cache = OrderedDict()
 _dispatches = deque()
@@ -149,7 +150,8 @@ async def search_places(db, query):
         return fallback('limited', 3600)
     try:
         acquired = await db.scalar(text('SELECT pg_try_advisory_xact_lock(:key)'), {'key': GATE_KEY})
-    except SQLAlchemyError:
+    except SQLAlchemyError as error:
+        logger.warning('Place search gate unavailable (%s)', type(error).__name__)
         return fallback('unavailable', 15)
     if not acquired:
         return fallback('busy', 3)
@@ -170,6 +172,8 @@ async def search_places(db, query):
             _cache.popitem(last=False)
         return PlaceSearchResponse(items=combined, status='ok')
     except (httpx.HTTPError, ValueError, RuntimeError) as error:
+        status = error.response.status_code if isinstance(error, httpx.HTTPStatusError) else None
+        logger.warning('Place search upstream unavailable (%s, status=%s)', type(error).__name__, status)
         busy = isinstance(error, RuntimeError)
         _cooldown_until = time.monotonic() + (60 if busy else 15)
         return fallback('busy' if busy else 'unavailable', 60 if busy else 15)

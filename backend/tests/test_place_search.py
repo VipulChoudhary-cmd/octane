@@ -101,11 +101,12 @@ async def test_cache_and_budget_keep_photon_usage_occasional(monkeypatch):
     assert limited.status=='limited' and limited.items and len(calls)==1
 
 
-async def test_provider_failure_returns_offline_results_and_sets_cooldown(monkeypatch):
+async def test_provider_failure_returns_offline_results_and_sets_cooldown(monkeypatch, caplog):
     async def fail(q):raise RuntimeError('busy')
     monkeypatch.setattr(search,'fetch_photon',fail)
     result=await search.search_places(Database(),'Pune')
     assert result.status=='busy' and result.items and search._cooldown_until>time.monotonic()
+    assert 'RuntimeError' in caplog.text and 'Pune' not in caplog.text
 
 
 async def test_api_is_private_and_does_not_persist_a_search_or_station(station_api,monkeypatch):
