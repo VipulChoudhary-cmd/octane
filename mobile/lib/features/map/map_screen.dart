@@ -25,6 +25,8 @@ import 'package:octane/features/stations/history.dart';
 import 'package:octane/features/stations/station_facilities.dart';
 import 'package:octane/features/stations/ev_charging.dart';
 import 'package:octane/features/stations/crowd_level.dart';
+import 'package:octane/features/places/place.dart';
+import 'package:octane/features/places/place_search_screen.dart';
 
 Future<void> showStationDetails(
   BuildContext context,
@@ -129,6 +131,23 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   bool _focusOpened = false;
   bool _centerOnDevice = false;
   bool _showingCoverage = false;
+  PlaceSuggestion? _place;
+  void _showPlace(PlaceSuggestion place) {
+    setState(() {
+      _place = place;
+      _focusedStation = null;
+      _selected = null;
+      _centerOnDevice = false;
+      _showingCoverage = false;
+      _cameraKey = null;
+      _drawnFor = null;
+    });
+    ref
+        .read(mapControllerProvider.notifier)
+        .browsePlace(place.latitude, place.longitude);
+    _syncMap();
+  }
+
   static const _coverage = LatLng(
     EnvConfig.initialLatitude,
     EnvConfig.initialLongitude,
@@ -164,6 +183,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       if (!mounted) return;
       final selected = ref.read(selectedMapStationProvider);
       if (selected != null) {
+        ref.read(selectedMapPlaceProvider.notifier).state = null;
         _focusedStation = selected;
         ref
             .read(mapControllerProvider.notifier)
@@ -174,6 +194,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             );
         ref.read(selectedMapStationProvider.notifier).state = null;
         _syncMap();
+      } else if (ref.read(selectedMapPlaceProvider) != null) {
+        _showPlace(ref.read(selectedMapPlaceProvider)!);
       } else if (ref.read(mapControllerProvider).valueOrNull == null) {
         ref.read(mapControllerProvider.notifier).load();
       }
@@ -258,7 +280,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             ? data.nearby.clusters
             : <StationCluster>[];
     final mapKey =
-        '$_selected'
+        '$_selected:${_place?.id}:${_place?.latitude}:${_place?.longitude}:'
         '${data.location.latitude},${data.location.longitude}:${_focusedStation?.id}:'
         '${stations.map((station) => '${station.id}:${station.latitude}:${station.longitude}:${StationMarker.keyFor(station)}').join(',')}:'
         '${clusters.map((c) => '${c.id}:${c.count}:${c.latitude}:${c.longitude}').join(',')}';
@@ -268,11 +290,18 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       data.location.latitude,
       data.location.longitude,
       _focusedStation?.id,
+      _place?.id,
+      _place?.latitude,
+      _place?.longitude,
     ].join(':');
     if (_cameraKey != cameraKey) {
       _cameraKey = cameraKey;
       // Pan the view only. Keep the actual GPS reading for distances.
-      if (!_centerOnDevice &&
+      if (_place != null) {
+        await controller.animateCamera(
+          CameraUpdate.newLatLngZoom(_place!.point, _place!.zoom),
+        );
+      } else if (!_centerOnDevice &&
           _focusedStation == null &&
           data.nearby.stations.every(
             (station) =>
@@ -309,7 +338,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       }
     }
     if (!mounted || _drawnFor != mapKey) return;
-    if (!_layers && stations.isEmpty && clusters.isEmpty) return;
+    if (!_layers && stations.isEmpty && clusters.isEmpty && _place == null)
+      return;
     // Native Android bitmap sizes are physical pixels. Keep the pump
     // symbol close to 38 logical pixels on high-density screens.
     final scale =
@@ -317,6 +347,17 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             ? MediaQuery.devicePixelRatioOf(context).clamp(1.0, 3.5)
             : 1.0;
     final features = <Map<String, dynamic>>[];
+    if (_place != null) {
+      features.add({
+        'type': 'Feature',
+        'id': 'searched-place',
+        'geometry': {
+          'type': 'Point',
+          'coordinates': [_place!.longitude, _place!.latitude],
+        },
+        'properties': {'place_point': true},
+      });
+    }
     for (final cluster in clusters) {
       features.add({
         'type': 'Feature',
@@ -358,7 +399,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       // Recover a partially installed style without duplicating layers.
       if (_markerError) {
         final layers = await controller.getLayerIds();
-        for (final name in ['octane-pumps', 'octane-groups', 'octane-discs']) {
+        for (final name in [
+          'octane-pumps',
+          'octane-groups',
+          'octane-discs',
+          'octane-search-point',
+        ]) {
           if (layers.contains(name)) await controller.removeLayer(name);
         }
         if ((await controller.getSourceIds()).contains('octane-stations')) {
@@ -410,9 +456,27 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           iconIgnorePlacement: true,
         ),
         filter: [
-          '!',
-          ['has', 'point_count'],
+          'all',
+          [
+            '!',
+            ['has', 'point_count'],
+          ],
+          [
+            '!',
+            ['has', 'place_point'],
+          ],
         ],
+      );
+      await controller.addCircleLayer(
+        'octane-stations',
+        'octane-search-point',
+        const CircleLayerProperties(
+          circleRadius: 8,
+          circleColor: '#1565C0',
+          circleStrokeColor: '#FFFFFF',
+          circleStrokeWidth: 3,
+        ),
+        filter: ['has', 'place_point'],
       );
       _layers = true;
     } else {
@@ -435,13 +499,27 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(mapControllerProvider);
+    ref.listen(selectedMapPlaceProvider, (_, place) {
+      if (place != null) {
+        _showPlace(place);
+      } else if (_place != null) {
+        setState(() {
+          _place = null;
+          _cameraKey = null;
+          _drawnFor = null;
+        });
+        _syncMap();
+      }
+    });
     ref.listen(visibleStationsProvider, (_, __) {
       _syncMap();
       _cameraIdle();
     });
     ref.listen(mapControllerProvider, (_, next) {
       if (next.hasValue) {
-        if (next.valueOrNull?.location.fix == null && _focusedStation == null) {
+        if (next.valueOrNull?.location.fix == null &&
+            _focusedStation == null &&
+            _place == null) {
           _showingCoverage = true;
         }
         // Permission is checked on lifecycle resume, not on every data update.
@@ -455,7 +533,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final evOnly = ref.watch(nearbyControllerProvider).filters.evOnly;
     final matchingType = data?.nearby.evOnly == evOnly;
     final cameraTarget =
-        data == null
+        _place != null
+            ? _place!.point
+            : data == null
             ? const LatLng(
               EnvConfig.initialLatitude,
               EnvConfig.initialLongitude,
@@ -494,6 +574,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                         state.isLoading
                             ? null
                             : () {
+                              ref
+                                  .read(selectedMapPlaceProvider.notifier)
+                                  .state = null;
                               _cameraKey = null;
                               _centerOnDevice = true;
                               _showingCoverage = false;
@@ -508,6 +591,36 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               ),
             ),
           ),
+          const LocationSearchBar(),
+          if (_place != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.location_on,
+                    color: Color(0xFF1565C0),
+                    size: 18,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Viewing ${_place!.name}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Clear searched place',
+                    onPressed:
+                        () =>
+                            ref.read(selectedMapPlaceProvider.notifier).state =
+                                null,
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
+            ),
           const StationTypeFilter(),
           if (evOnly && data?.nearby.evCoverageTotal != null)
             Text(

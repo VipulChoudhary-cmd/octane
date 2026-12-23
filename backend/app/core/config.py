@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "Octane Fuel Platform"
     ENVIRONMENT: Literal["development", "test", "production"] = "development"
     DEBUG: bool = True
+    PLACE_SEARCH_ENABLED: bool = True
+    PLACE_SEARCH_PHOTON_URL: str = 'https://photon.komoot.io/api/'
     API_V1_STR: str = "/api/v1"
     BACKEND_HOST: str = "0.0.0.0"
     BACKEND_PORT: int = 8000

@@ -1,7 +1,17 @@
-# Octane · Android v0.4.0
+# Octane · Android v0.4.1
 
-[Download the signed Android APK](https://github.com/VipulChoudhary-cmd/octane/releases/download/v0.4.0/Octane-Maharashtra-0.4.0-22.apk)
-· [Release notes and checksum](https://github.com/VipulChoudhary-cmd/octane/releases/tag/v0.4.0)
+[Download the signed Android APK](https://github.com/VipulChoudhary-cmd/octane/releases/download/v0.4.1/Octane-Maharashtra-0.4.1-23.apk)
+· [Release notes and checksum](https://github.com/VipulChoudhary-cmd/octane/releases/tag/v0.4.1)
+
+**Location search with suggestions:** Search Maharashtra cities, localities,
+addresses or landmarks, then choose **View on map**, **Find nearby stations**, or
+**Plan a trip here**. A licensed offline GeoNames index includes **23,239 places**;
+rate-limited Photon / OpenStreetMap enriches address and landmark searches without
+an API key or paid service. Nearby distances use the searched centre; navigation
+still starts from real GPS. The search bar is on Map, Nearby and the vehicle trip
+picker. Shared online search has fair-use limits and may be unavailable; offline
+place suggestions remain available.
+See [behaviour, licences, privacy and verification](docs/LOCATION_SEARCH.md).
 
 **My Vehicle & trip fuel / charging planner:** Select from **25 companies,
 129 India model families and 275 engine/battery variants**; save multiple vehicles

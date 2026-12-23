@@ -714,6 +714,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Open station details'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Open station details'));
     await tester.pumpAndSettle();
     expect(find.text('Dedicated station-a'), findsOneWidget);

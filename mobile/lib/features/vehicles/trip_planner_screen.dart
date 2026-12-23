@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
-import 'package:uuid/uuid.dart';
 import 'package:octane/core/config/env_config.dart';
 import 'package:octane/features/directions/directions_controller.dart';
 import 'package:octane/features/directions/directions_screen.dart';
@@ -15,6 +14,8 @@ import 'package:octane/features/vehicles/garage_controller.dart';
 import 'package:octane/features/vehicles/trip_energy.dart';
 import 'package:octane/features/vehicles/trip_energy_controller.dart';
 import 'package:octane/features/vehicles/vehicle.dart';
+import 'package:octane/features/places/place_search_screen.dart';
+import 'package:octane/features/directions/trip_destination.dart';
 
 final tripDestinationMapBuilderProvider = Provider<StationLocationMapBuilder>(
   (ref) =>
@@ -58,6 +59,7 @@ class _TripDestinationScreenState extends ConsumerState<TripDestinationScreen> {
     body: ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        const LocationSearchBar(),
         const Text(
           'Tap your exact destination on the map, or choose a city and refine the pin. The trip starts from your current GPS location.',
         ),
@@ -112,29 +114,9 @@ class _TripDestinationScreenState extends ConsumerState<TripDestinationScreen> {
                       return;
                     }
                     setState(() => _opening = true);
-                    final id = const Uuid().v4();
-                    final repository = ref.read(directionsRepositoryProvider);
-                    repository.registerTrip(id, _point);
                     try {
-                      await Navigator.of(context).push<void>(
-                        MaterialPageRoute(
-                          builder:
-                              (_) => DirectionsScreen(
-                                station: FuelStation(
-                                  id: id,
-                                  name: _name,
-                                  brand: '',
-                                  latitude: _point.latitude,
-                                  longitude: _point.longitude,
-                                  distanceMeters: 0,
-                                  verificationStatus: 'TRIP_DESTINATION',
-                                  fuels: const [],
-                                ),
-                              ),
-                        ),
-                      );
+                      await openTripDestination(context, ref, _point, _name);
                     } finally {
-                      repository.unregisterTrip(id);
                       if (mounted) setState(() => _opening = false);
                     }
                   },

@@ -10,6 +10,8 @@ import 'package:octane/features/stations/nearby_controller.dart';
 import 'package:octane/features/stations/station.dart';
 import 'package:octane/features/stations/station_verification_label.dart';
 import 'package:octane/features/stations/ev_charging.dart';
+import 'package:octane/features/places/place_search_screen.dart';
+import 'package:octane/features/places/place.dart';
 
 class NearbyScreen extends ConsumerStatefulWidget {
   const NearbyScreen({super.key, this.onViewOnMap});
@@ -45,6 +47,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
   }
 
   void _viewOnMap(FuelStation station) {
+    ref.read(selectedMapPlaceProvider.notifier).state = null;
     ref.read(selectedMapStationProvider.notifier).state = station;
     if (widget.onViewOnMap != null) {
       widget.onViewOnMap!(station);
@@ -56,6 +59,12 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(nearbyControllerProvider);
+    ref.listen(nearbyControllerProvider.select((s) => s.filters.query), (
+      _,
+      query,
+    ) {
+      if (_search.text != query) _search.text = query;
+    });
     final controller = ref.read(nearbyControllerProvider.notifier);
     final catalog = ref.watch(discoveryCatalogProvider);
     final filters = state.filters;
@@ -99,6 +108,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(16),
           children: [
+            const LocationSearchBar(),
             if (state.result?.cached == true)
               CacheMessage(
                 state.result!.cacheNotice,
@@ -106,8 +116,16 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
               ),
             Text(
               style: Theme.of(context).textTheme.bodySmall,
-              '${formatDistance(filters.radiusMeters)} radius · ${state.hasLocation ? 'From your location' : 'Waiting for location'}',
+              '${formatDistance(filters.radiusMeters)} radius · ${state.placeLabel != null
+                  ? 'Near ${state.placeLabel}'
+                  : state.hasLocation
+                  ? 'From your location'
+                  : 'Waiting for location'}',
             ),
+            if (state.placeLabel != null)
+              const Text(
+                'Distances are from the searched place. Tap the location button to return to your GPS position.',
+              ),
             const SizedBox(height: 8),
             TextField(
               // Station type is selected independently of fuel/connector products.

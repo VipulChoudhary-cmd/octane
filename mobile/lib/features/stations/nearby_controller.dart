@@ -27,7 +27,7 @@ final nearbyControllerProvider =
         initialPolicy: ref.read(discoveryCatalogProvider.future),
       );
       ref.listen(discoveryRevisionProvider, (_, __) {
-        if (controller.location != null) controller.refreshAfterContribution();
+        if (controller.hasOrigin) controller.refreshAfterContribution();
       });
       ref.listen(discoveryCatalogProvider, (_, next) {
         final catalog = next.valueOrNull;
@@ -52,10 +52,12 @@ class NearbyState {
     this.loading = false,
     this.error,
     this.hasLocation = false,
+    this.placeLabel,
   });
   final DiscoveryFilters filters;
   final NearbyStations? result;
   final bool loading, hasLocation;
+  final String? placeLabel;
   final Object? error;
 }
 
@@ -76,6 +78,31 @@ class NearbyController extends StateNotifier<NearbyState> {
   bool _policyApplied = false;
   double? _defaultRadiusMeters;
   GpsReading? location;
+  MapAnchor? _place;
+  String? _placeName;
+  bool get hasOrigin => _place != null || location != null;
+
+  Future<void> searchAround(double latitude, double longitude, String name) {
+    if (!latitude.isFinite ||
+        !longitude.isFinite ||
+        latitude < 15.6 ||
+        latitude > 22.1 ||
+        longitude < 72.6 ||
+        longitude > 80.95) {
+      throw ArgumentError('Choose a place in Maharashtra coverage');
+    }
+    _debounce?.cancel();
+    _debounce = null;
+    _place = MapAnchor(latitude, longitude);
+    _placeName = name;
+    state = NearbyState(
+      filters: DiscoveryFilters(radiusMeters: _defaultRadiusMeters ?? 5000),
+      hasLocation: true,
+      placeLabel: name,
+    );
+    return _load();
+  }
+
   Timer? _debounce;
   int _generation = 0;
   Future<void>? _inFlight;
@@ -87,7 +114,8 @@ class NearbyController extends StateNotifier<NearbyState> {
       filters: state.filters.copyWith(query: query),
       result: state.result,
       loading: true,
-      hasLocation: location != null,
+      hasLocation: _place != null || location != null,
+      placeLabel: _placeName,
     );
     _debounce = Timer(const Duration(milliseconds: 350), () {
       _debounce = null;
@@ -101,7 +129,8 @@ class NearbyController extends StateNotifier<NearbyState> {
     state = NearbyState(
       filters: filters,
       result: state.result,
-      hasLocation: location != null,
+      hasLocation: _place != null || location != null,
+      placeLabel: _placeName,
     );
     return _load();
   }
@@ -148,7 +177,8 @@ class NearbyController extends StateNotifier<NearbyState> {
       filters: filters,
       result: state.result,
       loading: true,
-      hasLocation: location != null,
+      hasLocation: _place != null || location != null,
+      placeLabel: _placeName,
     );
     final task = _fetch(generation, filters, recenter);
     _inFlight = task;
@@ -174,32 +204,50 @@ class NearbyController extends StateNotifier<NearbyState> {
         }
       }
       // Search/filter/refresh reuse the browsing fix. Only explicit recenter asks GPS again.
-      final fix =
-          !recenter && location != null
-              ? location!
-              : await _location.getCurrentLocation();
+      MapAnchor anchor;
+      if (!recenter && _place != null) {
+        anchor = _place!;
+      } else {
+        final fix =
+            !recenter && location != null
+                ? location!
+                : await _location.getCurrentLocation();
+        anchor = MapAnchor(fix.latitude, fix.longitude, fix);
+        if (!mounted || generation != _generation) return;
+        location = fix;
+        if (recenter) {
+          _place = null;
+          _placeName = null;
+        }
+      }
       if (!mounted || generation != _generation) return;
-      location = fix;
       state = NearbyState(
         filters: filters,
         result: state.result,
         loading: true,
         hasLocation: true,
+        placeLabel: _placeName,
       );
       final result = await _repository.discover(
-        latitude: fix.latitude,
-        longitude: fix.longitude,
+        latitude: anchor.latitude,
+        longitude: anchor.longitude,
         filters: filters,
       );
       if (!mounted || generation != _generation) return;
-      state = NearbyState(filters: filters, result: result, hasLocation: true);
+      state = NearbyState(
+        filters: filters,
+        result: result,
+        hasLocation: true,
+        placeLabel: _placeName,
+      );
     } catch (error) {
       if (!mounted || generation != _generation) return;
       state = NearbyState(
         filters: filters,
         result: state.result,
         error: error,
-        hasLocation: location != null,
+        hasLocation: _place != null || location != null,
+        placeLabel: _placeName,
       );
     }
   }

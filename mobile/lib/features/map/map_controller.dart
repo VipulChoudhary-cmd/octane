@@ -91,6 +91,27 @@ class MapController extends StateNotifier<AsyncValue<MapScreenData>> {
   final LocationService _locationService;
   final StationRepository _stations;
 
+  void browsePlace(double latitude, double longitude) {
+    _generation++;
+    _token?.cancel();
+    _token = null;
+    _loadedWindow = null;
+    _requestedWindow = null;
+    _locating = false;
+    final previous = state.valueOrNull;
+    state = AsyncData(
+      MapScreenData(
+        // Preserve an actual GPS fix for station distances. A searched point is
+        // only a camera target; it never becomes evidence of physical presence.
+        location: previous?.location ?? MapAnchor(latitude, longitude),
+        nearby:
+            previous?.nearby ??
+            const NearbyStations(radiusMeters: 5000, stations: []),
+        totalMapped: _totalMapped,
+      ),
+    );
+  }
+
   void adoptSelection(
     FuelStation station,
     GpsReading? fix, {
