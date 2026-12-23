@@ -6,11 +6,11 @@
 **Location search with suggestions:** Search Maharashtra cities, localities,
 addresses or landmarks, then choose **View on map**, **Find nearby stations**, or
 **Plan a trip here**. A licensed offline GeoNames index includes **23,239 places**;
-rate-limited Photon / OpenStreetMap enriches address and landmark searches without
+a separate OpenStreetMap index adds streets, landmarks and mapped addresses without
 an API key or paid service. Nearby distances use the searched centre; navigation
 still starts from real GPS. The search bar is on Map, Nearby and the vehicle trip
-picker. Shared online search has fair-use limits and may be unavailable; offline
-place suggestions remain available.
+picker. Suggestions run on the device with no geocoder connection. Coverage is a
+snapshot of mapped places and does not include every address or exact entrance.
 See [behaviour, licences, privacy and verification](docs/LOCATION_SEARCH.md).
 
 **My Vehicle & trip fuel / charging planner:** Select from **25 companies,

@@ -47,45 +47,63 @@ See the [format and CC BY 4.0 notice](https://download.geonames.org/export/dump/
 [GeoNames](https://www.geonames.org/about.html), and
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-Common-place suggestions and aliases work offline, after asynchronous loading
-and parsing of the bundled index. The index does not use local crowd reports.
+An independent **199,895-record OpenStreetMap index** adds named streets,
+landmarks and mapped addresses from the existing Geofabrik Western Zone snapshot
+dated **19 December 2026**. The complete Maharashtra administrative polygon filters
+the regional data, including Vidarbha. Ways use representative points or street
+midpoints, not assumed entrances. Adjacent map objects can have the same name;
+very close same-kind duplicates are omitted. Railway aliases support queries such
+as “Pune railway station”. Labels prefixed “near” are approximate town context,
+not verified municipal addresses. Missing or unnamed addresses cannot be found.
 
-**Photon / OpenStreetMap** supplies online address/landmark enrichment. The
-[public Photon policy](https://github.com/komoot/photon#demo-server) permits
-very occasional searches and provides no availability guarantee. The client
-answers ordinary local matches offline. Unmatched text and address/landmark
-qualifiers use a 900 ms debounce; an explicit online-search button is also
-available. At least three characters are required online. Requests are spaced
-at least four seconds apart per repository instance, with no automatic retry.
-Clearing/editing/back navigation cancels pending work and rejects late responses.
+OSM is stored separately under **ODbL 1.0**, retaining attribution, source hashes,
+changes and stable OSM IDs in `mobile/assets/places/maharashtra_osm.json`. This
+publicly distributed modified database is available in both repositories. Its
+backend gzip copy is `backend/app/reference_data/maharashtra_osm_places.json.gz`.
+It is not relicensed as CC BY 4.0. GeoNames remains an independent source.
 
-The backend uses one fixed, configurable HTTPS Photon endpoint, identifies Octane,
-requests India plus the coverage rectangle, and rejects responses outside
-Maharashtra or with invalid coordinates. Exact named railway stations rank ahead
-of similarly named bus facilities. Up to eight results are shown. Photon results
-are bounded to 512 KiB and an eight-second upstream timeout.
+Rebuild the OSM index with Shapely and `mobile/tool/build_osm_place_index.py`.
+First use `osmium tags-filter western-zone.osm.pbf nwr/name nwr/name:en
+nwr/addr:street -o search-named.pbf`, then `osmium export search-named.pbf -a
+type,id -o search-named.geojson`. Pass `--input search-named.geojson --boundary
+maharashtra-boundary-full.geojson --pbf western-zone.osm.pbf` to the builder.
+The full state relation is OSM **1950884**. No runtime data download is required.
 
-A separate PostgreSQL advisory transaction gate spaces upstream dispatches by
-at least 1.1 seconds across overlapping instances. Per-process best-effort budgets
-of **30 dispatches/hour and 120/day**, bounded one-hour memory caches and provider
-cooldowns keep shared-server use occasional. Budget/cache state is not durable
-across restart; the database gate still coordinates dispatches. No migration or
-new database permission is required. Busy/unavailable/limited search preserves
-offline suggestions and displays a clear message. The app never rotates public
-endpoints, performs bulk geocoding or uses the public Nominatim autocomplete API.
+All **223,134 source records** are bundled, asynchronously parsed, and searched
+on the device. Up to eight suggestions are ranked by exact name, prefix and
+source rank; aliases and city/street context also match. Suggestions do not use
+crowd reports, a paid service, API keys or a geocoder network request. Clearing or
+editing search rejects stale asynchronous results. Maps, station discovery and
+directions retain their existing network requirements and free usage limits.
 
-`PLACE_SEARCH_ENABLED=false` disables online lookup. `PLACE_SEARCH_PHOTON_URL`
-can point to a compatible Photon endpoint without an APK update. The default
-remains `https://photon.komoot.io/api/`; no paid host or API key is provisioned.
-Existing free Render, database, maps and routing plans are retained.
+Production checks found that Photon was unreachable from Render although direct
+local requests succeeded. A [reported Render restriction](https://github.com/komoot/photon/issues/1152)
+confirms that the shared service cannot be relied on for this deployment. The
+released app therefore uses offline suggestions exclusively. It does not rotate
+endpoints, bypass restrictions, or use public Nominatim autocomplete.
 
-Search results credit GeoNames or OpenStreetMap / Photon, with source/licence
-links and privacy details in the search screen. OSM data remains subject to
-[ODbL and attribution](https://www.openstreetmap.org/copyright).
+The optional backend Photon adapter remains **disabled by default** with
+`PLACE_SEARCH_ENABLED=false`. The mobile screen does not call it. A future
+operator-controlled compatible instance can be configured with
+`PLACE_SEARCH_PHOTON_URL`; enabling one requires its own capacity/policy review.
+The adapter retains strict Maharashtra response validation, a 512 KiB bound,
+eight-second timeout, a shared 1.1-second advisory gate, one-hour caches and
+best-effort budgets of 30 requests/hour and 120/day. The existing anonymous
+`POST /api/v1/places/search` returns bundled offline results while disabled.
+No new server, paid plan, environment secret or database migration is needed.
+
+The search screen credits both sources and links their licences, including
+[GeoNames CC BY](https://www.geonames.org/about.html), the
+[Geofabrik extract](https://download.geofabrik.de/asia/india/western-zone.html), and
+[OpenStreetMap ODbL and attribution](https://www.openstreetmap.org/copyright).
 
 ## Privacy and location correctness
 
-`POST /api/v1/places/search` accepts only bounded query text, anonymously, and
+Typing and selecting suggestions sends no query to a geocoder and stores no
+durable search history. Selecting an action sends the selected coordinates to
+the existing map, station or route service as needed.
+
+The optional `POST /api/v1/places/search` accepts only bounded query text and
 returns `Cache-Control: private, no-store`. Query text is in the request body,
 not the application's access-log URL. The app sends no user ID, authentication
 data or device GPS to the geocoder. It stores no durable search history. Bounded
@@ -100,7 +118,7 @@ normal fresh-location checks.
 
 ## Validation
 
-All 248 Flutter tests and 477 backend tests passed; backend checks used isolated
+The full Flutter and backend suites passed; backend checks used isolated
 PostGIS and synthetic authentication. Static analysis has no errors or warnings
 (existing SDK informational notices remain). Signed APK and live deployment
 verification are recorded with the release. Tests exercise the real selection sheet and all three

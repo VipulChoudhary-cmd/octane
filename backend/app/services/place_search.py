@@ -35,10 +35,12 @@ def normalized(value):
 
 @lru_cache(maxsize=1)
 def local_index():
-    path = Path(__file__).resolve().parents[1]/'reference_data/maharashtra_places.json.gz'
-    with gzip.open(path, 'rt', encoding='utf-8') as f:
-        data = json.load(f)
-    return [(r, normalized(' '.join([r[1], *r[2], r[3], r[6]]))) for r in data['items']]
+    rows = []
+    for name in ['maharashtra_places.json.gz', 'maharashtra_osm_places.json.gz']:
+        path = Path(__file__).resolve().parents[1]/'reference_data'/name
+        with gzip.open(path, 'rt', encoding='utf-8') as f:
+            rows.extend(json.load(f)['items'])
+    return [(r, normalized(' '.join([r[1], *r[2], r[3], r[6]]))) for r in rows]
 
 
 def local_suggestions(query):
@@ -51,9 +53,10 @@ def local_suggestions(query):
     for _, _, r in matches:
         if any(p.name == r[1] and abs(p.latitude-r[4])+abs(p.longitude-r[5]) < .001 for p in result):
             continue
-        result.append(PlaceSuggestion(id='gn:'+r[0], name=r[1],
+        osm = r[0].startswith('osm:')
+        result.append(PlaceSuggestion(id=r[0] if osm else 'gn:'+r[0], name=r[1],
             address=', '.join(s for s in [r[3], 'Maharashtra', 'India'] if s),
-            latitude=r[4], longitude=r[5], kind=r[6], source='GeoNames'))
+            latitude=r[4], longitude=r[5], kind=r[6], source='OpenStreetMap' if osm else 'GeoNames'))
         if len(result) == 8:
             break
     return result

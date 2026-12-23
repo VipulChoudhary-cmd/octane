@@ -102,7 +102,10 @@ class OfflinePlaceIndex {
         continue;
       result.add(
         PlaceSuggestion(
-          id: 'gn:${r[0]}',
+          id:
+              (r[0] as String).startsWith('osm:')
+                  ? r[0] as String
+                  : 'gn:${r[0]}',
           name: r[1] as String,
           address: [
             if ((r[3] as String).isNotEmpty) r[3],
@@ -112,7 +115,10 @@ class OfflinePlaceIndex {
           latitude: lat,
           longitude: lon,
           kind: r[6] as String,
-          source: 'GeoNames',
+          source:
+              (r[0] as String).startsWith('osm:')
+                  ? 'OpenStreetMap'
+                  : 'GeoNames',
         ),
       );
       if (result.length == 8) break;
@@ -121,12 +127,16 @@ class OfflinePlaceIndex {
   }
 }
 
-OfflinePlaceIndex _parseIndex(String raw) =>
-    OfflinePlaceIndex((jsonDecode(raw) as Map)['items'] as List);
+OfflinePlaceIndex _parseIndex(List<String> raw) => OfflinePlaceIndex([
+  for (final text in raw) ...((jsonDecode(text) as Map)['items'] as List),
+]);
 final offlinePlaceIndexProvider = FutureProvider<OfflinePlaceIndex>(
   (ref) async => compute(
     _parseIndex,
-    await rootBundle.loadString('assets/places/maharashtra.json'),
+    await Future.wait([
+      rootBundle.loadString('assets/places/maharashtra.json'),
+      rootBundle.loadString('assets/places/maharashtra_osm.json'),
+    ]),
   ),
 );
 

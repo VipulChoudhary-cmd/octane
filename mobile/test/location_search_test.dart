@@ -134,11 +134,20 @@ class Routes extends DirectionsRepository {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test(
-    'landmark and address queries enrich local matches online while common cities stay offline',
-    () {
-      expect(needsOnlinePlaces('Pune railway station', [place]), isTrue);
-      expect(needsOnlinePlaces('Sector 20 Kharghar', [place]), isTrue);
-      expect(needsOnlinePlaces('Kharghar', [place]), isFalse);
+    'typing unmatched landmarks and addresses never calls a public geocoder',
+    () async {
+      final repo = Online();
+      final c = PlaceSearchController(
+        repo,
+        Future.value(sampleIndex()),
+        delay: const Duration(milliseconds: 5),
+      );
+      c.setQuery('Pune railway station');
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      c.setQuery('Sector 20 Kharghar');
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(repo.queries, isEmpty);
+      c.dispose();
     },
   );
   test('offline gazetteer is licensed, bounded and supports aliases', () async {
@@ -162,6 +171,31 @@ void main() {
       expect(r[5], inInclusiveRange(72.6, 80.95));
     }
   });
+  test(
+    'OSM streets and landmarks are independently licensed and work offline',
+    () async {
+      final data =
+          jsonDecode(
+                await rootBundle.loadString(
+                  'assets/places/maharashtra_osm.json',
+                ),
+              )
+              as Map;
+      expect(data['license'], 'ODbL 1.0');
+      expect((data['items'] as List).length, 199895);
+      final index = OfflinePlaceIndex(data['items'] as List);
+      final station = index.search('Pune railway station').first;
+      expect(station.kind, 'Railway station');
+      expect(station.source, 'OpenStreetMap');
+      expect(station.id, startsWith('osm:'));
+      expect(index.search('MG Road').first.kind, 'Street');
+      for (final raw in data['items'] as List) {
+        final r = raw as List;
+        expect(r[4], inInclusiveRange(15.6, 22.1));
+        expect(r[5], inInclusiveRange(72.6, 80.95));
+      }
+    },
+  );
   test('invalid and non-finite online positions are rejected', () {
     final j = {
       'id': 'x',
@@ -198,7 +232,7 @@ void main() {
     c.dispose();
   });
   test(
-    'unmatched input is debounced and late online responses cannot replace a newer query',
+    'late explicit backend responses cannot replace a newer query',
     () async {
       final repo = Online();
       final c = PlaceSearchController(
@@ -208,8 +242,10 @@ void main() {
       );
       c.setQuery('zzz');
       await Future<void>.delayed(const Duration(milliseconds: 20));
+      unawaited(c.searchOnline());
       c.setQuery('abcd');
       await Future<void>.delayed(const Duration(milliseconds: 20));
+      unawaited(c.searchOnline());
       expect(repo.tokens.first.isCancelled, isTrue);
       expect(repo.queries, ['zzz', 'abcd']);
       repo.pending.last.complete(const OnlinePlaces([place], 'ok'));

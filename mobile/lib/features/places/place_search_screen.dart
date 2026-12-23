@@ -167,7 +167,7 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
               maxLength: 160,
               textInputAction: TextInputAction.search,
               onChanged: controller.setQuery,
-              onSubmitted: (_) => controller.searchOnline(),
+              onSubmitted: (_) => FocusScope.of(context).unfocus(),
               decoration: InputDecoration(
                 hintText: 'City, locality, address or landmark',
                 labelText: 'Search Maharashtra',
@@ -191,18 +191,6 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Text(state.message!),
             ),
-          if (state.query.length >= 3)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: state.loading ? null : controller.searchOnline,
-                  icon: const Icon(Icons.travel_explore),
-                  label: const Text('Search addresses & more places online'),
-                ),
-              ),
-            ),
           Expanded(
             child:
                 state.items.isEmpty
@@ -216,7 +204,7 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
                               ? 'Looking for suggestions…'
                               : state.online
                               ? 'Try a more specific place, street or nearby city.'
-                              : 'No offline match. Online suggestions start after you enter at least 3 characters.',
+                              : 'No mapped match. Add a city, try a nearby landmark or choose a point on the trip map.',
                         ),
                       ),
                     )
@@ -264,7 +252,7 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text(
-                    'GeoNames · © OpenStreetMap contributors / Photon',
+                    'GeoNames · © OpenStreetMap contributors',
                     textAlign: TextAlign.center,
                   ),
                   TextButton(
@@ -281,7 +269,7 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       const Text(
-                                        'Offline Maharashtra place names: GeoNames, CC BY 4.0; filtered and shortened. Online address / landmark suggestions: Photon using OpenStreetMap, ODbL. Data may be incomplete or outdated.\n\nOnline search sends only the entered search text to Octane and its search provider. It sends no account details or device GPS. Search history is not saved on your device. The free shared search service may be busy or unavailable.',
+                                        'Offline Maharashtra place names: GeoNames, CC BY 4.0. Streets, landmarks and mapped addresses: OpenStreetMap via Geofabrik, ODbL 1.0. Sources are filtered and shortened. Data may be incomplete or outdated; nearby-town labels are approximate context, not street addresses.\n\nLocation suggestions run on this device and send no search text, account details or GPS to a geocoder. Search history is not saved. Map tiles, nearby stations and trip routes require the usual network connection.',
                                       ),
                                       for (final entry
                                           in {
@@ -291,8 +279,10 @@ class _PlaceSearchScreenState extends ConsumerState<PlaceSearchScreen> {
                                                 'https://creativecommons.org/licenses/by/4.0/',
                                             'OpenStreetMap attribution & licence':
                                                 'https://www.openstreetmap.org/copyright',
-                                            'Photon source & service policy':
-                                                'https://github.com/komoot/photon',
+                                            'OpenStreetMap regional source':
+                                                'https://download.geofabrik.de/asia/india/western-zone.html',
+                                            'Open Database Licence':
+                                                'https://opendatacommons.org/licenses/odbl/1-0/',
                                           }.entries)
                                         TextButton(
                                           onPressed: () async {

@@ -5,13 +5,6 @@ import 'package:octane/core/network/api_client.dart';
 import 'package:octane/features/map/map_controller.dart';
 import 'package:octane/features/places/place.dart';
 
-bool needsOnlinePlaces(String query, List<PlaceSuggestion> local) =>
-    local.isEmpty ||
-    RegExp(
-      r'\b(station|railway|road|street|airport|hospital|temple|market|mall|university|sector|plot|address)\b',
-    ).hasMatch(placeQuery(query)) ||
-    ['स्थानक', 'रेल्वे', 'रस्ता', 'मंदिर'].any(query.contains);
-
 class OnlinePlaces {
   const OnlinePlaces(this.items, this.status, [this.retryAfter = 0]);
   final List<PlaceSuggestion> items;
@@ -136,9 +129,8 @@ class PlaceSearchController extends StateNotifier<PlaceSearchState> {
     }
     if (!mounted || generation != _generation) return;
     state = PlaceSearchState(query: query, items: local);
-    // Common places are answered offline; detailed unmatched text uses Photon.
-    if (query.length >= 3 && needsOnlinePlaces(query, local))
-      _timer = Timer(delay, () => searchOnline());
+    // All typing suggestions use bundled data. Never contact a public geocoder
+    // automatically, including for an unmatched street or landmark.
   }
 
   Future<void> searchOnline() async {

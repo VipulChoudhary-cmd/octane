@@ -11,6 +11,7 @@ from .test_station_contributions import station_api
 
 @pytest.fixture(autouse=True)
 def clear_search_state(monkeypatch):
+    monkeypatch.setattr(search.settings, 'PLACE_SEARCH_ENABLED', True)
     search._cache.clear()
     search._dispatches.clear()
     monkeypatch.setattr(search, '_cooldown_until', 0)
@@ -25,12 +26,22 @@ def feature(name='Kharghar',state='Maharashtra',coordinates=None,**properties):
 
 
 def test_offline_index_contains_real_maharashtra_places_with_licensed_sources():
-    assert len(search.local_index())>23000
+    assert len(search.local_index())==223134
     for q in ['Kharghar','Pune','Mumbai','Nagpur']:
         rows=search.local_suggestions(q)
         assert rows and rows[0].name.casefold()==q.casefold()
-        assert all(p.source=='GeoNames' for p in rows)
+        assert all(p.source in {'GeoNames', 'OpenStreetMap'} for p in rows)
     assert len(search.local_suggestions('pu'))<=8
+
+
+async def test_default_offline_mode_finds_streets_and_landmarks_without_upstream(monkeypatch):
+    monkeypatch.setattr(search.settings, 'PLACE_SEARCH_ENABLED', False)
+    async def forbidden(*args):raise AssertionError('Offline search cannot contact a geocoder')
+    monkeypatch.setattr(search, 'fetch_photon', forbidden)
+    for query, kind in [('Pune railway station', 'Railway station'), ('MG Road', 'Street')]:
+        result = await search.search_places(Database(), query)
+        assert result.status == 'local' and result.items
+        assert result.items[0].source == 'OpenStreetMap' and result.items[0].kind == kind
 
 
 def test_provider_data_stays_in_india_maharashtra_and_rejects_invalid_positions():
