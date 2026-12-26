@@ -19,7 +19,7 @@ import 'package:octane/features/stations/nearby_controller.dart';
 import 'package:octane/features/stations/report_availability_sheet.dart';
 import 'package:octane/features/stations/station.dart';
 import 'package:octane/features/stations/station_verification_label.dart';
-import 'package:octane/features/stations/fuel_suggestion.dart';
+import 'package:octane/features/stations/community_details.dart';
 import 'package:octane/features/stations/station_facilities.dart';
 import 'package:octane/features/stations/ev_charging.dart';
 import 'package:octane/features/stations/crowd_level.dart';
@@ -188,7 +188,7 @@ class _StationDetailsScreenState extends ConsumerState<StationDetailsScreen> {
                 ),
                 if (station.fuels.isEmpty)
                   const Text(
-                    'Fuel offerings have not yet been established. Availability reporting requires a known supported fuel.',
+                    'No established fuel catalogue yet. Add observed fuel or charging details with a photo below.',
                   ),
                 ...station.fuels.map(
                   (fuel) =>
@@ -253,7 +253,7 @@ class _StationDetailsScreenState extends ConsumerState<StationDetailsScreen> {
                             );
                           },
                 ),
-                FuelSuggestionPanel(station: station),
+                CommunityDetailsPanel(station: station),
                 const SizedBox(height: 24),
                 Text(
                   station.cachedAt != null

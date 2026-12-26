@@ -16,6 +16,7 @@ import 'package:octane/features/map/map_controller.dart';
 import 'package:octane/features/stations/station.dart';
 import 'package:octane/features/stations/station_verification_label.dart';
 import 'package:octane/features/stations/report_availability_sheet.dart';
+import 'package:octane/features/stations/community_details.dart';
 import 'package:octane/features/stations/report_image.dart';
 import 'package:octane/features/stations/pending_evidence_upload.dart';
 import 'package:octane/features/stations/photo_queue_controller.dart';
@@ -1084,7 +1085,7 @@ class _StationDetailsState extends ConsumerState<_StationDetails> {
             const SizedBox(height: 8),
             if (_station.fuels.isEmpty)
               const Text(
-                'Fuel offerings have not yet been established. Availability reporting requires a known supported fuel.',
+                'No established fuel catalogue yet. Add observed fuel or charging details with a photo below.',
               ),
             if (_station.fuels.isNotEmpty)
               const Text('Last reported state; availability may have changed.'),
@@ -1092,6 +1093,7 @@ class _StationDetailsState extends ConsumerState<_StationDetails> {
               (fuel) => FuelStatus(fuel, policy: widget.policy),
             ),
             _buildEvidenceSection(),
+            CommunityDetailsPanel(station: _station),
             const SizedBox(height: 8),
             SizedBox(
               width: double.infinity,

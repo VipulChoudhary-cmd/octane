@@ -1,7 +1,15 @@
-# Octane · Android v0.4.2
+# Octane · Android v0.4.3
 
-[Download the signed Android APK](https://github.com/VipulChoudhary-cmd/octane/releases/download/v0.4.2/Octane-Maharashtra-0.4.2-24.apk)
-· [Release notes and checksum](https://github.com/VipulChoudhary-cmd/octane/releases/tag/v0.4.2)
+[Download the signed Android APK](https://github.com/VipulChoudhary-cmd/octane/releases/download/v0.4.3/Octane-Maharashtra-0.4.3-25.apk)
+· [Release notes and checksum](https://github.com/VipulChoudhary-cmd/octane/releases/tag/v0.4.3)
+
+**Immediate community contributions:** Nearby signed-in users can publish an
+observed fuel or charging connector with a required photo, even when the station
+has no recorded offerings. Photos and details appear immediately as **Community
+reported** with timestamps; administrators can hide or restore them afterward.
+Charger power and connector counts are optional. Existing free storage limits,
+GPS checks and verified catalogue separation remain in place.
+See [flow, moderation, privacy and deployment](docs/COMMUNITY_DETAILS.md).
 
 **Automatic trip cost estimates:** Plan without entering a price. Dated official
 Mumbai petrol/diesel and selected Maharashtra CNG area references, plus usable

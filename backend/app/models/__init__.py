@@ -22,3 +22,4 @@ __all__ = [
 ]
 from app.models.reliability import ContributionReceipt, FuelSuggestion, ModerationAudit
 from app.models.crowd_report import CrowdReport
+from app.models.community_detail import CommunityDetail

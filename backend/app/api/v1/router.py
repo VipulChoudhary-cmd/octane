@@ -7,6 +7,7 @@ from app.api.v1.endpoints import directions
 from app.api.v1.endpoints import crowd
 from app.api.v1.endpoints import places
 from app.api.v1.endpoints import energy_prices
+from app.api.v1.endpoints import community_details
 
 api_v1_router = APIRouter()
 
@@ -22,5 +23,6 @@ api_v1_router.include_router(directions.router, tags=["In-app driving directions
 api_v1_router.include_router(crowd.router, tags=["Crowd reports"])
 api_v1_router.include_router(places.router, tags=["Location search"])
 api_v1_router.include_router(energy_prices.router, tags=["Trip energy prices"])
+api_v1_router.include_router(community_details.router, tags=["Community reported details"])
 api_v1_router.include_router(operations.router, tags=["Administration"])
 api_v1_router.include_router(moderation.router, tags=["Moderation & suggestions"])

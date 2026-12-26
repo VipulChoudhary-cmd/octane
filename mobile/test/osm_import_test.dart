@@ -96,11 +96,11 @@ void main() {
       expect(find.text('Source: OpenStreetMap'), findsOneWidget);
       expect(find.textContaining('Unverified station'), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.textContaining('Fuel offerings have not yet been established'),
+        find.textContaining('No established fuel catalogue yet'),
         200,
       );
       expect(
-        find.textContaining('Fuel offerings have not yet been established'),
+        find.textContaining('No established fuel catalogue yet'),
         findsOneWidget,
       );
       await tester.scrollUntilVisible(find.text('Report availability'), 200);
@@ -128,7 +128,7 @@ void main() {
     expect(find.text('Diesel (Regular)'), findsOneWidget);
     expect(find.text('Unknown'), findsOneWidget);
     expect(
-      find.textContaining('Fuel offerings have not yet been established'),
+      find.textContaining('No established fuel catalogue yet'),
       findsNothing,
     );
     expect(tester.takeException(), isNull);
@@ -159,7 +159,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Source: OpenStreetMap'), findsOneWidget);
       expect(
-        find.textContaining('Fuel offerings have not yet been established'),
+        find.textContaining('No established fuel catalogue yet'),
         findsOneWidget,
       );
       expect(

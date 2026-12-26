@@ -298,7 +298,13 @@ async def get_image(
         .where(AvailabilityReport.id == image.report_id, FuelStation.id == image.station_id,
             public_reports(), *scope()))
     if not eligible:
-        raise HTTPException(status_code=404, detail="Image not found")
+        from app.models.community_detail import CommunityDetail
+        if getattr(image,'deletion_requested_at',None) is not None:
+            raise HTTPException(status_code=404, detail="Image not found")
+        eligible=await db.scalar(select(CommunityDetail.id).join(FuelStation, FuelStation.id==CommunityDetail.station_id)
+            .where(CommunityDetail.image_id==image.id,CommunityDetail.station_id==image.station_id,
+                *scope()))
+        if not eligible: raise HTTPException(status_code=404, detail="Image not found")
     try:
         content = await run_in_threadpool(storage.read, image.storage_path)
     except (FileNotFoundError, ValueError) as error:
